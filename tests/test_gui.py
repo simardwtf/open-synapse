@@ -1,11 +1,11 @@
 
-"""Pure page-state coverage for the optional OpenRazer Qt view."""
+"""Pure GUI state coverage for the optional OpenRazer Qt view."""
 
 from __future__ import annotations
 
 import unittest
 
-from openrazer_synapse.gui import device_page_state
+from openrazer_synapse.gui import _ImportSourcesState, device_page_state
 
 
 class DevicePageStateTests(unittest.TestCase):
@@ -131,6 +131,31 @@ class DevicePageStateTests(unittest.TestCase):
             (1_000, (125, 500, 1_000)),
         )
 
+
+
+class ImportSourcesStateTests(unittest.TestCase):
+    def test_add_normalizes_paths_and_ignores_duplicates(self) -> None:
+        state = _ImportSourcesState().add(
+            (
+                "/tmp/synapse/exports//profile/",
+                "/tmp/synapse/exports/./profile",
+                " /tmp/synapse/local-data/ ",
+            )
+        )
+
+        self.assertEqual(
+            state.sources,
+            ("/tmp/synapse/exports/profile", "/tmp/synapse/local-data"),
+        )
+
+    def test_remove_normalizes_paths_without_affecting_other_sources(self) -> None:
+        state = _ImportSourcesState().add(
+            ("/tmp/synapse/exports/profile", "/tmp/synapse/local-data")
+        )
+
+        remaining = state.remove(("/tmp/synapse/exports/./profile",))
+
+        self.assertEqual(remaining.sources, ("/tmp/synapse/local-data",))
 
 if __name__ == "__main__":
     unittest.main()

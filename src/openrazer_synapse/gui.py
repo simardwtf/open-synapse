@@ -9,9 +9,10 @@ installed.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache
+import os
 import sys
 from threading import Thread
 from typing import Protocol, runtime_checkable
@@ -136,6 +137,47 @@ class DevicePageState:
         """Whether the selected device should expose a Performance page."""
 
         return self.performance is not None
+
+@dataclass(frozen=True, slots=True)
+class _ImportSourcesState:
+    """Locally queued source paths for the future import review."""
+
+    sources: tuple[str, ...] = ()
+
+    def add(self, paths: Iterable[object]) -> _ImportSourcesState:
+        """Return this selection with normalized new paths appended."""
+
+        sources = list(self.sources)
+        known_sources = set(sources)
+        for path in paths:
+            normalized = _normalize_source_path(path)
+            if normalized is not None and normalized not in known_sources:
+                sources.append(normalized)
+                known_sources.add(normalized)
+        return type(self)(tuple(sources))
+
+    def remove(self, paths: Iterable[object]) -> _ImportSourcesState:
+        """Return this selection without the normalized paths requested."""
+
+        removed_sources = {
+            normalized
+            for path in paths
+            if (normalized := _normalize_source_path(path)) is not None
+        }
+        if not removed_sources:
+            return self
+        return type(self)(
+            tuple(source for source in self.sources if source not in removed_sources)
+        )
+
+
+def _normalize_source_path(path: object) -> str | None:
+    """Normalize a chosen path lexically without touching its source."""
+
+    if not isinstance(path, str):
+        return None
+    source = path.strip()
+    return os.path.normpath(source) if source else None
 
 
 _SECTION_RULES: tuple[tuple[str, frozenset[str], str], ...] = (
@@ -379,7 +421,7 @@ def _error_text(error: object) -> str:
 
 
 _DARK_STYLE = """
-QMainWindow, QWidget#windowRoot {
+QMainWindow, QDialog, QWidget#windowRoot {
     background: #1b1e22;
     color: #edf0f2;
     font-family: "Noto Sans", "Segoe UI", sans-serif;
@@ -415,6 +457,14 @@ QListWidget::item:selected {
     background: #2c3640;
     border-left: 3px solid #7ba7cf;
     color: #ffffff;
+}
+QListWidget#importSources {
+    background: #20262d;
+    border: 1px solid #485664;
+    border-radius: 4px;
+}
+QListWidget#importSources::item {
+    padding: 6px 8px;
 }
 QPushButton {
     background: #313b46;
@@ -507,9 +557,13 @@ def _load_qt() -> tuple[object, ...]:
     try:
         from PySide6.QtCore import QObject, Qt, QTimer, Signal
         from PySide6.QtWidgets import (
+            QAbstractItemView,
             QApplication,
             QCheckBox,
             QComboBox,
+            QDialog,
+            QDialogButtonBox,
+            QFileDialog,
             QFormLayout,
             QHBoxLayout,
             QLabel,
@@ -532,9 +586,13 @@ def _load_qt() -> tuple[object, ...]:
         raise
 
     return (
+        QAbstractItemView,
         QApplication,
         QCheckBox,
         QComboBox,
+        QDialog,
+        QDialogButtonBox,
+        QFileDialog,
         QFormLayout,
         QHBoxLayout,
         QLabel,
@@ -558,9 +616,13 @@ def _load_qt() -> tuple[object, ...]:
 @cache
 def _window_type() -> type[object]:
     (
+        QAbstractItemView,
         _,
         QCheckBox,
         QComboBox,
+        QDialog,
+        QDialogButtonBox,
+        QFileDialog,
         QFormLayout,
         QHBoxLayout,
         QLabel,
@@ -583,6 +645,135 @@ def _window_type() -> type[object]:
     class AsyncBridge(QObject):
         refresh_completed = Signal(object, object)
         action_completed = Signal(str, str, object)
+
+
+    class ImportSourcesDialog(QDialog):
+        """Queue read-only sources for a future import dry-run review."""
+
+        def __init__(self, parent: object) -> None:
+            super().__init__(parent)
+            self._state = _ImportSourcesState()
+            self.setWindowTitle("Import sources")
+            self.setModal(True)
+            self.setMinimumWidth(540)
+            self.setAccessibleName("Import sources")
+            self.setAccessibleDescription(
+                "Queue read-only sources for a future dry-run review."
+            )
+
+            layout = QVBoxLayout(self)
+            layout.setContentsMargins(24, 22, 24, 20)
+            layout.setSpacing(12)
+            heading = QLabel("Import sources", self)
+            heading.setObjectName("sectionHeading")
+            layout.addWidget(heading)
+            explanation = QLabel(
+                "Sources are read-only; no configuration is changed until a "
+                "future dry-run review.",
+                self,
+            )
+            explanation.setObjectName("sectionDescription")
+            explanation.setWordWrap(True)
+            layout.addWidget(explanation)
+            guidance = QLabel(
+                "Choose Synapse export files or a local-data folder to queue "
+                "for review. Sources are not inspected or imported here.",
+                self,
+            )
+            guidance.setWordWrap(True)
+            layout.addWidget(guidance)
+
+            source_label = QLabel("&Queued sources", self)
+            layout.addWidget(source_label)
+            self._source_list = QListWidget(self)
+            self._source_list.setObjectName("importSources")
+            self._source_list.setAccessibleName("Queued import sources")
+            self._source_list.setSelectionMode(
+                QAbstractItemView.SelectionMode.ExtendedSelection
+            )
+            self._source_list.setMinimumHeight(150)
+            self._source_list.setMaximumHeight(220)
+            self._source_list.setTextElideMode(Qt.TextElideMode.ElideMiddle)
+            self._source_list.itemSelectionChanged.connect(
+                self._update_remove_button
+            )
+            source_label.setBuddy(self._source_list)
+            layout.addWidget(self._source_list)
+
+            self._selection_status = QLabel(self)
+            self._selection_status.setObjectName("sectionDescription")
+            self._selection_status.setWordWrap(True)
+            layout.addWidget(self._selection_status)
+
+            source_actions = QHBoxLayout()
+            choose_files = QPushButton("Choose &files…", self)
+            choose_files.setObjectName("chooseImportFiles")
+            choose_files.clicked.connect(self._choose_files)
+            source_actions.addWidget(choose_files)
+            choose_folder = QPushButton("Choose &folder…", self)
+            choose_folder.setObjectName("chooseImportFolder")
+            choose_folder.clicked.connect(self._choose_folder)
+            source_actions.addWidget(choose_folder)
+            source_actions.addStretch()
+            self._remove_button = QPushButton("Remove &selected", self)
+            self._remove_button.setObjectName("removeImportSources")
+            self._remove_button.clicked.connect(self._remove_selected_sources)
+            source_actions.addWidget(self._remove_button)
+            layout.addLayout(source_actions)
+
+            buttons = QDialogButtonBox(
+                QDialogButtonBox.StandardButton.Close,
+                parent=self,
+            )
+            buttons.rejected.connect(self.reject)
+            layout.addWidget(buttons)
+            self._render_sources()
+
+        def _choose_files(self) -> None:
+            paths, _ = QFileDialog.getOpenFileNames(
+                self,
+                "Choose settings files",
+                "",
+                "All files (*)",
+            )
+            self._add_sources(paths)
+
+        def _choose_folder(self) -> None:
+            path = QFileDialog.getExistingDirectory(
+                self,
+                "Choose settings folder",
+            )
+            self._add_sources((path,))
+
+        def _add_sources(self, paths: Iterable[object]) -> None:
+            self._state = self._state.add(paths)
+            self._render_sources()
+
+        def _remove_selected_sources(self) -> None:
+            self._state = self._state.remove(
+                item.text() for item in self._source_list.selectedItems()
+            )
+            self._render_sources()
+
+        def _render_sources(self) -> None:
+            self._source_list.clear()
+            for source in self._state.sources:
+                self._source_list.addItem(QListWidgetItem(source))
+            count = len(self._state.sources)
+            self._selection_status.setText(
+                (
+                    "No sources queued. Nothing has been imported."
+                    if count == 0
+                    else f"{count} source{'s' if count != 1 else ''} queued for "
+                    "a future dry-run review. Nothing has been imported."
+                )
+            )
+            self._update_remove_button()
+
+        def _update_remove_button(self) -> None:
+            self._remove_button.setEnabled(
+                bool(self._source_list.selectedItems())
+            )
 
     class QtOpenRazerWindow(QMainWindow):
         def __init__(self, provider: DeviceProvider) -> None:
@@ -633,6 +824,10 @@ def _window_type() -> type[object]:
             self._device_list.setMinimumWidth(233)
             self._device_list.currentRowChanged.connect(self._show_device)
             sidebar_layout.addWidget(self._device_list, 1)
+            self._import_button = QPushButton("&Import settings…", sidebar)
+            self._import_button.setObjectName("importSettings")
+            self._import_button.clicked.connect(self._show_import_sources)
+            sidebar_layout.addWidget(self._import_button)
             self._refresh_button = QPushButton("&Refresh devices", sidebar)
             self._refresh_button.clicked.connect(lambda: self.refresh_devices())
             sidebar_layout.addWidget(self._refresh_button)
@@ -665,6 +860,9 @@ def _window_type() -> type[object]:
                 "No devices loaded. Refresh to discover OpenRazer devices."
             )
             QTimer.singleShot(0, lambda: self.refresh_devices())
+
+        def _show_import_sources(self) -> None:
+            ImportSourcesDialog(self).exec()
 
         def refresh_devices(self, *, after_action: bool = False) -> None:
             """Fetch devices off the Qt thread and marshal results by signal."""
@@ -1268,7 +1466,7 @@ def main(
     """Launch the standalone OpenRazer device controls."""
 
     try:
-        (QApplication, *_) = _load_qt()
+        (_, QApplication, *_) = _load_qt()
     except GuiDependencyError as error:
         raise SystemExit(str(error)) from error
 
