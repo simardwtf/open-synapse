@@ -1,0 +1,13 @@
+[Unit]
+Description=OpenRazer configuration service
+After=graphical-session-pre.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=openrazer-synapse daemon
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
