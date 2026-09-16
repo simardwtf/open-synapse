@@ -19,7 +19,19 @@ DEVICE_MANAGER_INTERFACE = "net.it247.OpenRazerSynapse.DeviceManager"
 _IDENTITY_FIELDS = frozenset({"path", "name", "vid", "pid", "serial", "firmware"})
 _REQUIRED_FIELDS = _IDENTITY_FIELDS | frozenset({"capabilities"})
 _OPTIONAL_BATTERY_FIELDS = frozenset({"battery_percent", "is_charging"})
-_SNAPSHOT_FIELDS = _REQUIRED_FIELDS | _OPTIONAL_BATTERY_FIELDS
+_OPTIONAL_PERFORMANCE_FIELDS = frozenset(
+    {
+        "dpi_x",
+        "dpi_y",
+        "max_dpi",
+        "dpi_stages",
+        "poll_rate",
+        "supported_poll_rates",
+    }
+)
+_SNAPSHOT_FIELDS = (
+    _REQUIRED_FIELDS | _OPTIONAL_BATTERY_FIELDS | _OPTIONAL_PERFORMANCE_FIELDS
+)
 
 
 class SnapshotValidationError(ValueError):
@@ -36,6 +48,16 @@ class DeviceSnapshotProvider(Protocol):
 
     async def list_devices(self) -> Sequence[Mapping[str, object]]:
         """Return the current device mappings."""
+
+@runtime_checkable
+class DevicePerformanceWriter(Protocol):
+    """Validated performance mutations owned by the background daemon."""
+
+    async def set_dpi(self, object_path: str, dpi_x: int, dpi_y: int) -> None:
+        """Apply one validated DPI pair."""
+
+    async def set_poll_rate(self, object_path: str, rate: int) -> None:
+        """Apply one validated polling rate."""
 
 
 def encode_device_snapshots(snapshots: Sequence[Mapping[str, object]]) -> str:
@@ -111,7 +133,9 @@ class DeviceManagerState:
         return payload
 
 
-def create_device_manager_interface(state: DeviceManagerState) -> object:
+def create_device_manager_interface(
+    state: DeviceManagerState, performance: DevicePerformanceWriter | None = None
+) -> object:
     """Create the lazily imported ``dbus-next`` service interface for ``state``."""
 
     ServiceInterface, method, signal = _load_dbus_next()
@@ -126,6 +150,20 @@ def create_device_manager_interface(state: DeviceManagerState) -> object:
         def ListDevices(self) -> "s":
             return self._manager_state.payload
 
+        @method()
+        async def SetDpi(self, object_path: "s", dpi_x: "u", dpi_y: "u") -> "":
+            if performance is None:
+                raise RuntimeError("Performance controls are unavailable")
+            await performance.set_dpi(object_path, dpi_x, dpi_y)
+            await self._manager_state.refresh()
+
+        @method()
+        async def SetPollRate(self, object_path: "s", rate: "u") -> "":
+            if performance is None:
+                raise RuntimeError("Performance controls are unavailable")
+            await performance.set_poll_rate(object_path, rate)
+            await self._manager_state.refresh()
+
         @signal()
         def DevicesChanged(self, payload: "s") -> "s":
             return payload
@@ -133,10 +171,12 @@ def create_device_manager_interface(state: DeviceManagerState) -> object:
     return DeviceManagerInterface(state)
 
 
-async def export_device_manager(bus: object, state: DeviceManagerState) -> object:
+async def export_device_manager(
+    bus: object, state: DeviceManagerState, performance: DevicePerformanceWriter | None = None
+) -> object:
     """Export the application interface and acquire its well-known bus name."""
 
-    interface = create_device_manager_interface(state)
+    interface = create_device_manager_interface(state, performance)
     bus.export(DEVICE_MANAGER_OBJECT_PATH, interface)  # type: ignore[attr-defined]
     await bus.request_name(APPLICATION_BUS_NAME)  # type: ignore[attr-defined]
     return interface
@@ -173,6 +213,7 @@ def _validate_snapshot(snapshot: Mapping[str, object], index: int) -> dict[str, 
             snapshot["capabilities"], f"snapshot[{index}].capabilities"
         ),
         **_battery_fields(snapshot, index),
+        **_performance_fields(snapshot, index),
     }
 
 
@@ -241,6 +282,48 @@ def _battery_fields(snapshot: Mapping[str, object], index: int) -> dict[str, obj
             raise SnapshotValidationError(f"{field} must be a boolean")
         battery["is_charging"] = charging
     return battery
+
+
+def _performance_fields(snapshot: Mapping[str, object], index: int) -> dict[str, object]:
+    fields: dict[str, object] = {}
+    for name in ("dpi_x", "dpi_y", "max_dpi"):
+        if name in snapshot:
+            fields[name] = _performance_int(snapshot[name], f"snapshot[{index}].{name}", 65535)
+    if "poll_rate" in snapshot:
+        fields["poll_rate"] = _performance_int(
+            snapshot["poll_rate"], f"snapshot[{index}].poll_rate", None
+        )
+    if "dpi_stages" in snapshot:
+        stages = snapshot["dpi_stages"]
+        if not isinstance(stages, Collection) or isinstance(stages, (str, bytes, bytearray, Mapping)):
+            raise SnapshotValidationError(f"snapshot[{index}].dpi_stages must be a sequence")
+        fields["dpi_stages"] = [
+            [
+                _performance_int(pair[0], f"snapshot[{index}].dpi_stages[{stage}][0]", 65535),
+                _performance_int(pair[1], f"snapshot[{index}].dpi_stages[{stage}][1]", 65535),
+            ]
+            for stage, pair in enumerate(stages)
+            if isinstance(pair, Sequence) and not isinstance(pair, (str, bytes, bytearray)) and len(pair) == 2
+        ]
+        if len(fields["dpi_stages"]) != len(stages):
+            raise SnapshotValidationError(f"snapshot[{index}].dpi_stages must contain DPI pairs")
+    if "supported_poll_rates" in snapshot:
+        rates = snapshot["supported_poll_rates"]
+        if not isinstance(rates, Collection) or isinstance(rates, (str, bytes, bytearray, Mapping)):
+            raise SnapshotValidationError(f"snapshot[{index}].supported_poll_rates must be a sequence")
+        fields["supported_poll_rates"] = [
+            _performance_int(rate, f"snapshot[{index}].supported_poll_rates", None)
+            for rate in rates
+        ]
+    return fields
+
+
+def _performance_int(value: object, field: str, maximum: int | None) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise SnapshotValidationError(f"{field} must be a positive integer")
+    if maximum is not None and value > maximum:
+        raise SnapshotValidationError(f"{field} must not exceed {maximum}")
+    return value
 
 
 def _load_dbus_next() -> tuple[object, object, object]:

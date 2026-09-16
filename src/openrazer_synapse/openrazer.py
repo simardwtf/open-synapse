@@ -395,6 +395,7 @@ class DBusNextTransport:
 
     def __init__(self, bus: Any) -> None:
         self._bus = bus
+        self._interfaces: dict[tuple[str, str], Any] = {}
         self._misc_interfaces: dict[str, Any] = {}
 
     @property
@@ -422,6 +423,7 @@ class DBusNextTransport:
         """Enumerate ``/org/razer/device/*`` through ``razer.devices``."""
 
         self._misc_interfaces.clear()
+        self._interfaces.clear()
         node = await self._bus.introspect(OPENRAZER_SERVICE, DEVICE_MANAGER_PATH)
         proxy = self._bus.get_proxy_object(
             OPENRAZER_SERVICE,
@@ -445,9 +447,18 @@ class DBusNextTransport:
 
         node = await self._bus.introspect(OPENRAZER_SERVICE, object_path)
         proxy = self._bus.get_proxy_object(OPENRAZER_SERVICE, object_path, node)
-        try:
-            self._misc_interfaces[object_path] = proxy.get_interface(MISC_INTERFACE)
-        except Exception:
+        for interface in getattr(node, "interfaces", ()):
+            name = getattr(interface, "name", None)
+            if not isinstance(name, str):
+                continue
+            try:
+                self._interfaces[(object_path, name)] = proxy.get_interface(name)
+            except Exception:
+                self._interfaces.pop((object_path, name), None)
+        misc = self._interfaces.get((object_path, MISC_INTERFACE))
+        if misc is not None:
+            self._misc_interfaces[object_path] = misc
+        else:
             self._misc_interfaces.pop(object_path, None)
 
         return frozenset(
@@ -462,22 +473,38 @@ class DBusNextTransport:
         if method not in _READ_ONLY_MISC_METHODS:
             raise ValueError(f"Unsupported read-only misc method: {method}")
 
-        interface = self._misc_interfaces.get(object_path)
-        if interface is None:
-            node = await self._bus.introspect(OPENRAZER_SERVICE, object_path)
-            proxy = self._bus.get_proxy_object(OPENRAZER_SERVICE, object_path, node)
-            interface = proxy.get_interface(MISC_INTERFACE)
-            self._misc_interfaces[object_path] = interface
-
+        interface = await self._interface(object_path, MISC_INTERFACE)
         call = getattr(interface, _dbus_call_name(method))
         return await call()
+
+
+    async def get_dpi(self, object_path: str) -> object:
+        return await self._performance_read(object_path, "razer.device.dpi", "getDPI")
+
+    async def get_max_dpi(self, object_path: str) -> object:
+        return await self._performance_read(object_path, "razer.device.dpi", "maxDPI")
+
+    async def get_dpi_stages(self, object_path: str) -> object:
+        return await self._performance_read(object_path, "razer.device.dpi", "getDPIStages")
+
+    async def get_poll_rate(self, object_path: str) -> object:
+        return await self._performance_read(object_path, MISC_INTERFACE, "getPollRate")
+
+    async def get_supported_poll_rates(self, object_path: str) -> object:
+        return await self._performance_read(
+            object_path, MISC_INTERFACE, "getSupportedPollRates"
+        )
+
+    async def set_dpi(self, object_path: str, x: int, y: int) -> None:
+        await self._performance_write(object_path, "razer.device.dpi", "setDPI", x, y)
+
+    async def set_poll_rate(self, object_path: str, rate: int) -> None:
+        await self._performance_write(object_path, MISC_INTERFACE, "setPollRate", rate)
+
     async def get_power_state(self, object_path: str) -> tuple[float | None, bool | None]:
         """Read optional battery state through documented OpenRazer D-Bus methods."""
 
-        node = await self._bus.introspect(OPENRAZER_SERVICE, object_path)
-        proxy = self._bus.get_proxy_object(OPENRAZER_SERVICE, object_path, node)
-        power = proxy.get_interface("razer.device.power")
-
+        power = await self._interface(object_path, "razer.device.power")
         battery: float | None = None
         charging: bool | None = None
         try:
@@ -493,6 +520,28 @@ class DBusNextTransport:
         except Exception:
             pass
         return battery, charging
+
+    async def _performance_read(
+        self, object_path: str, interface_name: str, method: str
+    ) -> object:
+        interface = await self._interface(object_path, interface_name)
+        return await getattr(interface, _dbus_call_name(method))()
+
+    async def _performance_write(
+        self, object_path: str, interface_name: str, method: str, *arguments: int
+    ) -> None:
+        interface = await self._interface(object_path, interface_name)
+        await getattr(interface, _dbus_call_name(method))(*arguments)
+
+    async def _interface(self, object_path: str, interface_name: str) -> Any:
+        cached = self._interfaces.get((object_path, interface_name))
+        if cached is not None:
+            return cached
+        node = await self._bus.introspect(OPENRAZER_SERVICE, object_path)
+        proxy = self._bus.get_proxy_object(OPENRAZER_SERVICE, object_path, node)
+        interface = proxy.get_interface(interface_name)
+        self._interfaces[(object_path, interface_name)] = interface
+        return interface
 
 
 def _dbus_call_name(method: str) -> str:

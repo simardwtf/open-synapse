@@ -10,11 +10,11 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Mapping, Sequence
-from contextlib import suppress
-from typing import Protocol, runtime_checkable
+from typing import Protocol, cast, runtime_checkable
 
 from .ipc import DeviceManagerState, export_device_manager
 from .openrazer import DBusNextTransport, DeviceWatcher, DiscoveredDevice
+from .performance import LivePerformance, PerformanceController, PerformanceTransport
 
 LOG = logging.getLogger(__name__)
 
@@ -33,6 +33,7 @@ class OpenRazerDeviceProvider:
     def __init__(self, watcher: DeviceWatcher, transport: object) -> None:
         self._watcher = watcher
         self._transport = transport
+        self._performance = PerformanceController(cast(PerformanceTransport, transport))
 
     async def list_devices(self) -> Sequence[Mapping[str, object]]:
         """Poll OpenRazer and produce complete, deterministic GUI snapshots."""
@@ -43,6 +44,20 @@ class OpenRazerDeviceProvider:
             *(self._snapshot(device) for device in devices), return_exceptions=False
         )
         return tuple(snapshot for snapshot in snapshots if snapshot is not None)
+
+    async def set_dpi(self, object_path: str, dpi_x: int, dpi_y: int) -> None:
+        """Apply validated DPI to a currently discovered device."""
+
+        device = self._device(object_path)
+        current = await self._performance.snapshot(object_path, device.capabilities)
+        await self._performance.set_dpi(object_path, dpi_x, dpi_y, current)
+
+    async def set_poll_rate(self, object_path: str, rate: int) -> None:
+        """Apply an advertised polling rate to a currently discovered device."""
+
+        device = self._device(object_path)
+        current = await self._performance.snapshot(object_path, device.capabilities)
+        await self._performance.set_poll_rate(object_path, rate, current)
 
     async def _snapshot(self, device: DiscoveredDevice) -> Mapping[str, object] | None:
         # The application IPC contract is deliberately strict. A partial upstream
@@ -66,22 +81,34 @@ class OpenRazerDeviceProvider:
             "firmware": device.firmware,
             "capabilities": sorted(device.capabilities),
         }
-        if "battery" not in device.capabilities:
-            return snapshot
+        if "battery" in device.capabilities and isinstance(
+            self._transport, PowerStateReader
+        ):
+            try:
+                battery_percent, is_charging = await self._transport.get_power_state(
+                    device.object_path
+                )
+            except Exception as error:
+                LOG.warning(
+                    "could not read battery state for %s: %s", device.object_path, error
+                )
+            else:
+                if battery_percent is not None:
+                    snapshot["battery_percent"] = battery_percent
+                if is_charging is not None:
+                    snapshot["is_charging"] = is_charging
 
-        reader = self._transport
-        if not isinstance(reader, PowerStateReader):
-            return snapshot
-        try:
-            battery_percent, is_charging = await reader.get_power_state(device.object_path)
-        except Exception as error:
-            LOG.warning("could not read battery state for %s: %s", device.object_path, error)
-            return snapshot
-        if battery_percent is not None:
-            snapshot["battery_percent"] = battery_percent
-        if is_charging is not None:
-            snapshot["is_charging"] = is_charging
+        performance = await self._performance.snapshot(
+            device.object_path, device.capabilities
+        )
+        snapshot.update(_performance_fields(performance))
         return snapshot
+
+    def _device(self, object_path: str) -> DiscoveredDevice:
+        for device in self._watcher.current_devices:
+            if device.object_path == object_path:
+                return device
+        raise ValueError("device is no longer connected")
 
 
 async def serve(*, poll_interval: float = 1.0) -> None:
@@ -92,7 +119,7 @@ async def serve(*, poll_interval: float = 1.0) -> None:
     provider = OpenRazerDeviceProvider(watcher, transport)
     state = DeviceManagerState(provider)
     await state.refresh()
-    await export_device_manager(transport.bus, state)
+    await export_device_manager(transport.bus, state, provider)
     LOG.info("serving OpenRazer device snapshots")
     try:
         while True:
@@ -113,4 +140,19 @@ def main() -> int:
     return 0
 
 
+
+def _performance_fields(performance: LivePerformance) -> dict[str, object]:
+    fields: dict[str, object] = {}
+    for name in (
+        "dpi_x",
+        "dpi_y",
+        "max_dpi",
+        "dpi_stages",
+        "poll_rate",
+        "supported_poll_rates",
+    ):
+        value = getattr(performance, name)
+        if value is not None:
+            fields[name] = value
+    return fields
 __all__ = ["OpenRazerDeviceProvider", "PowerStateReader", "main", "serve"]

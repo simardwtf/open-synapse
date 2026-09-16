@@ -179,6 +179,7 @@ def _load_qt() -> tuple[object, ...]:
         from PySide6.QtCore import QObject, Qt, QTimer, Signal
         from PySide6.QtWidgets import (
             QApplication,
+            QComboBox,
             QFormLayout,
             QGroupBox,
             QHBoxLayout,
@@ -188,6 +189,7 @@ def _load_qt() -> tuple[object, ...]:
             QMainWindow,
             QPushButton,
             QScrollArea,
+            QSpinBox,
             QStackedWidget,
             QVBoxLayout,
             QWidget,
@@ -201,6 +203,7 @@ def _load_qt() -> tuple[object, ...]:
 
     return (
         QApplication,
+        QComboBox,
         QFormLayout,
         QGroupBox,
         QHBoxLayout,
@@ -211,6 +214,7 @@ def _load_qt() -> tuple[object, ...]:
         QObject,
         QPushButton,
         QScrollArea,
+        QSpinBox,
         QStackedWidget,
         QTimer,
         QVBoxLayout,
@@ -224,6 +228,7 @@ def _load_qt() -> tuple[object, ...]:
 def _window_type() -> type[object]:
     (
         _,
+        QComboBox,
         QFormLayout,
         QGroupBox,
         QHBoxLayout,
@@ -234,6 +239,7 @@ def _window_type() -> type[object]:
         QObject,
         QPushButton,
         QScrollArea,
+        QSpinBox,
         QStackedWidget,
         QTimer,
         QVBoxLayout,
@@ -250,6 +256,7 @@ def _window_type() -> type[object]:
             super().__init__()
             self._provider = provider
             self._states: tuple[DevicePageState, ...] = ()
+            self._devices_by_path: dict[str, Mapping[str, object]] = {}
             self._refresh_in_progress = False
             self._refresh_queued = False
             self._bridge = RefreshBridge(self)
@@ -321,6 +328,8 @@ def _window_type() -> type[object]:
                     "Unable to refresh devices: "
                     f"{error}. Check that the OpenRazer daemon is available."
                 )
+            if devices == "refresh":
+                self.refresh_devices()
             elif isinstance(devices, tuple):
                 self._apply_devices(devices)
 
@@ -339,6 +348,11 @@ def _window_type() -> type[object]:
                 for device in devices
                 if isinstance(device, Mapping)
             )
+            self._devices_by_path = {
+                state.path: device
+                for state, device in zip(self._states, devices, strict=False)
+                if isinstance(device, Mapping)
+            }
             self._device_list.clear()
             if not self._states:
                 self._show_message(
@@ -409,7 +423,17 @@ def _window_type() -> type[object]:
             for section in state.sections:
                 placeholder = QGroupBox(section.title, self._detail_content)
                 placeholder_layout = QVBoxLayout(placeholder)
-                placeholder_layout.addWidget(QLabel(section.description, placeholder))
+                device = self._devices_by_path.get(state.path, {})
+                if section.title == "DPI":
+                    self._add_dpi_controls(placeholder, placeholder_layout, state.path, device)
+                elif section.title == "Polling rate":
+                    self._add_polling_controls(
+                        placeholder, placeholder_layout, state.path, device
+                    )
+                else:
+                    placeholder_layout.addWidget(
+                        QLabel(section.description, placeholder)
+                    )
                 self._detail_layout.addWidget(placeholder)
 
             self._detail_layout.addStretch()
@@ -422,6 +446,108 @@ def _window_type() -> type[object]:
                 if widget is not None:
                     widget.deleteLater()
 
+
+        def _add_dpi_controls(
+            self,
+            parent: object,
+            layout: object,
+            path: str,
+            device: Mapping[str, object],
+        ) -> None:
+            maximum = device.get("max_dpi")
+            dpi_x = device.get("dpi_x")
+            dpi_y = device.get("dpi_y")
+            if not (
+                isinstance(maximum, int)
+                and isinstance(dpi_x, int)
+                and isinstance(dpi_y, int)
+                and maximum > 0
+            ):
+                layout.addWidget(QLabel("DPI values are unavailable from this device.", parent))
+                return
+            form = QFormLayout()
+            x_input = QSpinBox(parent)
+            y_input = QSpinBox(parent)
+            for control, value in ((x_input, dpi_x), (y_input, dpi_y)):
+                control.setRange(1, maximum)
+                control.setValue(value)
+                control.setSingleStep(100)
+            form.addRow("Horizontal DPI", x_input)
+            form.addRow("Vertical DPI", y_input)
+            layout.addLayout(form)
+            stages = device.get("dpi_stages")
+            if isinstance(stages, Sequence):
+                layout.addWidget(
+                    QLabel(
+                        "Stages: "
+                        + ", ".join(
+                            f"{stage[0]}×{stage[1]}"
+                            for stage in stages
+                            if isinstance(stage, Sequence) and len(stage) == 2
+                        ),
+                        parent,
+                    )
+                )
+            apply = QPushButton("Apply DPI", parent)
+            apply.clicked.connect(
+                lambda: self._run_performance_action(
+                    "set_dpi", path, x_input.value(), y_input.value()
+                )
+            )
+            layout.addWidget(apply)
+
+        def _add_polling_controls(
+            self,
+            parent: object,
+            layout: object,
+            path: str,
+            device: Mapping[str, object],
+        ) -> None:
+            supported = device.get("supported_poll_rates")
+            if not isinstance(supported, Sequence) or isinstance(
+                supported, (str, bytes, bytearray)
+            ):
+                layout.addWidget(
+                    QLabel("Supported polling rates are unavailable from this device.", parent)
+                )
+                return
+            rates = [rate for rate in supported if isinstance(rate, int) and rate > 0]
+            if not rates:
+                layout.addWidget(
+                    QLabel("Supported polling rates are unavailable from this device.", parent)
+                )
+                return
+            combo = QComboBox(parent)
+            combo.addItems([f"{rate} Hz" for rate in rates])
+            current = device.get("poll_rate")
+            if isinstance(current, int) and current in rates:
+                combo.setCurrentIndex(rates.index(current))
+            layout.addWidget(combo)
+            apply = QPushButton("Apply polling rate", parent)
+            apply.clicked.connect(
+                lambda: self._run_performance_action(
+                    "set_poll_rate", path, rates[combo.currentIndex()]
+                )
+            )
+            layout.addWidget(apply)
+
+        def _run_performance_action(
+            self, method_name: str, path: str, *values: int
+        ) -> None:
+            action = getattr(self._provider, method_name, None)
+            if not callable(action):
+                self._show_message("Performance controls are unavailable from the daemon.")
+                return
+
+            def invoke() -> None:
+                try:
+                    asyncio.run(action(path, *values))
+                except Exception as error:
+                    self._bridge.completed.emit(None, error)
+                else:
+                    self._bridge.completed.emit("refresh", None)
+
+            Thread(target=invoke, name="openrazer-performance-apply", daemon=True).start()
     return QtOpenRazerWindow
 
 

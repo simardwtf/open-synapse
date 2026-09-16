@@ -57,6 +57,38 @@ class ApplicationDBusDeviceProvider:
             raise ApplicationDaemonError("OpenRazer daemon returned an invalid device snapshot.")
         return tuple(dict(item) for item in decoded)
 
+    async def set_dpi(self, object_path: str, dpi_x: int, dpi_y: int) -> None:
+        """Request a validated DPI change through the application daemon."""
+
+        await self._call_performance("set_dpi", object_path, dpi_x, dpi_y)
+
+    async def set_poll_rate(self, object_path: str, rate: int) -> None:
+        """Request a validated polling-rate change through the application daemon."""
+
+        await self._call_performance("set_poll_rate", object_path, rate)
+
+    async def _call_performance(self, method_name: str, object_path: str, *values: int) -> None:
+        try:
+            from dbus_next import BusType
+            from dbus_next.aio import MessageBus
+
+            bus = await MessageBus(bus_type=BusType.SESSION).connect()
+            try:
+                node = await bus.introspect(APPLICATION_BUS_NAME, DEVICE_MANAGER_OBJECT_PATH)
+                proxy = bus.get_proxy_object(
+                    APPLICATION_BUS_NAME, DEVICE_MANAGER_OBJECT_PATH, node
+                )
+                interface = proxy.get_interface(DEVICE_MANAGER_INTERFACE)
+                await getattr(interface, f"call_{method_name}")(
+                    object_path, *values
+                )
+            finally:
+                bus.disconnect()
+        except Exception as error:
+            raise ApplicationDaemonError(
+                "OpenRazer could not apply the performance setting. Refresh the device "
+                "and verify that the daemon is running."
+            ) from error
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="openrazer-synapse", description="OpenRazer configuration application")
