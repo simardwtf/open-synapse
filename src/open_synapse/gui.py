@@ -796,7 +796,7 @@ def _window_type() -> type[object]:
             self._bridge.refresh_completed.connect(self._finish_refresh)
             self._bridge.action_completed.connect(self._finish_performance_action)
 
-            self.setWindowTitle("OpenRazer Synapse")
+            self.setWindowTitle("open-synapse")
             self.resize(1_040, 640)
             self.setStyleSheet(_DARK_STYLE)
 

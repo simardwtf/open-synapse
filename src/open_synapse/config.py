@@ -10,7 +10,7 @@ from typing import Final
 
 from .schema import Config, ConfigError, deserialize_config, serialize_config
 
-DEFAULT_CONFIG_PATH: Final = Path.home() / ".config" / "openrazer-synapse" / "config.json"
+DEFAULT_CONFIG_PATH: Final = Path.home() / ".config" / "open-synapse" / "config.json"
 
 
 class ConfigStorageError(ConfigError):

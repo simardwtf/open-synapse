@@ -42,9 +42,9 @@ class ApplicationDBusDeviceProvider:
             payload = await interface.call_list_devices()
         except Exception as error:
             raise ApplicationDaemonError(
-                "OpenRazer background service is unavailable. Start "
-                "openrazer-synapse.service with systemctl --user start "
-                "openrazer-synapse.service."
+                "open-synapse background service is unavailable. Start "
+                "open-synapse.service with systemctl --user start "
+                "open-synapse.service."
             ) from error
         finally:
             bus.disconnect()
@@ -52,9 +52,9 @@ class ApplicationDBusDeviceProvider:
         try:
             decoded = json.loads(payload)
         except json.JSONDecodeError as error:
-            raise ApplicationDaemonError("OpenRazer daemon returned malformed device data.") from error
+            raise ApplicationDaemonError("open-synapse daemon returned malformed device data.") from error
         if not isinstance(decoded, list) or not all(isinstance(item, Mapping) for item in decoded):
-            raise ApplicationDaemonError("OpenRazer daemon returned an invalid device snapshot.")
+            raise ApplicationDaemonError("open-synapse daemon returned an invalid device snapshot.")
         return tuple(dict(item) for item in decoded)
 
     async def set_dpi(self, object_path: str, dpi_x: int, dpi_y: int) -> None:
@@ -86,12 +86,12 @@ class ApplicationDBusDeviceProvider:
                 bus.disconnect()
         except Exception as error:
             raise ApplicationDaemonError(
-                "OpenRazer could not apply the performance setting. Refresh the device "
-                "and verify that the daemon is running."
+                "open-synapse could not apply the performance setting. Refresh the "
+                "device and verify that the daemon is running."
             ) from error
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="openrazer-synapse", description="OpenRazer configuration application")
+    parser = argparse.ArgumentParser(prog="open-synapse", description="open-synapse configuration application")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("daemon", help="run the background service in the foreground")
     commands.add_parser("gui", help="launch the device overview")

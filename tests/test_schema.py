@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import unittest
 
-from openrazer_synapse.schema import (
+from open_synapse.schema import (
     AppRule,
     Binding,
     BindingLayer,

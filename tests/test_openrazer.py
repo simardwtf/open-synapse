@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import FrozenInstanceError, dataclass
 import unittest
 
-from openrazer_synapse.openrazer import (
+from open_synapse.openrazer import (
     CAPABILITY_BATTERY,
     CAPABILITY_BRIGHTNESS,
     CAPABILITY_CHARGING,

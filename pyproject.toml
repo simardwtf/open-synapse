@@ -3,9 +3,9 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "openrazer-synapse"
+name = "open-synapse"
 version = "0.1.0"
-description = "OpenRazer-backed desktop configuration application"
+description = "open-synapse desktop configuration application"
 requires-python = ">=3.12"
 dependencies = [
     "dbus-next>=0.2.3",
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-openrazer-synapse = "openrazer_synapse.cli:main"
+open-synapse = "open_synapse.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

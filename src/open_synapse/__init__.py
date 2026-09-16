@@ -1,4 +1,4 @@
-"""Canonical configuration support for OpenRazer Synapse."""
+"""Canonical configuration support for open-synapse."""
 
 from .config import (
     DEFAULT_CONFIG_PATH,

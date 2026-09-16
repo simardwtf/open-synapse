@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import unittest
 
-from openrazer_synapse.gui import _ImportSourcesState, device_page_state
+from open_synapse.gui import _ImportSourcesState, device_page_state
 
 
 class DevicePageStateTests(unittest.TestCase):

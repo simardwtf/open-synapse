@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import unittest
 
-from openrazer_synapse.daemon import OpenRazerDeviceProvider
-from openrazer_synapse.openrazer import DiscoveredDevice
+from open_synapse.daemon import OpenRazerDeviceProvider
+from open_synapse.openrazer import DiscoveredDevice
 
 
 class _Watcher:

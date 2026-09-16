@@ -10,7 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QComboBox, QPushButton, QTabWidget
 
-from openrazer_synapse.gui import OpenRazerWindow
+from open_synapse.gui import OpenRazerWindow
 
 
 class _Provider:

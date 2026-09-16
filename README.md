@@ -1,23 +1,19 @@
-# OpenRazer
+# open-synapse
 
-Linux desktop configuration application built on the upstream
-[OpenRazer](https://openrazer.github.io/) kernel driver and daemon. It is not
-the upstream driver or daemon; the app package is `openrazer_synapse` and the
-CLI is `openrazer-synapse`.
-
-Operation Lobotomy is the internal project codename. The product name shown to
-users is **OpenRazer**.
+`open-synapse` is a Linux desktop configuration application built on the
+upstream [OpenRazer](https://openrazer.github.io/) kernel driver and daemon. It
+is a separate application, not a fork or replacement for the upstream driver.
 
 ## Current status
 
-This repository is an early, working device-foundation build—not a complete
-Synapse replacement yet.
+This repository is an early working foundation, not a complete Synapse
+replacement.
 
 | Available now | Not implemented yet |
 |---|---|
 | OpenRazer D-Bus device discovery and reconnect polling | Full macro recording, playback, and input remapping |
 | Capability-gated desktop device view | Native lighting controls |
-| Firmware, serial, battery and charging visibility when upstream exposes them | Named profiles, `.orprofile` import/export, and app switching |
+| Firmware, serial, battery and charging visibility when upstream exposes them | Named profiles, `.osprofile` import/export, and app switching |
 | Naga DPI presets and explicit X/Y DPI control | Synapse data conversion and dry-run import |
 | Advertised polling-rate selection | Profile synchronization |
 | In-app **Import settings…** source browser | Official Windows-updater VM workflow |
@@ -53,19 +49,19 @@ python3 -m venv .venv
 Start the app-owned background daemon in one terminal:
 
 ```bash
-.venv/bin/openrazer-synapse daemon
+.venv/bin/open-synapse daemon
 ```
 
 Then use another terminal for either the GUI or a device snapshot:
 
 ```bash
-.venv/bin/openrazer-synapse gui
-.venv/bin/openrazer-synapse devices
+.venv/bin/open-synapse gui
+.venv/bin/open-synapse devices
 ```
 
-The provided user-service unit is `data/systemd/openrazer-synapse.service`.
-It is source-controlled for future packaging; it is not installed by the
-current development workflow.
+The provided user-service unit is `data/systemd/open-synapse.service`. It is
+source-controlled for future packaging; it is not installed by the current
+development workflow.
 
 ## Device controls
 
@@ -95,13 +91,14 @@ be bypassed.
 
 ## Configuration locations
 
-Planned stable locations:
+Stable identifiers:
 
-- Configuration: `~/.config/openrazer-synapse/`
-- Application data: `~/.local/share/openrazer-synapse/`
-- User service: `openrazer-synapse.service`
-- Application D-Bus name: `net.it247.OpenRazerSynapse`
-- Profile export extension: `.orprofile`
+- Python package: `open_synapse`
+- Configuration: `~/.config/open-synapse/`
+- Application data: `~/.local/share/open-synapse/`
+- User service: `open-synapse.service`
+- Application D-Bus name: `net.it247.OpenSynapse`
+- Profile export extension: `.osprofile`
 
 The canonical schema is versioned JSON, validated strictly, migrated by exact
 schema version, and written atomically with backups. Future schema versions
@@ -131,5 +128,5 @@ import-source UI state.
    synchronization, permissions setup, packaging, and complete user
    documentation.
 
-See `PLAN.md` for the full staged design and `IMPORT-FORMATS.md` for the
-current import-research results.
+See `PLAN.md` for the staged design and `IMPORT-FORMATS.md` for the current
+import-research results.

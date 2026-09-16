@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from openrazer_synapse.ipc import (
+from open_synapse.ipc import (
     DeviceManagerState,
     SnapshotValidationError,
     encode_device_snapshots,

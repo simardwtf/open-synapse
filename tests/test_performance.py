@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import FrozenInstanceError
 import unittest
 
-from openrazer_synapse.performance import (
+from open_synapse.performance import (
     LivePerformance,
     PerformanceController,
     PerformanceError,

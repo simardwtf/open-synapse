@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from openrazer_synapse.config import ConfigStore
-from openrazer_synapse.schema import (
+from open_synapse.config import ConfigStore
+from open_synapse.schema import (
     Config,
     DeviceAssociation,
     DeviceSettings,

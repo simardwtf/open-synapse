@@ -12,9 +12,9 @@ import math
 from typing import Protocol, runtime_checkable
 
 
-APPLICATION_BUS_NAME = "net.it247.OpenRazerSynapse"
-DEVICE_MANAGER_OBJECT_PATH = "/net/it247/OpenRazerSynapse"
-DEVICE_MANAGER_INTERFACE = "net.it247.OpenRazerSynapse.DeviceManager"
+APPLICATION_BUS_NAME = "net.it247.OpenSynapse"
+DEVICE_MANAGER_OBJECT_PATH = "/net/it247/OpenSynapse"
+DEVICE_MANAGER_INTERFACE = "net.it247.OpenSynapse.DeviceManager"
 
 _IDENTITY_FIELDS = frozenset({"path", "name", "vid", "pid", "serial", "firmware"})
 _REQUIRED_FIELDS = _IDENTITY_FIELDS | frozenset({"capabilities"})
