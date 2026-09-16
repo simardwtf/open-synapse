@@ -1075,8 +1075,8 @@ def _window_type() -> type[object]:
                 presets_layout.setContentsMargins(0, 0, 0, 0)
                 presets_label = QLabel("DPI &preset", presets_row)
                 presets = QComboBox(presets_row)
+                presets.setObjectName("dpiPreset")
                 presets_label.setBuddy(presets)
-                presets.addItem("Choose a preset")
                 for stage_x, stage_y in dpi.stages:
                     presets.addItem(_format_dpi_pair(stage_x, stage_y))
                 presets_layout.addWidget(presets_label)
@@ -1084,16 +1084,16 @@ def _window_type() -> type[object]:
                 panel_layout.addWidget(presets_row)
 
                 def select_preset(index: int) -> None:
-                    if index <= 0:
+                    if index < 0:
                         return
-                    stage_x, stage_y = dpi.stages[index - 1]
+                    stage_x, stage_y = dpi.stages[index]
                     if stage_x != stage_y:
                         axes_toggle.setChecked(True)
                     linked_input.setValue(stage_x)
                     x_input.setValue(stage_x)
                     y_input.setValue(stage_y)
 
-                presets.activated.connect(select_preset)
+                presets.currentIndexChanged.connect(select_preset)
 
             range_label = QLabel(f"Range: 1–{maximum:,} DPI", panel)
             range_label.setObjectName("sectionDescription")
@@ -1106,6 +1106,7 @@ def _window_type() -> type[object]:
                 return value, value
 
             apply = QPushButton("Apply &DPI", panel)
+            apply.setObjectName("applyDpi")
             apply.clicked.connect(
                 lambda: self._run_performance_action(
                     "set_dpi", "DPI", path, *target_values()
