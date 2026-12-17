@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=open-synapse
+GenericName=Razer device configuration
+Comment=Configure Razer mice, keyboards and docks
+Exec=@BIN@ gui
+Icon=open-synapse
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=razer;synapse;dpi;lighting;macros;
+StartupWMClass=open-synapse

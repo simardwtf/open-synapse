@@ -59,9 +59,16 @@ Then use another terminal for either the GUI or a device snapshot:
 .venv/bin/open-synapse devices
 ```
 
-The provided user-service unit is `data/systemd/open-synapse.service`. It is
-source-controlled for future packaging; it is not installed by the current
-development workflow.
+To get an app-menu entry and start the daemon automatically at login, run
+`scripts/install-user.sh` (no root). It installs the icon,
+`~/.local/share/applications/open-synapse.desktop`, and the user service
+`open-synapse.service` (templates in `data/`), and enables it together with
+`openrazer-daemon.service`. The service is tied to the graphical session: it
+starts at login and stops at logout. The OpenRazer daemon needs your user in the
+`plugdev` group. With systemd lingering enabled the user manager survives
+logout, so a re-login is not enough: reboot after adding the group. Remove with
+`systemctl --user disable --now open-synapse.service` and delete the installed
+files.
 
 ## Device controls
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" rx="56" fill="#111111"/>
+  <g fill="none" stroke="#44d62c" stroke-width="20" stroke-linecap="round">
+    <path id="arm" d="M128 132C112 98 132 56 176 54"/>
+    <use href="#arm" transform="rotate(120 128 128)"/>
+    <use href="#arm" transform="rotate(240 128 128)"/>
+  </g>
+  <circle cx="128" cy="128" r="14" fill="#44d62c"/>
+</svg>

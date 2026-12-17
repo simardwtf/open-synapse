@@ -1,13 +1,14 @@
 [Unit]
 Description=open-synapse configuration service
-After=graphical-session-pre.target
+Wants=openrazer-daemon.service
+After=openrazer-daemon.service graphical-session-pre.target
 PartOf=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=open-synapse daemon
+ExecStart=@BIN@ daemon
 Restart=on-failure
 RestartSec=2
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target
