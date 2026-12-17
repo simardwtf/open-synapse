@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from open_synapse.daemon import OpenRazerDeviceProvider
+from open_synapse.daemon import OpenRazerDeviceProvider, resolve_input_path
 from open_synapse.openrazer import DiscoveredDevice
 
 
@@ -71,6 +71,29 @@ class DaemonDeviceProviderTests(unittest.IsolatedAsyncioTestCase):
         snapshots = await OpenRazerDeviceProvider(_Watcher((partial,)), object()).list_devices()
 
         self.assertEqual(snapshots, ())
+
+
+class ResolveInputPathTests(unittest.TestCase):
+    @staticmethod
+    def _device(path: str, device_type: str, pid: int = 0x00A4) -> DiscoveredDevice:
+        return DiscoveredDevice(
+            object_path=path, name=path, usb_vid=0x1532, usb_pid=pid, device_type=device_type
+        )
+
+    def test_docked_mouse_wins_over_dock_in_either_order(self) -> None:
+        dock = self._device("/org/razer/device/A_DOCK", "accessory")
+        mouse = self._device("/org/razer/device/Z_MOUSE", "mouse")
+
+        for devices in ((dock, mouse), (mouse, dock)):
+            self.assertEqual(
+                resolve_input_path(devices, "1532:00a4"), "/org/razer/device/Z_MOUSE"
+            )
+
+    def test_falls_back_to_the_only_match_and_none_for_unknown_ids(self) -> None:
+        dock = self._device("/org/razer/device/DOCK", "accessory")
+
+        self.assertEqual(resolve_input_path((dock,), "1532:00a4"), "/org/razer/device/DOCK")
+        self.assertIsNone(resolve_input_path((dock,), "1532:028d"))
 
 
 if __name__ == "__main__":

@@ -13,6 +13,12 @@ from collections.abc import Mapping, Sequence
 from typing import Protocol, cast, runtime_checkable
 
 from .ipc import DeviceManagerState, export_device_manager
+from .config_service import ConfigService
+from .input_engine import InputEngine
+from .input_ipc import export_input
+from .lighting import LightingController
+from .lighting_ipc import export_lighting
+from .profiles_ipc import export_profiles
 from .openrazer import DBusNextTransport, DeviceWatcher, DiscoveredDevice
 from .performance import LivePerformance, PerformanceController, PerformanceTransport
 
@@ -111,6 +117,34 @@ class OpenRazerDeviceProvider:
         raise ValueError("device is no longer connected")
 
 
+_INPUT_TYPE_PRIORITY = {"mouse": 0, "keyboard": 1}
+
+
+def resolve_input_path(devices: Sequence[DiscoveredDevice], usb_id: str) -> str | None:
+    """Map an input USB id to one OpenRazer object path, deterministically.
+
+    A docked mouse and its dock share one USB id; the input nodes belong to the
+    mouse, so mouse and keyboard objects win over accessories, then path order.
+    """
+
+    matches = [
+        device
+        for device in devices
+        if device.usb_vid is not None
+        and device.usb_pid is not None
+        and f"{device.usb_vid:04x}:{device.usb_pid:04x}" == usb_id
+    ]
+    if not matches:
+        return None
+    matches.sort(
+        key=lambda device: (
+            _INPUT_TYPE_PRIORITY.get(device.device_type or "", 2),
+            device.object_path,
+        )
+    )
+    return matches[0].object_path
+
+
 async def serve(*, poll_interval: float = 1.0) -> None:
     """Serve D-Bus snapshots until cancelled or terminated by systemd."""
 
@@ -118,14 +152,32 @@ async def serve(*, poll_interval: float = 1.0) -> None:
     watcher = DeviceWatcher(transport, poll_interval=poll_interval)
     provider = OpenRazerDeviceProvider(watcher, transport)
     state = DeviceManagerState(provider)
-    await state.refresh()
-    await export_device_manager(transport.bus, state, provider)
-    LOG.info("serving OpenRazer device snapshots")
+
+    config_service = ConfigService()
+    await config_service.start()
+    lighting = LightingController(transport, config_service)
+    await lighting.start()
+
+    def resolve_usb_path(usb_id: str) -> str | None:
+        return resolve_input_path(watcher.current_devices, usb_id)
+
+    engine = InputEngine(config_service, path_resolver=resolve_usb_path)
+    await engine.start()
     try:
+        await state.refresh()
+        lighting.sync_devices(watcher.current_devices)
+        await export_profiles(transport.bus, config_service)
+        await export_lighting(transport.bus, lighting)
+        await export_input(transport.bus, engine)
+        await export_device_manager(transport.bus, state, provider)
+        LOG.info("serving OpenRazer device snapshots, lighting, profiles and input")
         while True:
             await asyncio.sleep(poll_interval)
             await state.refresh()
+            lighting.sync_devices(watcher.current_devices)
     finally:
+        await engine.stop()
+        await lighting.close()
         transport.disconnect()
 
 
@@ -155,4 +207,10 @@ def _performance_fields(performance: LivePerformance) -> dict[str, object]:
         if value is not None:
             fields[name] = value
     return fields
-__all__ = ["OpenRazerDeviceProvider", "PowerStateReader", "main", "serve"]
+__all__ = [
+    "OpenRazerDeviceProvider",
+    "PowerStateReader",
+    "main",
+    "resolve_input_path",
+    "serve",
+]

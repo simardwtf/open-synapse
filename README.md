@@ -76,6 +76,21 @@ OpenRazer daemon advertises.
 The Naga DPI-preset apply/readback path has been verified against physical
 hardware. All controls require an explicit Apply action.
 
+## Lighting, remapping, macros and profiles
+
+The GUI follows the Synapse 3 layout: **Devices**, **Profiles**, **Macros** and **Dashboard** tabs, with **Customize**, **Lighting**, **Performance**, **Power** and **Info** tabs per device. Only controls a device actually supports are shown.
+
+- **Lighting:** native OpenRazer effects (static, spectrum cycling, wave, breathing, reactive, starlight, ripple, off), brightness, and a per-key editor for the keyboard. Settings are saved per profile and re-applied when the daemon starts, a device reconnects, or the profile changes. The daemon turns OpenRazer's "sync effects" option off for its session so each device keeps its own lighting.
+- **Remapping:** keyboard keys and mouse buttons (including the Naga thumb grid) can be assigned a key chord, mouse button, macro, text, program, layer switch, or disabled, on a base layer and a Hypershift layer. The input engine runs in the unprivileged daemon through `evdev` and `uinput`. It grabs a device only while the active profile binds something on it, or while recording or capturing; with no bindings nothing is grabbed.
+- **Known conflict:** while a keyboard has bindings, open-synapse grabs its event nodes, so openrazer-daemon can no longer read them. OpenRazer features that depend on key events from those nodes, such as the software ripple effect and any Fn or game-mode key handling it does, stop working until the bindings are removed. This follows from how evdev grabs work and has not been measured on this keyboard.
+- **Failsafe:** holding Left Ctrl + Left Alt + Left Shift + Esc for 3 seconds releases every grab and disables remapping. Stopping the daemon (`systemctl --user stop open-synapse`) also releases everything.
+- **Macros:** record from the Razer input devices, edit the event list, and play or assign them with once, repeat-while-held or toggle modes.
+- **Profiles:** create, duplicate, rename, delete and switch profiles; export and import `.osprofile` files.
+
+Permissions: copy `data/udev/70-open-synapse-input.rules` to `/etc/udev/rules.d/`, run `sudo udevadm control --reload-rules`, and replug the devices (or `sudo udevadm trigger`). It gives the active desktop user read access to Razer input nodes and `/dev/uinput`. Text actions assume a US keyboard layout.
+
+`OPEN_SYNAPSE_DEMO=1 open-synapse gui` starts the GUI with built-in sample data and no daemon.
+
 ## Import source selection
 
 Select **Import settings…** from the app sidebar to browse to Synapse export

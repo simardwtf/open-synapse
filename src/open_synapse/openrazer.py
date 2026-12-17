@@ -15,6 +15,21 @@ MISC_INTERFACE = "razer.device.misc"
 DEVICE_MANAGER_PATH = "/org/razer"
 DEVICE_MANAGER_INTERFACE = "razer.devices"
 
+LIGHTING_CHROMA_INTERFACE = "razer.device.lighting.chroma"
+LIGHTING_BRIGHTNESS_INTERFACE = "razer.device.lighting.brightness"
+LIGHTING_CUSTOM_INTERFACE = "razer.device.lighting.custom"
+LIGHTING_ZONE_INTERFACES = (
+    ("razer.device.lighting.logo", "Logo"),
+    ("razer.device.lighting.scroll", "Scroll"),
+    ("razer.device.lighting.left", "Left"),
+    ("razer.device.lighting.right", "Right"),
+)
+_LIGHTING_INTERFACES = frozenset(
+    {LIGHTING_CHROMA_INTERFACE, LIGHTING_BRIGHTNESS_INTERFACE, LIGHTING_CUSTOM_INTERFACE}
+    | {name for name, _ in LIGHTING_ZONE_INTERFACES}
+)
+_LIGHTING_METHOD = re.compile("(get|set)[A-Z][A-Za-z]*")
+
 
 CAPABILITY_BATTERY = "battery"
 CAPABILITY_CHARGING = "charging"
@@ -477,6 +492,45 @@ class DBusNextTransport:
         call = getattr(interface, _dbus_call_name(method))
         return await call()
 
+    async def get_interface_methods(self, object_path: str) -> dict[str, frozenset[str]]:
+        """Introspect one device and return its method names per interface."""
+
+        node = await self._bus.introspect(OPENRAZER_SERVICE, object_path)
+        methods: dict[str, frozenset[str]] = {}
+        for interface in getattr(node, "interfaces", ()):
+            name = getattr(interface, "name", None)
+            if not isinstance(name, str):
+                continue
+            methods[name] = frozenset(
+                method_name
+                for method in getattr(interface, "methods", ())
+                if isinstance(method_name := getattr(method, "name", None), str)
+            )
+        return methods
+
+    async def call_lighting(
+        self, object_path: str, interface_name: str, method: str, *arguments: object
+    ) -> object:
+        """Call one getter or setter on an upstream OpenRazer lighting interface."""
+
+        if interface_name not in _LIGHTING_INTERFACES:
+            raise ValueError(f"Unsupported lighting interface: {interface_name}")
+        if _LIGHTING_METHOD.fullmatch(method) is None:
+            raise ValueError(f"Unsupported lighting method: {method}")
+        interface = await self._interface(object_path, interface_name)
+        return await getattr(interface, _dbus_call_name(method))(*arguments)
+
+    async def get_effect_sync(self) -> bool:
+        """Return whether the daemon mirrors lighting writes across devices."""
+
+        manager = await self._interface(DEVICE_MANAGER_PATH, DEVICE_MANAGER_INTERFACE)
+        return bool(await manager.call_get_sync_effects())
+
+    async def set_effect_sync(self, enabled: bool) -> None:
+        """Toggle the daemon's runtime (non-persisted) cross-device effect mirroring."""
+
+        manager = await self._interface(DEVICE_MANAGER_PATH, DEVICE_MANAGER_INTERFACE)
+        await manager.call_sync_effects(enabled)
 
     async def get_dpi(self, object_path: str) -> object:
         return await self._performance_read(object_path, "razer.device.dpi", "getDPI")

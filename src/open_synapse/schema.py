@@ -9,13 +9,14 @@ from __future__ import annotations
 import json
 import math
 import re
+import unicodedata
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Final, TypeAlias
 
-SCHEMA_VERSION: Final = 1
+SCHEMA_VERSION: Final = 2
 
 JsonScalar: TypeAlias = str | int | float | bool | None
 JsonValue: TypeAlias = JsonScalar | list["JsonValue"] | dict[str, "JsonValue"]
@@ -23,13 +24,48 @@ JsonObject: TypeAlias = dict[str, JsonValue]
 
 _IDENTIFIER_RE: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
 
+TRIGGER_RE: Final = re.compile(r"[0-9a-f]{4}:[0-9a-f]{4}/[A-Z0-9_]+\Z")
+"""A trigger: lowercase ``vid:pid`` of the input device, ``/``, an evdev key name."""
+
+HARDWARE_EFFECT_IDS: Final = frozenset(
+    {
+        "none",
+        "static",
+        "spectrum",
+        "wave",
+        "breathing_single",
+        "breathing_dual",
+        "breathing_random",
+        "reactive",
+        "starlight_single",
+        "starlight_dual",
+        "starlight_random",
+        "ripple",
+        "ripple_random",
+    }
+)
+LIGHTING_DIRECTIONS: Final = frozenset({"left", "right"})
+MOUSE_BUTTONS: Final = frozenset({"left", "right", "middle", "back", "forward"})
+MACRO_MODES: Final = frozenset({"once", "repeat_while_held", "toggle_repeat"})
+LAYER_MODES: Final = frozenset({"hold", "toggle"})
+
+LED_MATRIX_MAX_ROWS: Final = 32
+LED_MATRIX_MAX_COLUMNS: Final = 64
+MAX_LED_CELLS: Final = 2_048
+MAX_TEXT_ACTION_LENGTH: Final = 500
+MAX_LAUNCH_ARGUMENTS: Final = 32
+MAX_LAUNCH_ARGUMENT_LENGTH: Final = 4_096
+OSPROFILE_FORMAT: Final = "osprofile"
+OSPROFILE_VERSION: Final = 2
+MAX_PROFILE_DOCUMENT_LENGTH: Final = 4 * 1024 * 1024
+
 
 class ConfigError(ValueError):
     """Base class for canonical configuration failures."""
 
 
 class SchemaValidationError(ConfigError):
-    """The document or a schema object violates the v1 contract."""
+    """The document or a schema object violates the canonical contract."""
 
 
 class UnsupportedSchemaVersionError(ConfigError):
@@ -90,6 +126,25 @@ def _require_optional_int(
     return _require_int(value, path, minimum=minimum, maximum=maximum)
 
 
+def _require_choice(value: object, path: str, choices: frozenset[str]) -> str:
+    if type(value) is not str or value not in choices:
+        expected = ", ".join(repr(choice) for choice in sorted(choices))
+        raise SchemaValidationError(f"{path} must be one of {expected}")
+    return value
+
+
+def require_trigger(value: object, path: str = "trigger") -> str:
+    """Return ``value`` if it is a canonical ``vid:pid/KEY_NAME`` trigger."""
+
+    trigger = _require_text(value, path)
+    if not TRIGGER_RE.fullmatch(trigger):
+        raise SchemaValidationError(
+            f"{path} must look like '1532:028d/KEY_F1' (lowercase USB "
+            "vendor:product id of the input device, '/', evdev key name)"
+        )
+    return trigger
+
+
 def _as_immutable_tuple(
     value: object,
     expected_type: type[object],
@@ -148,6 +203,12 @@ def _require_exact_keys(
         raise SchemaValidationError(f"{path} contains unknown keys: {names}")
 
 
+def _require_discriminator(document: Mapping[str, object], path: str) -> str:
+    if "type" not in document:
+        raise SchemaValidationError(f"{path} is missing required key: type")
+    return _require_text(document["type"], f"{path}.type")
+
+
 @dataclass(frozen=True, slots=True)
 class DeviceAssociation:
     """The model and USB product ID that identify a configured device class."""
@@ -198,6 +259,11 @@ class RgbColor:
         _require_int(self.blue, "color.blue", minimum=0, maximum=255)
 
 
+def _require_optional_color(value: object, path: str) -> None:
+    if value is not None and not isinstance(value, RgbColor):
+        raise SchemaValidationError(f"{path} must be an RgbColor or null")
+
+
 class LightingEffect(ABC):
     """A lighting-effect interface serialized with a ``type`` discriminator."""
 
@@ -217,13 +283,19 @@ class HardwareLightingEffect(LightingEffect):
     color: RgbColor | None = None
     speed: int | None = None
     direction: str | None = None
+    secondary_color: RgbColor | None = None
 
     def __post_init__(self) -> None:
-        _require_text(self.effect, "hardware lighting effect.effect")
-        if self.color is not None and not isinstance(self.color, RgbColor):
-            raise SchemaValidationError(
-                "hardware lighting effect.color must be an RgbColor or null"
-            )
+        _require_choice(
+            self.effect,
+            "hardware lighting effect.effect",
+            HARDWARE_EFFECT_IDS,
+        )
+        _require_optional_color(self.color, "hardware lighting effect.color")
+        _require_optional_color(
+            self.secondary_color,
+            "hardware lighting effect.secondary_color",
+        )
         _require_optional_int(
             self.speed,
             "hardware lighting effect.speed",
@@ -231,14 +303,68 @@ class HardwareLightingEffect(LightingEffect):
             maximum=255,
         )
         if self.direction is not None:
-            _require_text(
+            _require_choice(
                 self.direction,
                 "hardware lighting effect.direction",
+                LIGHTING_DIRECTIONS,
             )
 
     @property
     def discriminator(self) -> str:
         return "hardware"
+
+
+@dataclass(frozen=True, slots=True)
+class LedCell:
+    """One LED of a device's OpenRazer lighting matrix."""
+
+    row: int
+    col: int
+    color: RgbColor
+
+    def __post_init__(self) -> None:
+        _require_int(self.row, "led cell.row", minimum=0, maximum=LED_MATRIX_MAX_ROWS - 1)
+        _require_int(
+            self.col,
+            "led cell.col",
+            minimum=0,
+            maximum=LED_MATRIX_MAX_COLUMNS - 1,
+        )
+        if not isinstance(self.color, RgbColor):
+            raise SchemaValidationError("led cell.color must be an RgbColor")
+
+
+@dataclass(frozen=True, slots=True)
+class PerKeyLightingEffect(LightingEffect):
+    """Static per-LED colors; ``background`` fills every LED without a cell."""
+
+    background: RgbColor | None = None
+    cells: tuple[LedCell, ...] = ()
+
+    def __post_init__(self) -> None:
+        _require_optional_color(self.background, "per-key lighting effect.background")
+        cells = _as_immutable_tuple(self.cells, LedCell, "per-key lighting effect.cells")
+        if len(cells) > MAX_LED_CELLS:
+            raise SchemaValidationError(
+                f"per-key lighting effect.cells must contain at most {MAX_LED_CELLS} cells"
+            )
+        positions: set[tuple[int, int]] = set()
+        for cell in cells:
+            position = (cell.row, cell.col)
+            if position in positions:
+                raise SchemaValidationError(
+                    "per-key lighting effect.cells contains duplicate cell at "
+                    f"row {cell.row}, col {cell.col}"
+                )
+            positions.add(position)
+        object.__setattr__(self, "cells", cells)
+
+    @property
+    def discriminator(self) -> str:
+        return "per_key"
+
+
+_LIGHTING_EFFECT_TYPES: Final = (HardwareLightingEffect, PerKeyLightingEffect)
 
 
 @dataclass(frozen=True, slots=True)
@@ -249,6 +375,7 @@ class DeviceSettings:
     association: DeviceAssociation
     performance: PerformanceSettings = field(default_factory=PerformanceSettings)
     lighting: LightingEffect | None = None
+    brightness: int | None = None
 
     def __post_init__(self) -> None:
         _require_text(self.id, "device settings.id", identifier=True)
@@ -262,11 +389,18 @@ class DeviceSettings:
             )
         if self.lighting is not None and not isinstance(
             self.lighting,
-            HardwareLightingEffect,
+            _LIGHTING_EFFECT_TYPES,
         ):
             raise SchemaValidationError(
-                "device settings.lighting must be a hardware lighting effect or null"
+                "device settings.lighting must be a hardware or per-key lighting "
+                "effect or null"
             )
+        _require_optional_int(
+            self.brightness,
+            "device settings.brightness",
+            minimum=0,
+            maximum=100,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -318,13 +452,124 @@ class MacroAction(BindingAction):
     """Invoke a reusable macro by stable ID."""
 
     macro_id: str
+    mode: str = "once"
 
     def __post_init__(self) -> None:
         _require_text(self.macro_id, "macro action.macro_id", identifier=True)
+        _require_choice(self.mode, "macro action.mode", MACRO_MODES)
 
     @property
     def discriminator(self) -> str:
         return "macro"
+
+
+@dataclass(frozen=True, slots=True)
+class DisableAction(BindingAction):
+    """Swallow the trigger so it has no effect."""
+
+    @property
+    def discriminator(self) -> str:
+        return "disable"
+
+
+@dataclass(frozen=True, slots=True)
+class MouseButtonAction(BindingAction):
+    """Emit one mouse button."""
+
+    button: str
+
+    def __post_init__(self) -> None:
+        _require_choice(self.button, "mouse button action.button", MOUSE_BUTTONS)
+
+    @property
+    def discriminator(self) -> str:
+        return "mouse_button"
+
+
+@dataclass(frozen=True, slots=True)
+class TextAction(BindingAction):
+    """Type a short text."""
+
+    text: str
+
+    def __post_init__(self) -> None:
+        if type(self.text) is not str or not self.text:
+            raise SchemaValidationError("text action.text must be a non-empty string")
+        if len(self.text) > MAX_TEXT_ACTION_LENGTH:
+            raise SchemaValidationError(
+                f"text action.text must be at most {MAX_TEXT_ACTION_LENGTH} characters"
+            )
+        for character in self.text:
+            if 0xD800 <= ord(character) <= 0xDFFF:
+                raise SchemaValidationError(
+                    "text action.text must not contain Unicode surrogates"
+                )
+            if character not in "\t\n" and unicodedata.category(character) == "Cc":
+                raise SchemaValidationError(
+                    "text action.text must not contain control characters other "
+                    "than tab and newline"
+                )
+
+    @property
+    def discriminator(self) -> str:
+        return "text"
+
+
+@dataclass(frozen=True, slots=True)
+class LaunchAction(BindingAction):
+    """Start a program from an argument vector, never through a shell."""
+
+    argv: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        argv = _as_immutable_tuple(self.argv, str, "launch action.argv")
+        if not argv:
+            raise SchemaValidationError("launch action.argv must not be empty")
+        if len(argv) > MAX_LAUNCH_ARGUMENTS:
+            raise SchemaValidationError(
+                f"launch action.argv must contain at most {MAX_LAUNCH_ARGUMENTS} items"
+            )
+        for index, argument in enumerate(argv):
+            path = f"launch action.argv[{index}]"
+            _require_text(argument, path)
+            if "\x00" in argument:
+                raise SchemaValidationError(f"{path} must not contain NUL characters")
+            if len(argument) > MAX_LAUNCH_ARGUMENT_LENGTH:
+                raise SchemaValidationError(
+                    f"{path} must be at most {MAX_LAUNCH_ARGUMENT_LENGTH} characters"
+                )
+        object.__setattr__(self, "argv", argv)
+
+    @property
+    def discriminator(self) -> str:
+        return "launch"
+
+
+@dataclass(frozen=True, slots=True)
+class LayerAction(BindingAction):
+    """Switch to another layer of the same profile (Hypershift-style)."""
+
+    layer_id: str
+    mode: str = "hold"
+
+    def __post_init__(self) -> None:
+        _require_text(self.layer_id, "layer action.layer_id", identifier=True)
+        _require_choice(self.mode, "layer action.mode", LAYER_MODES)
+
+    @property
+    def discriminator(self) -> str:
+        return "layer"
+
+
+_BINDING_ACTION_TYPES: Final = (
+    KeyAction,
+    MacroAction,
+    DisableAction,
+    MouseButtonAction,
+    TextAction,
+    LaunchAction,
+    LayerAction,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -339,8 +584,8 @@ class Binding:
     def __post_init__(self) -> None:
         _require_text(self.id, "binding.id", identifier=True)
         _require_text(self.layer_id, "binding.layer_id", identifier=True)
-        _require_text(self.trigger, "binding.trigger")
-        if not isinstance(self.action, (KeyAction, MacroAction)):
+        require_trigger(self.trigger, "binding.trigger")
+        if not isinstance(self.action, _BINDING_ACTION_TYPES):
             raise SchemaValidationError(
                 "binding.action must be a supported binding action"
             )
@@ -405,8 +650,45 @@ class DelayEvent(MacroEvent):
 
 
 @dataclass(frozen=True, slots=True)
+class MouseDownEvent(MacroEvent):
+    """Press a mouse button as part of a macro."""
+
+    button: str
+
+    def __post_init__(self) -> None:
+        _require_choice(self.button, "mouse-down event.button", MOUSE_BUTTONS)
+
+    @property
+    def discriminator(self) -> str:
+        return "mouse_down"
+
+
+@dataclass(frozen=True, slots=True)
+class MouseUpEvent(MacroEvent):
+    """Release a mouse button as part of a macro."""
+
+    button: str
+
+    def __post_init__(self) -> None:
+        _require_choice(self.button, "mouse-up event.button", MOUSE_BUTTONS)
+
+    @property
+    def discriminator(self) -> str:
+        return "mouse_up"
+
+
+_MACRO_EVENT_TYPES: Final = (
+    KeyDownEvent,
+    KeyUpEvent,
+    DelayEvent,
+    MouseDownEvent,
+    MouseUpEvent,
+)
+
+
+@dataclass(frozen=True, slots=True)
 class Macro:
-    """A reusable, immutable sequence of key and delay events."""
+    """A reusable, immutable sequence of key, mouse, and delay events."""
 
     id: str
     name: str
@@ -419,9 +701,9 @@ class Macro:
         if not events:
             raise SchemaValidationError("macro.events must not be empty")
         for index, event in enumerate(events):
-            if type(event) not in (KeyDownEvent, KeyUpEvent, DelayEvent):
+            if type(event) not in _MACRO_EVENT_TYPES:
                 raise SchemaValidationError(
-                    f"macro.events[{index}] must be a supported v1 macro event"
+                    f"macro.events[{index}] must be a supported macro event"
                 )
         object.__setattr__(self, "events", events)
 
@@ -442,7 +724,10 @@ class AppRule:
 
 @dataclass(frozen=True, slots=True)
 class Profile:
-    """A named profile containing device settings and layer-aware bindings."""
+    """A named profile containing device settings and layer-aware bindings.
+
+    ``devices`` may be empty: device settings are created when first saved.
+    """
 
     id: str
     name: str
@@ -456,8 +741,6 @@ class Profile:
         devices = _as_immutable_tuple(self.devices, DeviceSettings, "profile.devices")
         layers = _as_immutable_tuple(self.layers, BindingLayer, "profile.layers")
         bindings = _as_immutable_tuple(self.bindings, Binding, "profile.bindings")
-        if not devices:
-            raise SchemaValidationError("profile.devices must not be empty")
         if not layers:
             raise SchemaValidationError("profile.layers must not be empty")
         if sum(layer.is_base for layer in layers) != 1:
@@ -486,6 +769,12 @@ class Profile:
                     f"binding {binding.id!r} references unknown layer "
                     f"{binding.layer_id!r}"
                 )
+            action = binding.action
+            if isinstance(action, LayerAction) and action.layer_id not in layer_ids:
+                raise SchemaValidationError(
+                    f"binding {binding.id!r} switches to unknown layer "
+                    f"{action.layer_id!r}"
+                )
             target = (binding.layer_id, binding.trigger)
             if target in assigned_triggers:
                 raise SchemaValidationError(
@@ -501,12 +790,13 @@ class Profile:
 
 @dataclass(frozen=True, slots=True)
 class Config:
-    """The complete v1 canonical configuration document."""
+    """The complete canonical configuration document (schema version 2)."""
 
     profiles: tuple[Profile, ...] = ()
     macros: tuple[Macro, ...] = ()
     app_rules: tuple[AppRule, ...] = ()
     schema_version: int = SCHEMA_VERSION
+    active_profile_id: str | None = None
 
     def __post_init__(self) -> None:
         version = _require_int(self.schema_version, "config.schema_version", minimum=0)
@@ -547,6 +837,17 @@ class Config:
                     f"app rule {rule.id!r} references unknown profile "
                     f"{rule.profile_id!r}"
                 )
+        if self.active_profile_id is not None:
+            _require_text(
+                self.active_profile_id,
+                "config.active_profile_id",
+                identifier=True,
+            )
+            if self.active_profile_id not in profile_ids:
+                raise SchemaValidationError(
+                    "config.active_profile_id references unknown profile "
+                    f"{self.active_profile_id!r}"
+                )
 
         object.__setattr__(self, "profiles", profiles)
         object.__setattr__(self, "macros", macros)
@@ -561,15 +862,29 @@ def _encode_color(color: RgbColor) -> JsonObject:
     }
 
 
+def _encode_optional_color(color: RgbColor | None) -> JsonObject | None:
+    return None if color is None else _encode_color(color)
+
+
 def _encode_lighting(effect: LightingEffect | None) -> JsonObject | None:
     if effect is None:
         return None
     if isinstance(effect, HardwareLightingEffect):
         return {
-            "color": None if effect.color is None else _encode_color(effect.color),
+            "color": _encode_optional_color(effect.color),
             "direction": effect.direction,
             "effect": effect.effect,
+            "secondary_color": _encode_optional_color(effect.secondary_color),
             "speed": effect.speed,
+            "type": effect.discriminator,
+        }
+    if isinstance(effect, PerKeyLightingEffect):
+        return {
+            "background": _encode_optional_color(effect.background),
+            "cells": [
+                {"col": cell.col, "color": _encode_color(cell.color), "row": cell.row}
+                for cell in effect.cells
+            ],
             "type": effect.discriminator,
         }
     raise SchemaValidationError("unsupported lighting effect implementation")
@@ -581,6 +896,7 @@ def _encode_device(device: DeviceSettings) -> JsonObject:
             "model": device.association.model,
             "pid": device.association.pid,
         },
+        "brightness": device.brightness,
         "id": device.id,
         "lighting": _encode_lighting(device.lighting),
         "performance": {
@@ -601,13 +917,25 @@ def _encode_layer(layer: BindingLayer) -> JsonObject:
 
 def _encode_action(action: BindingAction) -> JsonObject:
     if isinstance(action, KeyAction):
-        return {
-            "keys": list(action.keys),
-            "type": action.discriminator,
-        }
+        return {"keys": list(action.keys), "type": action.discriminator}
     if isinstance(action, MacroAction):
         return {
             "macro_id": action.macro_id,
+            "mode": action.mode,
+            "type": action.discriminator,
+        }
+    if isinstance(action, DisableAction):
+        return {"type": action.discriminator}
+    if isinstance(action, MouseButtonAction):
+        return {"button": action.button, "type": action.discriminator}
+    if isinstance(action, TextAction):
+        return {"text": action.text, "type": action.discriminator}
+    if isinstance(action, LaunchAction):
+        return {"argv": list(action.argv), "type": action.discriminator}
+    if isinstance(action, LayerAction):
+        return {
+            "layer_id": action.layer_id,
+            "mode": action.mode,
             "type": action.discriminator,
         }
     raise SchemaValidationError("unsupported binding action implementation")
@@ -623,12 +951,12 @@ def _encode_binding(binding: Binding) -> JsonObject:
 
 
 def _encode_event(event: MacroEvent) -> JsonObject:
-    if isinstance(event, KeyDownEvent):
-        return {"key": event.key, "type": event.discriminator}
-    if isinstance(event, KeyUpEvent):
+    if isinstance(event, (KeyDownEvent, KeyUpEvent)):
         return {"key": event.key, "type": event.discriminator}
     if isinstance(event, DelayEvent):
         return {"milliseconds": event.milliseconds, "type": event.discriminator}
+    if isinstance(event, (MouseDownEvent, MouseUpEvent)):
+        return {"button": event.button, "type": event.discriminator}
     raise SchemaValidationError("unsupported macro event implementation")
 
 
@@ -664,11 +992,56 @@ def config_to_document(config: Config) -> JsonObject:
     if not isinstance(config, Config):
         raise SchemaValidationError("config must be a Config")
     return {
+        "active_profile_id": config.active_profile_id,
         "app_rules": [_encode_app_rule(rule) for rule in config.app_rules],
         "macros": [_encode_macro(macro) for macro in config.macros],
         "profiles": [_encode_profile(profile) for profile in config.profiles],
         "schema_version": config.schema_version,
     }
+
+
+def profile_to_document(profile: Profile) -> JsonObject:
+    """Encode one :class:`Profile` exactly as it appears inside a config document."""
+
+    if not isinstance(profile, Profile):
+        raise SchemaValidationError("profile must be a Profile")
+    return _encode_profile(profile)
+
+
+def layer_to_document(layer: BindingLayer) -> JsonObject:
+    """Encode one :class:`BindingLayer` as a fresh JSON object."""
+
+    if not isinstance(layer, BindingLayer):
+        raise SchemaValidationError("layer must be a BindingLayer")
+    return _encode_layer(layer)
+
+
+def binding_to_document(binding: Binding) -> JsonObject:
+    """Encode one :class:`Binding` as a fresh JSON object."""
+
+    if not isinstance(binding, Binding):
+        raise SchemaValidationError("binding must be a Binding")
+    return _encode_binding(binding)
+
+
+def binding_action_to_document(action: BindingAction) -> JsonObject:
+    """Encode one binding action with its ``type`` discriminator."""
+
+    return _encode_action(action)
+
+
+def macro_to_document(macro: Macro) -> JsonObject:
+    """Encode one :class:`Macro` as a fresh JSON object."""
+
+    if not isinstance(macro, Macro):
+        raise SchemaValidationError("macro must be a Macro")
+    return _encode_macro(macro)
+
+
+def lighting_to_document(effect: LightingEffect | None) -> JsonObject | None:
+    """Encode a lighting effect (or ``None``) with its ``type`` discriminator."""
+
+    return _encode_lighting(effect)
 
 
 def serialize_config(config: Config) -> str:
@@ -698,39 +1071,89 @@ def _decode_color(value: object, path: str) -> RgbColor:
     )
 
 
+def _decode_optional_color(value: object, path: str) -> RgbColor | None:
+    return None if value is None else _decode_color(value, path)
+
+
+def _decode_led_cell(value: object, path: str) -> LedCell:
+    document = _as_object(value, path)
+    _require_exact_keys(document, path, frozenset({"row", "col", "color"}))
+    return LedCell(
+        row=_require_int(
+            document["row"],
+            f"{path}.row",
+            minimum=0,
+            maximum=LED_MATRIX_MAX_ROWS - 1,
+        ),
+        col=_require_int(
+            document["col"],
+            f"{path}.col",
+            minimum=0,
+            maximum=LED_MATRIX_MAX_COLUMNS - 1,
+        ),
+        color=_decode_color(document["color"], f"{path}.color"),
+    )
+
+
 def _decode_lighting(value: object, path: str) -> LightingEffect | None:
     if value is None:
         return None
     document = _as_object(value, path)
-    if "type" not in document:
-        raise SchemaValidationError(f"{path} is missing required key: type")
-    discriminator = _require_text(document["type"], f"{path}.type")
-    if discriminator != "hardware":
-        raise UnknownDiscriminatorError(
-            f"{path}.type has unknown discriminator {discriminator!r}"
+    discriminator = _require_discriminator(document, path)
+    if discriminator == "hardware":
+        _require_exact_keys(
+            document,
+            path,
+            frozenset(
+                {"type", "effect", "color", "secondary_color", "speed", "direction"}
+            ),
         )
-    _require_exact_keys(
-        document,
-        path,
-        frozenset({"type", "effect", "color", "speed", "direction"}),
-    )
-    color = None
-    if document["color"] is not None:
-        color = _decode_color(document["color"], f"{path}.color")
-    return HardwareLightingEffect(
-        effect=_require_text(document["effect"], f"{path}.effect"),
-        color=color,
-        speed=_require_optional_int(
-            document["speed"],
-            f"{path}.speed",
-            minimum=1,
-            maximum=255,
-        ),
-        direction=(
-            None
-            if document["direction"] is None
-            else _require_text(document["direction"], f"{path}.direction")
-        ),
+        return HardwareLightingEffect(
+            effect=_require_choice(
+                document["effect"],
+                f"{path}.effect",
+                HARDWARE_EFFECT_IDS,
+            ),
+            color=_decode_optional_color(document["color"], f"{path}.color"),
+            secondary_color=_decode_optional_color(
+                document["secondary_color"],
+                f"{path}.secondary_color",
+            ),
+            speed=_require_optional_int(
+                document["speed"],
+                f"{path}.speed",
+                minimum=1,
+                maximum=255,
+            ),
+            direction=(
+                None
+                if document["direction"] is None
+                else _require_choice(
+                    document["direction"],
+                    f"{path}.direction",
+                    LIGHTING_DIRECTIONS,
+                )
+            ),
+        )
+    if discriminator == "per_key":
+        _require_exact_keys(document, path, frozenset({"type", "background", "cells"}))
+        cells = _as_array(document["cells"], f"{path}.cells")
+        if len(cells) > MAX_LED_CELLS:
+            raise SchemaValidationError(
+                f"{path}.cells must contain at most {MAX_LED_CELLS} cells"
+            )
+        return PerKeyLightingEffect(
+            background=_decode_optional_color(
+                document["background"],
+                f"{path}.background",
+            ),
+            cells=tuple(
+                _decode_led_cell(cell, f"{path}.cells[{index}]")
+                for index, cell in enumerate(cells)
+            ),
+        )
+    raise UnknownDiscriminatorError(
+        f"{path}.type has unknown discriminator {discriminator!r}"
     )
 
 
@@ -739,7 +1162,7 @@ def _decode_device(value: object, path: str) -> DeviceSettings:
     _require_exact_keys(
         document,
         path,
-        frozenset({"id", "association", "performance", "lighting"}),
+        frozenset({"id", "association", "performance", "lighting", "brightness"}),
     )
     association_document = _as_object(document["association"], f"{path}.association")
     _require_exact_keys(
@@ -788,6 +1211,12 @@ def _decode_device(value: object, path: str) -> DeviceSettings:
             ),
         ),
         lighting=_decode_lighting(document["lighting"], f"{path}.lighting"),
+        brightness=_require_optional_int(
+            document["brightness"],
+            f"{path}.brightness",
+            minimum=0,
+            maximum=100,
+        ),
     )
 
 
@@ -801,28 +1230,54 @@ def _decode_layer(value: object, path: str) -> BindingLayer:
     )
 
 
+def _decode_text_list(value: object, path: str) -> tuple[str, ...]:
+    items = _as_array(value, path)
+    return tuple(
+        _require_text(item, f"{path}[{index}]") for index, item in enumerate(items)
+    )
+
+
 def _decode_action(value: object, path: str) -> BindingAction:
     document = _as_object(value, path)
-    if "type" not in document:
-        raise SchemaValidationError(f"{path} is missing required key: type")
-    discriminator = _require_text(document["type"], f"{path}.type")
+    discriminator = _require_discriminator(document, path)
     if discriminator == "key":
         _require_exact_keys(document, path, frozenset({"type", "keys"}))
-        keys = _as_array(document["keys"], f"{path}.keys")
-        return KeyAction(
-            keys=tuple(
-                _require_text(key, f"{path}.keys[{index}]")
-                for index, key in enumerate(keys)
-            )
-        )
+        return KeyAction(keys=_decode_text_list(document["keys"], f"{path}.keys"))
     if discriminator == "macro":
-        _require_exact_keys(document, path, frozenset({"type", "macro_id"}))
+        _require_exact_keys(document, path, frozenset({"type", "macro_id", "mode"}))
         return MacroAction(
             macro_id=_require_text(
                 document["macro_id"],
                 f"{path}.macro_id",
                 identifier=True,
-            )
+            ),
+            mode=_require_choice(document["mode"], f"{path}.mode", MACRO_MODES),
+        )
+    if discriminator == "disable":
+        _require_exact_keys(document, path, frozenset({"type"}))
+        return DisableAction()
+    if discriminator == "mouse_button":
+        _require_exact_keys(document, path, frozenset({"type", "button"}))
+        return MouseButtonAction(
+            button=_require_choice(document["button"], f"{path}.button", MOUSE_BUTTONS)
+        )
+    if discriminator == "text":
+        _require_exact_keys(document, path, frozenset({"type", "text"}))
+        if type(document["text"]) is not str:
+            raise SchemaValidationError(f"{path}.text must be a string")
+        return TextAction(text=document["text"])
+    if discriminator == "launch":
+        _require_exact_keys(document, path, frozenset({"type", "argv"}))
+        return LaunchAction(argv=_decode_text_list(document["argv"], f"{path}.argv"))
+    if discriminator == "layer":
+        _require_exact_keys(document, path, frozenset({"type", "layer_id", "mode"}))
+        return LayerAction(
+            layer_id=_require_text(
+                document["layer_id"],
+                f"{path}.layer_id",
+                identifier=True,
+            ),
+            mode=_require_choice(document["mode"], f"{path}.mode", LAYER_MODES),
         )
     raise UnknownDiscriminatorError(
         f"{path}.type has unknown discriminator {discriminator!r}"
@@ -843,16 +1298,14 @@ def _decode_binding(value: object, path: str) -> Binding:
             f"{path}.layer_id",
             identifier=True,
         ),
-        trigger=_require_text(document["trigger"], f"{path}.trigger"),
+        trigger=require_trigger(document["trigger"], f"{path}.trigger"),
         action=_decode_action(document["action"], f"{path}.action"),
     )
 
 
 def _decode_event(value: object, path: str) -> MacroEvent:
     document = _as_object(value, path)
-    if "type" not in document:
-        raise SchemaValidationError(f"{path} is missing required key: type")
-    discriminator = _require_text(document["type"], f"{path}.type")
+    discriminator = _require_discriminator(document, path)
     if discriminator == "key_down":
         _require_exact_keys(document, path, frozenset({"type", "key"}))
         return KeyDownEvent(key=_require_text(document["key"], f"{path}.key"))
@@ -868,6 +1321,16 @@ def _decode_event(value: object, path: str) -> MacroEvent:
                 minimum=0,
                 maximum=600_000,
             )
+        )
+    if discriminator == "mouse_down":
+        _require_exact_keys(document, path, frozenset({"type", "button"}))
+        return MouseDownEvent(
+            button=_require_choice(document["button"], f"{path}.button", MOUSE_BUTTONS)
+        )
+    if discriminator == "mouse_up":
+        _require_exact_keys(document, path, frozenset({"type", "button"}))
+        return MouseUpEvent(
+            button=_require_choice(document["button"], f"{path}.button", MOUSE_BUTTONS)
         )
     raise UnknownDiscriminatorError(
         f"{path}.type has unknown discriminator {discriminator!r}"
@@ -934,11 +1397,13 @@ def _decode_app_rule(value: object, path: str) -> AppRule:
     )
 
 
-def _decode_v1_document(document: Mapping[str, object]) -> Config:
+def _decode_current_document(document: Mapping[str, object]) -> Config:
     _require_exact_keys(
         document,
         "configuration",
-        frozenset({"schema_version", "profiles", "macros", "app_rules"}),
+        frozenset(
+            {"schema_version", "profiles", "macros", "app_rules", "active_profile_id"}
+        ),
     )
     version = _require_int(
         document["schema_version"],
@@ -953,6 +1418,7 @@ def _decode_v1_document(document: Mapping[str, object]) -> Config:
     profiles = _as_array(document["profiles"], "configuration.profiles")
     macros = _as_array(document["macros"], "configuration.macros")
     app_rules = _as_array(document["app_rules"], "configuration.app_rules")
+    active_profile_id = document["active_profile_id"]
     return Config(
         profiles=tuple(
             _decode_profile(profile, f"configuration.profiles[{index}]")
@@ -967,7 +1433,40 @@ def _decode_v1_document(document: Mapping[str, object]) -> Config:
             for index, rule in enumerate(app_rules)
         ),
         schema_version=version,
+        active_profile_id=(
+            None
+            if active_profile_id is None
+            else _require_text(
+                active_profile_id,
+                "configuration.active_profile_id",
+                identifier=True,
+            )
+        ),
     )
+
+
+def parse_profile(document: object, path: str = "profile") -> Profile:
+    """Strictly decode one current-version profile object."""
+
+    return _decode_profile(document, path)
+
+
+def parse_macro(document: object, path: str = "macro") -> Macro:
+    """Strictly decode one current-version macro object."""
+
+    return _decode_macro(document, path)
+
+
+def parse_binding_action(document: object, path: str = "action") -> BindingAction:
+    """Strictly decode one current-version binding action object."""
+
+    return _decode_action(document, path)
+
+
+def parse_lighting(document: object, path: str = "lighting") -> LightingEffect | None:
+    """Strictly decode one current-version lighting effect object (or ``None``)."""
+
+    return _decode_lighting(document, path)
 
 
 def _copy_json_value(value: object, path: str) -> JsonValue:
@@ -1019,17 +1518,143 @@ def _migrate_v0_to_v1(document: JsonObject) -> JsonObject:
             document["profiles"],
             "v0 configuration.profiles",
         ),
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": 1,
     }
 
 
+def _json_object(value: object, path: str) -> JsonObject:
+    if not isinstance(value, dict):
+        raise SchemaValidationError(f"{path} must be an object")
+    return value
+
+
+def _json_array(value: object, path: str) -> list[JsonValue]:
+    if not isinstance(value, list):
+        raise SchemaValidationError(f"{path} must be an array")
+    return value
+
+
+_V1_LIGHTING_KEYS: Final = frozenset({"type", "effect", "color", "speed", "direction"})
+_V1_ACTION_TYPES: Final = frozenset({"key", "macro"})
+_V1_EVENT_TYPES: Final = frozenset({"key_down", "key_up", "delay"})
+
+
+def _migrate_v1_lighting(lighting: JsonObject, path: str) -> None:
+    discriminator = _require_discriminator(lighting, path)
+    if discriminator != "hardware":
+        raise UnknownDiscriminatorError(
+            f"{path}.type has unknown discriminator {discriminator!r}"
+        )
+    _require_exact_keys(lighting, path, _V1_LIGHTING_KEYS)
+    effect = _require_text(lighting["effect"], f"{path}.effect")
+    if effect not in HARDWARE_EFFECT_IDS:
+        raise MigrationError(
+            f"{path}.effect {effect!r} cannot be migrated: schema version 2 "
+            "accepts only known OpenRazer effects; choose a supported effect"
+        )
+    direction = lighting["direction"]
+    if direction is not None:
+        direction = _require_text(direction, f"{path}.direction")
+        if direction not in LIGHTING_DIRECTIONS:
+            raise MigrationError(
+                f"{path}.direction {direction!r} cannot be migrated: schema "
+                "version 2 accepts only 'left' or 'right'"
+            )
+    lighting["secondary_color"] = None
+
+
+def _migrate_v1_binding(binding: JsonObject, path: str) -> None:
+    _require_exact_keys(binding, path, frozenset({"id", "layer_id", "trigger", "action"}))
+    trigger = _require_text(binding["trigger"], f"{path}.trigger")
+    if not TRIGGER_RE.fullmatch(trigger):
+        raise MigrationError(
+            f"{path}.trigger {trigger!r} cannot be migrated: schema version 2 "
+            "triggers must name the input device as '<vid>:<pid>/<KEY_NAME>' "
+            "(for example '1532:028d/KEY_F1'); the device cannot be inferred, "
+            "so recreate this binding"
+        )
+    action = _json_object(binding["action"], f"{path}.action")
+    discriminator = _require_discriminator(action, f"{path}.action")
+    if discriminator not in _V1_ACTION_TYPES:
+        raise UnknownDiscriminatorError(
+            f"{path}.action.type has unknown discriminator {discriminator!r}"
+        )
+    if discriminator == "macro":
+        _require_exact_keys(action, f"{path}.action", frozenset({"type", "macro_id"}))
+        action["mode"] = "once"
+
+
+def _migrate_v1_to_v2(document: JsonObject) -> JsonObject:
+    """Add v2's explicit defaults to a v1 document without mutating ``document``.
+
+    v1 accepted any trigger text, effect name, and direction text; values that
+    cannot be represented in v2 fail with :class:`MigrationError` instead of
+    being guessed.
+    """
+
+    _require_exact_keys(
+        document,
+        "v1 configuration",
+        frozenset({"schema_version", "profiles", "macros", "app_rules"}),
+    )
+    migrated = _json_object(
+        _copy_json_value(document, "v1 configuration"),
+        "v1 configuration",
+    )
+    profiles = _json_array(migrated["profiles"], "v1 configuration.profiles")
+    for profile_index, profile_value in enumerate(profiles):
+        profile_path = f"v1 configuration.profiles[{profile_index}]"
+        profile = _json_object(profile_value, profile_path)
+        _require_exact_keys(
+            profile,
+            profile_path,
+            frozenset({"id", "name", "devices", "layers", "bindings"}),
+        )
+        devices = _json_array(profile["devices"], f"{profile_path}.devices")
+        for device_index, device_value in enumerate(devices):
+            device_path = f"{profile_path}.devices[{device_index}]"
+            device = _json_object(device_value, device_path)
+            _require_exact_keys(
+                device,
+                device_path,
+                frozenset({"id", "association", "performance", "lighting"}),
+            )
+            if device["lighting"] is not None:
+                _migrate_v1_lighting(
+                    _json_object(device["lighting"], f"{device_path}.lighting"),
+                    f"{device_path}.lighting",
+                )
+            device["brightness"] = None
+        bindings = _json_array(profile["bindings"], f"{profile_path}.bindings")
+        for binding_index, binding_value in enumerate(bindings):
+            binding_path = f"{profile_path}.bindings[{binding_index}]"
+            _migrate_v1_binding(_json_object(binding_value, binding_path), binding_path)
+    macros = _json_array(migrated["macros"], "v1 configuration.macros")
+    for macro_index, macro_value in enumerate(macros):
+        macro_path = f"v1 configuration.macros[{macro_index}]"
+        macro = _json_object(macro_value, macro_path)
+        _require_exact_keys(macro, macro_path, frozenset({"id", "name", "events"}))
+        events = _json_array(macro["events"], f"{macro_path}.events")
+        for event_index, event_value in enumerate(events):
+            event_path = f"{macro_path}.events[{event_index}]"
+            event = _json_object(event_value, event_path)
+            discriminator = _require_discriminator(event, event_path)
+            if discriminator not in _V1_EVENT_TYPES:
+                raise UnknownDiscriminatorError(
+                    f"{event_path}.type has unknown discriminator {discriminator!r}"
+                )
+    migrated["active_profile_id"] = None
+    migrated["schema_version"] = 2
+    return migrated
+
+
 MIGRATIONS: Final[Mapping[int, Callable[[JsonObject], JsonObject]]] = MappingProxyType(
-    {0: _migrate_v0_to_v1}
+    {0: _migrate_v0_to_v1, 1: _migrate_v1_to_v2}
 )
 
 
 def migrate_document(document: Mapping[str, object]) -> JsonObject:
-    """Return a new v1 document from one exact supported historical version.
+    """Return a new current-version document from one supported historical version.
 
     The supplied mapping and all nested JSON values are never mutated.
     """
@@ -1075,50 +1700,150 @@ def migrate_document(document: Mapping[str, object]) -> JsonObject:
 def parse_document(document: Mapping[str, object]) -> Config:
     """Migrate then strictly decode a JSON-primitive document into a Config."""
 
-    return _decode_v1_document(migrate_document(document))
+    return _decode_current_document(migrate_document(document))
 
 
-def _reject_json_constant(value: str) -> object:
-    raise SchemaValidationError(
-        f"configuration contains unsupported JSON constant {value!r}"
-    )
+def load_json_text(payload: str, path: str = "configuration") -> object:
+    """Strictly parse JSON text: no duplicate keys, no NaN/Infinity constants."""
 
+    if not isinstance(payload, str):
+        raise SchemaValidationError(f"{path} payload must be a string")
 
-def _no_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    result: dict[str, object] = {}
-    for key, value in pairs:
-        if key in result:
-            raise SchemaValidationError(
-                f"configuration contains duplicate JSON object key {key!r}"
-            )
-        result[key] = value
-    return result
+    def reject_constant(value: str) -> object:
+        raise SchemaValidationError(
+            f"{path} contains unsupported JSON constant {value!r}"
+        )
+
+    def reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise SchemaValidationError(
+                    f"{path} contains duplicate JSON object key {key!r}"
+                )
+            result[key] = value
+        return result
+
+    try:
+        return json.loads(
+            payload,
+            object_pairs_hook=reject_duplicate_keys,
+            parse_constant=reject_constant,
+        )
+    except ConfigError:
+        raise
+    except (ValueError, RecursionError) as exc:
+        raise SchemaValidationError(
+            f"{path} is not valid JSON or exceeds decoder limits"
+        ) from exc
 
 
 def deserialize_config(payload: str) -> Config:
     """Strictly parse and migrate a JSON string into a canonical ``Config``."""
 
-    if not isinstance(payload, str):
-        raise SchemaValidationError("configuration payload must be a string")
+    document = load_json_text(payload, "configuration")
+    if not isinstance(document, dict):
+        raise SchemaValidationError("configuration must be a JSON object")
     try:
-        document = json.loads(
-            payload,
-            object_pairs_hook=_no_duplicate_json_keys,
-            parse_constant=_reject_json_constant,
-        )
-        if not isinstance(document, dict):
-            raise SchemaValidationError("configuration must be a JSON object")
         return parse_document(document)
-    except ConfigError:
-        raise
-    except (ValueError, RecursionError) as exc:
+    except RecursionError as exc:
         raise SchemaValidationError(
             "configuration is not valid JSON or exceeds decoder limits"
         ) from exc
 
 
+def serialize_profile_document(profile: Profile, macros: tuple[Macro, ...]) -> str:
+    """Return a portable ``.osprofile`` JSON document for ``profile``.
+
+    ``macros`` must contain exactly the macros the profile's bindings reference.
+    """
+
+    if not isinstance(profile, Profile):
+        raise SchemaValidationError("profile must be a Profile")
+    macros = _as_immutable_tuple(macros, Macro, "profile document.macros")
+    _validate_profile_document_macros(profile, macros, "profile document")
+    return json.dumps(
+        {
+            "format": OSPROFILE_FORMAT,
+            "macros": [_encode_macro(macro) for macro in macros],
+            "profile": _encode_profile(profile),
+            "version": OSPROFILE_VERSION,
+        },
+        allow_nan=False,
+        ensure_ascii=False,
+        indent=2,
+        sort_keys=True,
+    )
+
+
+def deserialize_profile_document(payload: str) -> tuple[Profile, tuple[Macro, ...]]:
+    """Strictly parse a ``.osprofile`` document into its profile and macros."""
+
+    if not isinstance(payload, str):
+        raise SchemaValidationError("profile document must be a string")
+    if len(payload) > MAX_PROFILE_DOCUMENT_LENGTH:
+        raise SchemaValidationError(
+            f"profile document must be at most {MAX_PROFILE_DOCUMENT_LENGTH} characters"
+        )
+    path = "profile document"
+    document = _as_object(load_json_text(payload, path), path)
+    _require_exact_keys(
+        document, path, frozenset({"format", "version", "profile", "macros"})
+    )
+    if document["format"] != OSPROFILE_FORMAT:
+        raise SchemaValidationError(f"{path}.format must be {OSPROFILE_FORMAT!r}")
+    version = _require_int(document["version"], f"{path}.version", minimum=0)
+    if version != OSPROFILE_VERSION:
+        raise UnsupportedSchemaVersionError(
+            f"{path}.version {version} is not supported; expected {OSPROFILE_VERSION}"
+        )
+    macro_documents = _as_array(document["macros"], f"{path}.macros")
+    try:
+        profile = _decode_profile(document["profile"], f"{path}.profile")
+        macros = tuple(
+            _decode_macro(macro, f"{path}.macros[{index}]")
+            for index, macro in enumerate(macro_documents)
+        )
+    except RecursionError as exc:
+        raise SchemaValidationError(f"{path} exceeds decoder limits") from exc
+    _validate_profile_document_macros(profile, macros, path)
+    return profile, macros
+
+
+def _validate_profile_document_macros(
+    profile: Profile,
+    macros: tuple[Macro, ...],
+    path: str,
+) -> None:
+    _ensure_unique(tuple(macro.id for macro in macros), f"{path}.macros")
+    included = {macro.id for macro in macros}
+    for binding in profile.bindings:
+        if isinstance(binding.action, MacroAction) and (
+            binding.action.macro_id not in included
+        ):
+            raise SchemaValidationError(
+                f"{path}: binding {binding.id!r} references macro "
+                f"{binding.action.macro_id!r}, which the document does not include"
+            )
+
+
 __all__ = [
+    "HARDWARE_EFFECT_IDS",
+    "LAYER_MODES",
+    "LED_MATRIX_MAX_COLUMNS",
+    "LED_MATRIX_MAX_ROWS",
+    "LIGHTING_DIRECTIONS",
+    "MACRO_MODES",
+    "MAX_LAUNCH_ARGUMENTS",
+    "MAX_LAUNCH_ARGUMENT_LENGTH",
+    "MAX_LED_CELLS",
+    "MAX_PROFILE_DOCUMENT_LENGTH",
+    "MAX_TEXT_ACTION_LENGTH",
+    "MOUSE_BUTTONS",
+    "OSPROFILE_FORMAT",
+    "OSPROFILE_VERSION",
     "SCHEMA_VERSION",
+    "TRIGGER_RE",
     "AppRule",
     "Binding",
     "BindingAction",
@@ -1128,25 +1853,48 @@ __all__ = [
     "DelayEvent",
     "DeviceAssociation",
     "DeviceSettings",
+    "DisableAction",
     "HardwareLightingEffect",
     "KeyAction",
     "KeyDownEvent",
     "KeyUpEvent",
+    "LaunchAction",
+    "LayerAction",
+    "LedCell",
     "LightingEffect",
     "MIGRATIONS",
     "Macro",
     "MacroAction",
     "MacroEvent",
     "MigrationError",
+    "MouseButtonAction",
+    "MouseDownEvent",
+    "MouseUpEvent",
+    "PerKeyLightingEffect",
     "PerformanceSettings",
     "Profile",
     "RgbColor",
     "SchemaValidationError",
+    "TextAction",
     "UnknownDiscriminatorError",
     "UnsupportedSchemaVersionError",
+    "binding_action_to_document",
+    "binding_to_document",
     "config_to_document",
     "deserialize_config",
+    "deserialize_profile_document",
+    "layer_to_document",
+    "lighting_to_document",
+    "load_json_text",
+    "macro_to_document",
     "migrate_document",
+    "parse_binding_action",
     "parse_document",
+    "parse_lighting",
+    "parse_macro",
+    "parse_profile",
+    "profile_to_document",
+    "require_trigger",
     "serialize_config",
+    "serialize_profile_document",
 ]

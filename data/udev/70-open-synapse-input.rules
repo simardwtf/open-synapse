@@ -1,0 +1,3 @@
+# open-synapse: let the active desktop user read/grab Razer input event nodes (for remapping and macros)
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{id/vendor}=="1532", TAG+="uaccess"
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
