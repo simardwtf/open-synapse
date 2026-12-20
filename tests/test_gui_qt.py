@@ -543,6 +543,18 @@ class SpeakerLightingTests(_WindowTest):
         )
         self.assertEqual(self.calls(client, "set_brightness"), [])
 
+    def test_fresh_install_shows_the_brightness_slider_and_one_move_sends_one_write(self) -> None:
+        client, _ = self.client_with_speaker()  # empty store, nothing ever written
+        self.assertEqual(client._lighting[self.PATH]["brightness"], 100)
+        tab = self.speaker_lighting(client)
+        self.assertIsNotNone(tab._brightness)
+        self.assertEqual(tab._brightness.value(), 100)
+        tab._brightness.setValue(35)
+        self.wait_for(lambda: self.calls(client, "set_brightness"))
+        self.settle(0.3)
+        self.assertEqual(self.calls(client, "set_brightness"), [("set_brightness", self.PATH, 35)])
+        self.assertEqual(self.calls(client, "set_effect"), [])
+
 class AudioTabTests(_WindowTest):
     def audio(self, client: FakeClient) -> AudioTab:
         window = self.open(client)

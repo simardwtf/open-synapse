@@ -773,11 +773,77 @@ class BrightnessTests(BackendCase):
         self.assertEqual(sent, dataclasses.replace(SPECTRUM, brightness=128))
 
 
+class ReportedBrightnessTests(BackendCase):
+    """Before anything is written the backend reports OpenRGB's own brightness, as a percent."""
+
+    async def reported(self) -> int | None:
+        return await self.backend.read_brightness(self.device, await self.caps())
+
+    async def use_modes(self, active: int, **changes: dict[str, int]) -> None:
+        """Replace the controller; ``changes`` maps a mode name to fields to override."""
+
+        modes = tuple(
+            dataclasses.replace(m, **changes[m.name]) if m.name in changes else m
+            for m in speaker_controller().modes
+        )
+        self.client.controllers = (speaker_controller(modes=modes, active_mode=active),)
+        await self.source.poll()
+
+    async def test_captured_speaker_reports_full_brightness(self) -> None:
+        # The fixture's active mode is Direct (flags 0x30 include brightness), brightness 255 of 0..255:
+        # (255 - 0) * 100 / (255 - 0) = 100 %.
+        self.assertEqual(self.source.controller_for(self.device.object_path).active_mode, 0)
+        self.assertEqual(await self.reported(), 100)
+
+    async def test_percent_is_the_inverse_of_the_write_scaling(self) -> None:
+        # Range 10..110 (span 100): 10 -> 0 %, 60 -> (60 - 10) = 50 %, 110 -> 100 %.
+        for value, expected in ((10, 0), (60, 50), (110, 100)):
+            with self.subTest(value):
+                await self.use_modes(0, Direct={"brightness_min": 10, "brightness_max": 110, "brightness": value})
+                self.assertEqual(await self.reported(), expected)
+
+    async def test_percent_rounds_half_up(self) -> None:
+        # 0..255, value 128: 128 * 100 / 255 = 50.2 -> 50.
+        # 0..200, value 1: 1 * 100 / 200 = 0.5 -> 1 (halves round up, like scale_brightness).
+        await self.use_modes(0, Direct={"brightness": 128})
+        self.assertEqual(await self.reported(), 50)
+        await self.use_modes(0, Direct={"brightness_max": 200, "brightness": 1})
+        self.assertEqual(await self.reported(), 1)
+
+    async def test_active_mode_without_the_brightness_flag_uses_the_first_mode_that_has_it(self) -> None:
+        # Active mode Off has no brightness flag; Direct (index 0) is the first one that has it: 51 of 255 = 20 %.
+        await self.use_modes(1, Direct={"brightness": 51}, Static={"brightness": 255})
+        self.assertEqual(await self.reported(), 20)
+
+    async def test_active_mode_with_the_flag_wins_over_earlier_modes(self) -> None:
+        # Active Static: 204 of 255 = 80 %, even though Direct comes first and says 100 %.
+        await self.use_modes(2, Static={"brightness": 204})
+        self.assertEqual(await self.reported(), 80)
+
+    async def test_a_single_value_range_gives_none(self) -> None:
+        await self.use_modes(0, Direct={"brightness_min": 255, "brightness_max": 255})
+        self.assertIsNone(await self.reported())
+
+    async def test_remembered_brightness_beats_the_reported_one(self) -> None:
+        await self.use_modes(0, Direct={"brightness": 51})
+        self.assertEqual(await self.reported(), 20)
+        await self.apply(effect("static", color=GREEN))
+        await self.brighten(80)
+        self.assertEqual(await self.reported(), 80)
+
+    async def test_nothing_is_reported_while_the_speaker_is_unavailable(self) -> None:
+        capabilities = await self.caps()
+        self.client.controllers = ()
+        await self.poll()
+        await self.poll()
+        self.assertIsNone(await self.backend.read_brightness(self.device, capabilities))
+
+
 class ReadBackTests(BackendCase):
     async def test_reads_return_the_last_applied_state_until_forgotten(self) -> None:
         capabilities = await self.caps()
         self.assertIsNone(await self.backend.read_effect(self.device, capabilities))
-        self.assertIsNone(await self.backend.read_brightness(self.device, capabilities))
+        self.assertEqual(await self.backend.read_brightness(self.device, capabilities), 100)  # OpenRGB's reported 255 of 0..255
         document = effect("static", color=GREEN)
         await self.backend.apply_effect(self.device, capabilities, document)
         await self.backend.apply_brightness(self.device, capabilities, 40)
@@ -785,7 +851,7 @@ class ReadBackTests(BackendCase):
         self.assertEqual(await self.backend.read_brightness(self.device, capabilities), 40)
         self.backend.forget(self.device.object_path)
         self.assertIsNone(await self.backend.read_effect(self.device, capabilities))
-        self.assertIsNone(await self.backend.read_brightness(self.device, capabilities))
+        self.assertEqual(await self.backend.read_brightness(self.device, capabilities), 100)  # OpenRGB's reported 255 of 0..255
         await self.brighten(100)  # forgotten: falls back to the controller's active mode
         self.assertEqual(self.client.updates[-1][1].name, "Direct")
 

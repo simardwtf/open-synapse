@@ -823,6 +823,18 @@ class OpenRgbLightingRoutingTests(SysfsCase):
         self.assertEqual([mode.name for _, mode in self.rgb.updates], ["Static", "Static"])
         self.assertEqual(self.transport.calls, [])
 
+    async def test_brightness_is_shown_on_a_fresh_install_and_survives_set_effect(self) -> None:
+        self.assertEqual((await self.controller.get_lighting(SPEAKER_RGB_PATH))["brightness"], 100)
+        spectrum = {
+            "type": "hardware", "effect": "spectrum", "color": None,
+            "secondary_color": None, "speed": None, "direction": None,
+        }
+        await self.controller.set_effect(SPEAKER_RGB_PATH, spectrum)  # stores brightness None
+        self.assertEqual((await self.controller.get_lighting(SPEAKER_RGB_PATH))["brightness"], 100)
+        await self.controller.set_brightness(SPEAKER_RGB_PATH, 40)
+        await self.controller.set_effect(SPEAKER_RGB_PATH, spectrum)
+        self.assertEqual((await self.controller.get_lighting(SPEAKER_RGB_PATH))["brightness"], 40)
+
 
 if __name__ == "__main__":
     unittest.main()

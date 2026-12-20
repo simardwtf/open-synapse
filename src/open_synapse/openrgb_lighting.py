@@ -111,6 +111,18 @@ def scale_brightness(percent: int, low: int, high: int) -> int:
     return low + (percent * (high - low) * 2 + 100) // 200
 
 
+def brightness_percent(value: int, low: int, high: int) -> int | None:
+    """Inverse of :func:`scale_brightness`: ``low..high`` onto 0..100, halves rounding up.
+
+    ``None`` when the range is a single value (nothing to scale against).
+    """
+
+    span = high - low
+    if span <= 0:
+        return None
+    return max(0, min(100, ((value - low) * 200 + span) // (span * 2)))
+
+
 def _brightness_writable(mode: OrgbMode) -> bool:
     return bool(mode.flags & MODE_FLAG_BRIGHTNESS) and mode.brightness_max > mode.brightness_min
 
@@ -434,10 +446,8 @@ def _speaker_device(controller: OrgbController) -> DiscoveredDevice:
 class OpenRgbLightingBackend:
     """Lighting for the speaker through OpenRGB.
 
-    OpenRGB cannot read the speaker's lighting back, so :meth:`read_effect` and
-    :meth:`read_brightness` return the last state this backend applied (``None``
-    before the first write, and again after :meth:`forget`). Brightness travels
-    inside every mode packet, so each write carries the remembered brightness.
+    OpenRGB cannot read the speaker's lighting back, so :meth:`read_effect` returns the last effect this backend applied (``None`` before the first write, and again after :meth:`forget`). :meth:`read_brightness` returns the last brightness applied and, before that, the brightness OpenRGB reports for the controller's active mode (else its first mode with a brightness range) as a percent: OpenRGB's reported state, not a hardware read-back.
+    Brightness travels inside every mode packet, so each write carries the remembered brightness.
     """
 
     def __init__(self, client: OpenRgbClient, source: OpenRgbSpeakerSource) -> None:
@@ -509,7 +519,22 @@ class OpenRgbLightingBackend:
     async def read_brightness(
         self, device: DiscoveredDevice, capabilities: LightingCapabilities
     ) -> int | None:
-        return self._brightness.get(device.object_path)
+        remembered = self._brightness.get(device.object_path)
+        if remembered is not None:
+            return remembered
+        controller = self._source.controller_for(device.object_path)
+        if controller is None:
+            return None
+        mode = (
+            controller.modes[controller.active_mode]
+            if 0 <= controller.active_mode < len(controller.modes)
+            else None
+        )
+        if mode is None or not mode.flags & MODE_FLAG_BRIGHTNESS:
+            mode = next((m for m in controller.modes if m.flags & MODE_FLAG_BRIGHTNESS), None)
+        if mode is None:
+            return None
+        return brightness_percent(mode.brightness, mode.brightness_min, mode.brightness_max)
 
     def _controller(self, device: DiscoveredDevice) -> OrgbController:
         controller = self._source.controller_for(device.object_path)
