@@ -51,10 +51,10 @@ def _build_keyboard() -> tuple[KeySpec, ...]:
         keys.append(
             KeySpec(f"S{index + 1}", f"KEY_F{18 + index}", -0.8, 1.25 + index * 1.15, 0.55, 1.0)
         )
-    # Dedicated macro column M1-M5 (F13-F17).
+    # Dedicated macro column, top to bottom: M5–M1 (F17–F13).
     for index in range(5):
         keys.append(
-            KeySpec(f"M{index + 1}", f"KEY_F{13 + index}", 0.0, 1.25 + index, 1.0, 1.0, (index + 1, 0))
+            KeySpec(f"M{5 - index}", f"KEY_F{17 - index}", 0.0, 1.25 + index, 1.0, 1.0, (index + 1, 0))
         )
     # Function row.
     keys.append(KeySpec("ESC", "KEY_ESC", main_x, 0.0, 1.0, 1.0, (0, 1)))

@@ -37,7 +37,7 @@ class KeyboardLayoutTests(unittest.TestCase):
         self.assertEqual(cells["KEY_ENTER"], (3, 14))
         self.assertEqual(cells["KEY_SPACE"], (5, 7))
         self.assertEqual(cells["KEY_KPENTER"], (4, 21))
-        self.assertEqual(cells["KEY_F13"], (1, 0))  # M1
+        self.assertEqual(cells["KEY_F13"], (5, 0))  # M1 is at the bottom
         self.assertIsNone(cells["KEY_MUTE"])
 
     def test_matrix_cells_are_unique_and_inside_the_key_rows(self) -> None:
