@@ -13,12 +13,19 @@ class _Stop(Exception):
     """Ends the daemon loop after the scripted iterations."""
 
 
+RAZER = DiscoveredDevice(object_path="/org/razer/device/kbd", name="Keyboard", usb_pid=1)
+SPEAKER = DiscoveredDevice(object_path="/net/it247/OpenSynapse/openrgb/abc", name="Speaker", usb_pid=0x054A)
+NATIVE_SPEAKER = DiscoveredDevice(
+    object_path="/org/razer/device/leviathan", name="Razer Leviathan V2 X", usb_vid=0x1532, usb_pid=0x054A
+)
+
+
 class ServeWiringTests(unittest.IsolatedAsyncioTestCase):
-    async def test_speaker_source_is_started_sampled_every_iteration_and_closed_in_order(self) -> None:
+    async def run_serve(
+        self, watcher_devices: tuple[DiscoveredDevice, ...]
+    ) -> tuple[list[object], dict[str, object]]:
         events: list[object] = []
-        razer = DiscoveredDevice(object_path="/org/razer/device/kbd", name="Keyboard", usb_pid=1)
-        speaker = DiscoveredDevice(object_path="/net/it247/OpenSynapse/openrgb/abc", name="Speaker", usb_pid=2)
-        scripted = [(speaker,), (), (speaker,)]  # what the source reports after each refresh
+        scripted = [(SPEAKER,), (), (SPEAKER,)]  # what the source reports after each refresh
         made: dict[str, object] = {}
 
         def record(name: str):  # noqa: ANN202
@@ -39,7 +46,7 @@ class ServeWiringTests(unittest.IsolatedAsyncioTestCase):
 
         class Watcher:
             def __init__(self, transport: object, poll_interval: float) -> None:
-                self.current_devices = (razer,)
+                self.current_devices = watcher_devices
 
         class Client:
             pass
@@ -121,7 +128,10 @@ class ServeWiringTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.assertRaises(_Stop):
                 await daemon.serve(poll_interval=0)
+        return events, made
 
+    async def test_speaker_source_is_started_sampled_every_iteration_and_closed_in_order(self) -> None:
+        events, made = await self.run_serve((RAZER,))
         source, client = made["source"], made["client"]
         # One client and one source feed both the hub and the lighting backend.
         self.assertIs(made["hub_kwargs"]["openrgb"], source)  # type: ignore[index]
@@ -137,11 +147,18 @@ class ServeWiringTests(unittest.IsolatedAsyncioTestCase):
         # The initial sync and every loop iteration sample the source afresh.
         self.assertEqual(
             [event[1] for event in events if isinstance(event, tuple)],
-            [(razer, speaker), (razer,), (razer, speaker)],
+            [(RAZER, SPEAKER), (RAZER,), (RAZER, SPEAKER)],
         )
         # Shutdown: engine, lighting, then the source (which closes the client), then the bus.
         self.assertEqual(
             events[-4:], ["engine.stop", "lighting.close", "source.close", "transport.disconnect"]
+        )
+
+    async def test_openrazer_leviathan_wins_lighting_over_the_openrgb_speaker(self) -> None:
+        events, _ = await self.run_serve((RAZER, NATIVE_SPEAKER))
+        self.assertEqual(
+            [event[1] for event in events if isinstance(event, tuple)],
+            [(RAZER, NATIVE_SPEAKER)] * 3,
         )
 
 

@@ -186,7 +186,12 @@ async def serve(*, poll_interval: float = 1.0) -> None:
     def lighting_devices() -> tuple[DiscoveredDevice, ...]:
         # Sampled on every iteration: the source's list empties while OpenRGB rescans
         # and the saved lighting is re-applied when the speaker re-enters it.
-        return tuple(watcher.current_devices) + speaker_source.current_devices
+        # An OpenRazer-listed Leviathan wins: tracking both would write the saved
+        # effect through both stacks.
+        native = tuple(watcher.current_devices)
+        if any(device.usb_vid == SPEAKER_VID and device.usb_pid == SPEAKER_PID for device in native):
+            return native
+        return native + speaker_source.current_devices
 
     engine = InputEngine(config_service, path_resolver=resolve_usb_path)
     await engine.start()

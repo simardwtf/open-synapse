@@ -30,7 +30,6 @@ from open_synapse.peripherals import (
     CAMERA_PATH_PREFIX,
     STATUS_AMBIGUOUS,
     STATUS_AMBIGUOUS_OUTPUTS,
-    STATUS_NO_LIGHTING,
     STATUS_OPENRGB_NOT_INSTALLED,
 )
 from peripheral_support import (
@@ -104,7 +103,7 @@ class MergeRuleTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(str(speaker["path"]).startswith(AUDIO_PATH_PREFIX))
         self.assertEqual(tabs(speaker), ("AUDIO", "INFO"))
         self.assertEqual(speaker["capabilities"], ["audio_controls"])
-        self.assertEqual(speaker["status"], STATUS_NO_LIGHTING)
+        self.assertNotIn("status", speaker)  # no OpenRGB source configured: nothing to say about lighting
         self.assertEqual(speaker["path"], [d for d in second if d.get("kind") == "speaker"][0]["path"])
         self.assertNotIn(AUDIO_BACKEND_PATH, json.dumps(first))
 
@@ -834,6 +833,23 @@ class OpenRgbLightingRoutingTests(SysfsCase):
         await self.controller.set_brightness(SPEAKER_RGB_PATH, 40)
         await self.controller.set_effect(SPEAKER_RGB_PATH, spectrum)
         self.assertEqual((await self.controller.get_lighting(SPEAKER_RGB_PATH))["brightness"], 40)
+
+
+    async def test_moving_brightness_on_a_fresh_store_sends_no_packet_until_an_effect(self) -> None:
+        await self.controller.set_brightness(SPEAKER_RGB_PATH, 40)
+        self.assertEqual(self.rgb.updates, [])  # OpenRGB's active mode (Direct) is never resent
+        self.assertEqual((await self.controller.get_lighting(SPEAKER_RGB_PATH))["brightness"], 40)
+        await self.controller.set_effect(
+            SPEAKER_RGB_PATH,
+            {
+                "type": "hardware", "effect": "spectrum", "color": None,
+                "secondary_color": None, "speed": None, "direction": None,
+            },
+        )
+        self.assertEqual(
+            [(index, mode.name, mode.brightness) for index, mode in self.rgb.updates],
+            [(0, "Spectrum Cycle", 102)],
+        )
 
 
 if __name__ == "__main__":

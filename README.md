@@ -97,11 +97,13 @@ Two extra device pages are shown only when their device is found.
   device list is refreshed. Volume and mute follow your desktop sound settings;
   the app only changes this speaker's sink and never changes the default output
   device. There is no hardware equaliser, so there are no EQ controls.
-- **Speaker lighting** needs the separately staged OpenRazer driver for the
-  Leviathan. Until OpenRazer lists the speaker, the card shows Audio and Info
-  only, with a note that lighting is unavailable. Once OpenRazer publishes it,
-  the same card gains the existing Lighting tab (never a second card): exactly
-  one OpenRazer `1532:054a` entry and exactly one sound output with that USB ID
+- **Speaker lighting** goes through OpenRGB (next section). While the OpenRGB
+  service sees the speaker, its card has Audio, Lighting and Info tabs (never a
+  second card). Otherwise the card shows Audio and Info only, with a note naming
+  the reason (service not running, speaker not detected, OpenRGB not installed).
+  If OpenRazer itself ever lists the Leviathan, OpenRazer wins and the OpenRGB
+  entry is dropped. Exactly one lighting entry for `1532:054a` and exactly one
+  sound output with that USB ID
   are joined into one card. If OpenRazer lists several such speakers, the entries
   stay separate and the sound controls get their own card. If more than one sound
   output matches, none is attached: the OpenRazer speaker's card (or, without one,
@@ -154,6 +156,8 @@ only USB `1532:054a` is opened up. The packaged `openrgb.service` listens on all
 interfaces without authentication; it is never enabled by the installer and
 should not be enabled. Running another OpenRGB (GUI or server) against the
 speaker at the same time is unsupported.
+
+OpenRGB cannot read the speaker's lighting back, so the app watches the USB side: when the speaker is power-cycled it asks OpenRGB to rescan and re-applies your saved lighting. Expect it back about 13 to 20 s after the speaker reappears (worst case about 27 s). If the speaker was power-cycled while open-synapse was stopped but the OpenRGB service kept running, the OpenRGB service may hold a stale entry and lighting will not respond; run `systemctl --user restart open-synapse-openrgb`.
 
 ## Lighting, remapping, macros and profiles
 

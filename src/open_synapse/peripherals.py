@@ -70,10 +70,6 @@ STATUS_AMBIGUOUS_OUTPUTS = (
     "More than one sound output matches the Leviathan V2 X; unplug or disable the "
     "extras so sound controls can be attached."
 )
-STATUS_NO_LIGHTING = (
-    "Lighting is unavailable: OpenRazer does not list this speaker yet. "
-    "Volume and mute work."
-)
 STATUS_OPENRGB_NOT_INSTALLED = (
     "OpenRGB is not installed, so the speaker lighting is unavailable. See the "
     '"Speaker lighting through OpenRGB" section of the README. Volume and mute work.'
@@ -189,14 +185,14 @@ def _openrgb_installed() -> bool:
 def merge_snapshots(
     razer: Sequence[Mapping[str, object]],
     backends: BackendSnapshot,
-    no_lighting_status: str = STATUS_NO_LIGHTING,
+    no_lighting_status: str | None = None,
 ) -> tuple[list[dict[str, object]], dict[str, Route]]:
     """Merge OpenRazer snapshots with camera and audio endpoints.
 
     Returns the combined snapshots (OpenRazer entries first) and the routing
     table for the issued paths.
 
-    ``no_lighting_status`` is the status of a speaker endpoint that has no lighting entry.
+    ``no_lighting_status`` is the status of a speaker endpoint that has no lighting entry (none when omitted).
     """
 
     devices = [dict(snapshot) for snapshot in razer]
@@ -204,23 +200,23 @@ def merge_snapshots(
     speakers = [device for device in devices if _is_leviathan(device)]
     endpoints = [endpoint for endpoint in backends.audio if endpoint.get("path")]
 
-    def standalone(endpoint: Mapping[str, object], status: str) -> None:
+    def standalone(endpoint: Mapping[str, object], status: str | None) -> None:
         name = clean_name(endpoint.get("name"), SPEAKER_NAME)
         path = _issued_path(AUDIO_PATH_PREFIX, str(endpoint["path"]))
         routes[path] = Route(_KIND_ROUTE_AUDIO, str(endpoint["path"]), name)
-        devices.append(
-            {
-                "path": path,
-                "name": name,
-                "vid": RAZER_VENDOR_ID,
-                "pid": LEVIATHAN_PRODUCT_ID,
-                "serial": NOT_REPORTED,
-                "firmware": NOT_REPORTED,
-                "capabilities": [CAPABILITY_AUDIO_CONTROLS],
-                "kind": "speaker",
-                "status": status,
-            }
-        )
+        entry: dict[str, object] = {
+            "path": path,
+            "name": name,
+            "vid": RAZER_VENDOR_ID,
+            "pid": LEVIATHAN_PRODUCT_ID,
+            "serial": NOT_REPORTED,
+            "firmware": NOT_REPORTED,
+            "capabilities": [CAPABILITY_AUDIO_CONTROLS],
+            "kind": "speaker",
+        }
+        if status is not None:
+            entry["status"] = status
+        devices.append(entry)
 
     if backends.audio_ambiguous:
         for speaker in speakers:
@@ -364,7 +360,7 @@ class PeripheralHub:
         """
 
         razer = tuple(await self._razer.list_devices())
-        no_lighting_status = STATUS_NO_LIGHTING
+        no_lighting_status: str | None = None
         if self._openrgb is not None:
             # Sampled on every listing: the source's list empties while OpenRGB rescans.
             # An OpenRazer Leviathan wins; two speaker entries would be ambiguous.
@@ -539,7 +535,6 @@ __all__ = [
     "STATUS_AMBIGUOUS",
     "STATUS_CAMERA_HELPER",
     "STATUS_NO_AUDIO",
-    "STATUS_NO_LIGHTING",
     "STATUS_OPENRGB_NOT_INSTALLED",
     "STATUS_AMBIGUOUS_OUTPUTS",
     "audio_message",

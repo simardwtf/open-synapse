@@ -381,6 +381,18 @@ class BackendRoutingTests(unittest.IsolatedAsyncioTestCase):
             await controller.set_effect("/org/razer/device/C", hardware("spectrum"))
         await controller.close()
 
+    async def test_when_two_backends_own_a_device_the_first_one_writes(self) -> None:
+        path = "/org/razer/device/A"
+        first, second = _RecordingBackend(path), _RecordingBackend(path)
+        controller = LightingController([first, second], FakeStore())
+        controller.sync_devices([device(path, "Device A", 0x0001)])
+        await controller.wait_idle()
+
+        await controller.set_effect(path, hardware("spectrum"))
+        self.assertEqual([p for p, _ in first.effects], [path])
+        self.assertEqual(second.effects, [])
+        await controller.close()
+
 
 class ControllerTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:

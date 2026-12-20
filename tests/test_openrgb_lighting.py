@@ -727,13 +727,26 @@ class BrightnessTests(BackendCase):
         )
         self.assertEqual(self.client.updates[-1][1].value, 5)
 
-    async def test_brightness_before_any_effect_uses_the_controllers_active_mode(self) -> None:
-        self.client.controllers = (speaker_controller(active_mode=2),)
-        await self.source.poll()
-        await self.brighten(100)
-        self.assertEqual(self.client.updates, [(0, STATIC)])
-        await self.brighten(0)
-        self.assertEqual(self.client.updates[-1][1].brightness, 0)
+    async def test_brightness_before_any_effect_is_only_remembered(self) -> None:
+        await self.brighten(40)
+        self.assertEqual(self.client.updates, [])  # never resend OpenRGB's active mode (Direct)
+        self.assertEqual(await self.backend.read_brightness(self.device, await self.caps()), 40)
+
+    async def test_the_first_effect_carries_the_remembered_brightness(self) -> None:
+        await self.brighten(40)
+        sent = await self.apply(effect("static", color=GREEN))
+        # 40 % of 0..255: (40 * 255 * 2 + 100) // 200 = 102
+        self.assertEqual(self.client.updates, [(0, dataclasses.replace(STATIC, colors=((0, 255, 0),), brightness=102))])
+        self.assertEqual(sent.brightness, 102)
+
+    async def test_a_failed_effect_send_does_not_count_as_sent(self) -> None:
+        self.client.update_error = OpenRgbError("OpenRGB write failed")
+        with self.assertRaises(LightingTransportError):
+            await self.apply(effect("static", color=GREEN))
+        self.client.update_error = None
+        await self.brighten(50)
+        self.assertEqual(self.client.updates, [])
+        self.assertEqual(await self.backend.read_brightness(self.device, await self.caps()), 50)
 
     async def test_mode_without_a_brightness_range_is_not_written(self) -> None:
         await self.apply(effect("none"))
@@ -852,8 +865,10 @@ class ReadBackTests(BackendCase):
         self.backend.forget(self.device.object_path)
         self.assertIsNone(await self.backend.read_effect(self.device, capabilities))
         self.assertEqual(await self.backend.read_brightness(self.device, capabilities), 100)  # OpenRGB's reported 255 of 0..255
-        await self.brighten(100)  # forgotten: falls back to the controller's active mode
-        self.assertEqual(self.client.updates[-1][1].name, "Direct")
+        sent = len(self.client.updates)
+        await self.brighten(100)  # forgotten: remembered only until an effect is sent again
+        self.assertEqual(len(self.client.updates), sent)
+        self.assertEqual(await self.backend.read_brightness(self.device, capabilities), 100)
 
     async def test_write_failure_is_a_transport_error(self) -> None:
         self.client.update_error = OpenRgbError("OpenRGB write failed")

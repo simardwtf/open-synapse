@@ -499,9 +499,9 @@ class OpenRgbLightingBackend:
     ) -> None:
         path = device.object_path
         controller = self._controller(device)
+        # Until an effect was sent in this process only remember the brightness: OpenRGB's
+        # active mode (Direct on the real controller) is not one the app offers and may be dark.
         base = self._modes.get(path)
-        if base is None and 0 <= controller.active_mode < len(controller.modes):
-            base = controller.modes[controller.active_mode]
         if base is None or not _brightness_writable(base):
             self._brightness[path] = brightness
             return

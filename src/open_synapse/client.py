@@ -969,7 +969,7 @@ class FakeClient(_Listeners):
                     "firmware": "Not reported",
                     "capabilities": ["audio_controls"],
                     "kind": "speaker",
-                    "status": "Lighting is unavailable: OpenRazer does not list this speaker yet. Volume and mute work.",
+                    "status": "Lighting is unavailable: OpenRGB does not see the speaker yet. Volume and mute work.",
                 }
             )
             self._devices.append(
