@@ -104,8 +104,8 @@ Two extra device pages are shown only when their device is found.
   one OpenRazer `1532:054a` entry and exactly one sound output with that USB ID
   are joined into one card. If OpenRazer lists several such speakers, the entries
   stay separate and the sound controls get their own card. If more than one sound
-  output matches, none is attached and an Info-only card says to unplug or
-  disable the extras. Writes are never routed from one entry to another.
+  output matches, none is attached: the OpenRazer speaker's card (or, without one,
+  an Info-only card) says to unplug or disable the extras. Writes are never routed from one entry to another.
 - **Camera** (Razer Kiyo Pro, USB `1532:0e05`): the camera's brightness, contrast
   and other standard controls with the hardware's own ranges, plus the Kiyo's HDR,
   field-of-view and autofocus-mode settings. Standard controls are read back

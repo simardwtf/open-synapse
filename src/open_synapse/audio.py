@@ -149,9 +149,14 @@ class LeviathanAudio:
         self._runner = runner
         self._lock = asyncio.Lock()
         self._known: dict[str, tuple[str, int]] = {}
-        self._balance: dict[str, list[float]] = {}
-        """Sink name -> last audible per-channel ratio, kept across a 0 % setting."""
         """Handed-out path -> (sink name, sink index) at match time."""
+        self._balance: dict[str, list[float]] = {}
+        """Sink name -> per-channel ratio saved when this app set 0 %; dropped once the sink is audible."""
+
+    def _forget_stale_balance(self, name: str, sink: Mapping[str, object]) -> None:
+        raws = _raw_channels(sink)
+        if raws and max(raws) > 0:
+            self._balance.pop(name, None)
 
     async def _list(self) -> list[Mapping[str, object]]:
         raw = await self._runner(["-f", "json", "list", "sinks"])
@@ -196,6 +201,7 @@ class LeviathanAudio:
             name, index = self._identity(sink)
             path = PATH_PREFIX + name
             self._known[path] = (name, index)
+            self._forget_stale_balance(name, sink)
             state = _state(sink)
             return [
                 {
@@ -213,6 +219,7 @@ class LeviathanAudio:
         sink = await self._match_one()
         if self._identity(sink) != known:
             raise AudioError("speaker was re-enumerated; refresh devices and retry")
+        self._forget_stale_balance(known[0], sink)
         return known[0], sink
 
     async def get_audio(self, path: str) -> AudioState:
@@ -226,7 +233,7 @@ class LeviathanAudio:
         async with self._lock:
             name, sink = await self._resolve(path)
             raws = _raw_channels(sink)
-            if raws and max(raws) > 0:
+            if percent == 0 and raws and max(raws) > 0:
                 self._balance[name] = [raw / max(raws) for raw in raws]
             await self._runner(
                 ["set-sink-volume", name, *_volume_args(sink, percent, self._balance.get(name))]

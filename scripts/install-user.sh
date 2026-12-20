@@ -53,7 +53,7 @@ install_camera_helper() {
     echo "installed cameractrls $cam_tag"
 }
 if ! install_camera_helper; then
-    echo "open-synapse and its service ARE installed and enabled; only the optional camera helper (Kiyo camera tab) is missing. Re-run scripts/install-user.sh when online to retry." >&2
+    echo "open-synapse and its service ARE installed and enabled (but not started yet: run 'systemctl --user restart open-synapse'); only the optional camera helper (Kiyo camera tab) is missing. Re-run scripts/install-user.sh when online to retry." >&2
     exit 1
 fi
 

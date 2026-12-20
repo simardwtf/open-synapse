@@ -22,6 +22,7 @@ from open_synapse.client import (
     DOCK_PATH,
     KEYBOARD_PATH,
     MOUSE_PATH,
+    ClientError,
     FakeClient,
 )
 from open_synapse.gui import OpenRazerWindow
@@ -773,6 +774,75 @@ class ReviewFixTests(_WindowTest):
         loop.call_soon_threadsafe(write_gate.set)
         self.wait_for(lambda: tab.status_text == "HDR applied.")
         self.assertTrue(tab.findChild(NeonSlider, "camera:brightness").isEnabled())
+
+    def test_failure_reason_survives_a_reload_that_answered_during_the_write(self) -> None:
+        import asyncio
+
+        class Gated(FakeClient):
+            def __init__(self) -> None:
+                super().__init__(peripherals=True)
+                self.reload_gate: asyncio.Event | None = None
+                self.write_gate: asyncio.Event | None = None
+                self.fail_reads = False
+                self.reads = 0
+
+            async def get_camera_controls(self, path):  # noqa: ANN001, ANN202
+                self.reads += 1
+                gate, self.reload_gate = self.reload_gate, None
+                if gate is not None:
+                    await gate.wait()
+                if self.fail_reads:
+                    raise ClientError("camera went away")
+                return await super().get_camera_controls(path)
+
+            async def set_camera_control(self, path, control_id, value):  # noqa: ANN001, ANN202
+                if self.write_gate is not None:
+                    await self.write_gate.wait()
+                return await super().set_camera_control(path, control_id, value)
+
+        client = Gated()
+        window = self.open(client)
+        tab = self.device_tab(window, CAMERA_PATH, "CAMERA")
+        self.wait_for(lambda: tab.status_text == "Ready.")
+        loop = window.ctx.runner._loop
+        reload_gate = asyncio.run_coroutine_threadsafe(self._event(), loop).result()
+        write_gate = asyncio.run_coroutine_threadsafe(self._event(), loop).result()
+        client.reload_gate, client.write_gate = reload_gate, write_gate
+        client.peripheral_errors["set_camera_control"] = "Razer Kiyo Pro: The camera is busy (in use by another application)."
+        tab.reload()
+        tab.findChild(ToggleSwitch, "camera:hdr").click()
+        self.settle(0.05)
+        loop.call_soon_threadsafe(reload_gate.set)
+        self.settle(0.1)
+        loop.call_soon_threadsafe(write_gate.set)
+        self.wait_for(lambda: "not applied" in tab.status_text)
+        self.settle(0.3)
+        self.assertIn("The camera is busy", tab.status_text)
+        self.assertNotEqual(tab.status_text, "Ready.")
+
+        # A refresh that fails must not leave a stale pending reload behind for a later write.
+        client.peripheral_errors.clear()
+        client.write_gate = None
+        second_gate = asyncio.run_coroutine_threadsafe(self._event(), loop).result()
+        client.reload_gate = second_gate
+        tab.reload()
+        client.write_gate = asyncio.run_coroutine_threadsafe(self._event(), loop).result()
+        tab.findChild(ToggleSwitch, "camera:auto_focus").click()
+        self.settle(0.05)
+        loop.call_soon_threadsafe(second_gate.set)
+        self.settle(0.1)
+        client.fail_reads = True
+        loop.call_soon_threadsafe(client.write_gate.set)
+        self.wait_for(lambda: "could not be refreshed" in tab.status_text)
+        client.fail_reads = False
+        client.write_gate = None
+        client.peripheral_errors["set_camera_control"] = "Razer Kiyo Pro: Permission denied opening the camera."
+        reads_before = client.reads
+        tab.findChild(ToggleSwitch, "camera:hdr").click()
+        self.wait_for(lambda: "not applied" in tab.status_text)
+        self.settle(0.3)
+        self.assertIn("Permission denied", tab.status_text)
+        self.assertEqual(client.reads, reads_before)  # no stale deferred reload ran
 
     @staticmethod
     async def _event():  # noqa: ANN205

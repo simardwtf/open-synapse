@@ -303,6 +303,36 @@ class AmbiguityAndBalanceTests(unittest.TestCase):
             self.assertLessEqual(max(raws), 65536)
             self.assertTrue(all(raw > 0 for raw in raws))
 
+    def test_balance_remembered_for_zero_is_dropped_after_external_changes(self):
+        fake = FakePactl()
+        self._unequal(fake, 40, 20)
+
+        async def go():
+            audio, path = await _setup(fake)
+            await audio.set_volume(path, 70)          # app write on a 40/20 sink
+            self._unequal(fake, 50, 50)               # user recentres in another mixer
+            await audio.get_audio(path)               # the app sees the audible sink
+            self._unequal(fake, 0, 0)                 # user lowers to 0 outside the app
+            await audio.set_volume(path, 50)
+
+        run(go())
+        self.assertEqual(fake.writes[-1][2:], ["50%"])
+
+    def test_balance_saved_by_the_app_at_zero_is_dropped_once_the_sink_is_audible_again(self):
+        fake = FakePactl()
+        self._unequal(fake, 40, 20)
+
+        async def go():
+            audio, path = await _setup(fake)
+            await audio.set_volume(path, 0)           # app saves the 40/20 balance
+            self._unequal(fake, 50, 50)               # the user raises and recentres elsewhere
+            await audio.get_audio(path)
+            self._unequal(fake, 0, 0)                 # ... then lowers to 0 outside the app
+            await audio.set_volume(path, 50)
+
+        run(go())
+        self.assertEqual(fake.writes[-1][2:], ["50%"])
+
     def test_an_audible_quiet_channel_never_rounds_to_silence(self):
         from open_synapse.audio import _volume_args
 

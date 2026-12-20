@@ -272,6 +272,7 @@ class CameraTab(QWidget):
 
     def _refresh_failed(self, label: str, error: Exception) -> None:
         self._busy = False
+        self._reload_pending = False
         self._unlock()
         self._status.setText(f"{label} applied, but the other controls could not be refreshed: {error}")
 
@@ -279,11 +280,18 @@ class CameraTab(QWidget):
         self._busy = False
         row = self._rows[control_id]
         row.apply(row.info)
-        self._status.setText(f"{row.info.label} not applied: {error}")
+        message = f"{row.info.label} not applied: {error}"
+        self._status.setText(message)
         self._unlock()
         if self._reload_pending:
+            # A reload answered while the write was in flight: redo it, but keep the reason shown.
             self._reload_pending = False
-            self.reload()
+            self._ctx.call(
+                self._ctx.client.get_camera_controls(self._state.path),  # type: ignore[attr-defined]
+                lambda result: (self._loaded(result), self._status.setText(message)),
+                owner=self,
+                on_error=lambda _error: self._status.setText(message),
+            )
 
     def _unlock(self) -> None:
         for row in self._rows.values():
