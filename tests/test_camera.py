@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import os
+import sys
 import tempfile
 import unittest
 from collections.abc import Sequence
@@ -228,6 +229,17 @@ class DiscoveryTests(CameraTestCase):
         self.assertIn("refusing", cm.exception.message)
         self.assertEqual(self.cam.calls, [])
 
+    async def test_fifo_at_helper_path_does_not_block(self):
+        fifo = self.helper.with_name("fifo.py")
+        os.mkfifo(fifo)
+        ctl = CameraController(system=self.system, runner=self.cam, helper_path=fifo)
+        (snap,) = await asyncio.wait_for(ctl.discover(), 2)
+        self.assertFalse(snap["available"])
+        with self.assertRaises(CameraError) as cm:
+            await asyncio.wait_for(ctl.get_controls(BY_ID0), 2)
+        self.assertEqual(cm.exception.code, camera.ERR_HELPER_MISSING)
+        self.assertEqual(self.cam.calls, [])
+
     async def test_helper_symlink_is_refused(self):
         link = self.helper.with_name("link.py")
         os.symlink(self.helper, link)
@@ -256,6 +268,40 @@ class DiscoveryTests(CameraTestCase):
         self.assertEqual([s["path"] for s in snaps], [BY_ID0])
         self.assertEqual(len(seen), 2)  # only videoN directories are queried
         self.assertTrue(all(a[0].endswith("udevadm") and a[1:3] == ("info", "--query=property") for a in seen))
+
+
+class RealRunnerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_timeout_kills_the_process(self):
+        with self.assertRaises(RunnerTimeout):
+            await asyncio.wait_for(
+                camera.run_subprocess([sys.executable, "-c", "import time; time.sleep(30)"], 0.2), 5
+            )
+
+    async def test_output_is_capped(self):
+        code = "import sys; sys.stdout.write('x' * (1 << 20)); sys.stdout.flush()"
+        with self.assertRaises(camera.RunnerOverflow):
+            await asyncio.wait_for(camera.run_subprocess([sys.executable, "-c", code], 5), 10)
+
+    async def test_stderr_output_is_capped(self):
+        code = "import sys; sys.stderr.write('x' * (1 << 20))"
+        with self.assertRaises(camera.RunnerOverflow):
+            await asyncio.wait_for(camera.run_subprocess([sys.executable, "-c", code], 5), 10)
+
+    async def test_arguments_are_not_shell_interpreted(self):
+        with tempfile.TemporaryDirectory() as d:
+            marker = Path(d) / "pwned"
+            arg = f"a; touch {marker}; $(touch {marker}) `touch {marker}`"
+            result = await camera.run_subprocess(
+                [sys.executable, "-c", "import sys; print(sys.argv[1])", arg], 5
+            )
+            self.assertEqual(result.stdout.strip(), arg)
+            self.assertFalse(marker.exists())
+            self.assertEqual(result.returncode, 0)
+
+    async def test_captures_exit_code_and_streams(self):
+        code = "import sys; print('o'); print('e', file=sys.stderr); sys.exit(3)"
+        result = await camera.run_subprocess([sys.executable, "-c", code], 5)
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (3, "o\n", "e\n"))
 
 
 class ParseTests(unittest.TestCase):
@@ -301,9 +347,9 @@ class ControlTests(CameraTestCase):
         path = await self.snapshot_path()
         await self.ctl.set_control(path, "kiyo_pro_fov", "wide")
         write = self.cam.writes[0]
-        self.assertEqual(write[1:3], ["-W", "ignore"])
-        self.assertEqual(write[3], str(self.helper))
-        self.assertEqual(write[4:], ["-d", path, "-c", "kiyo_pro_fov=wide"])
+        self.assertEqual(write[1:4], ["-I", "-W", "ignore"])
+        self.assertEqual(write[4], str(self.helper))
+        self.assertEqual(write[5:], ["-d", path, "-c", "kiyo_pro_fov=wide"])
 
     async def test_standard_value_comes_from_readback_not_request(self):
         path = await self.snapshot_path()
@@ -338,9 +384,12 @@ class ControlTests(CameraTestCase):
         ]
         for p, cid, value, code in cases:
             with self.subTest(control=cid, value=value, path=p):
+                before = len(self.cam.calls)
                 with self.assertRaises(CameraValidationError) as cm:
                     await self.ctl.set_control(p, cid, value)
                 self.assertEqual(cm.exception.code, code)
+                if code == camera.ERR_UNKNOWN_DEVICE:
+                    self.assertEqual(len(self.cam.calls), before, "helper ran for unknown device")
         self.assertEqual(self.cam.writes, [])
 
     async def test_wrong_device_path_never_runs_anything(self):
@@ -358,9 +407,57 @@ class ControlTests(CameraTestCase):
             await self.ctl.set_control(path, "kiyo_pro_hdr", False)
         self.assertEqual(cm.exception.code, camera.ERR_FAILED)
         self.assertIn("UVCIOC_CTRL_QUERY", cm.exception.message)
+        # An uncertain write may have changed the camera: the old value is gone.
         hdr = {c.id: c for c in await self.ctl.get_controls(path)}["kiyo_pro_hdr"]
-        self.assertIs(hdr.value, True)  # still the last *successful* value
-        self.assertEqual(hdr.value_source, "last_applied")
+        self.assertIsNone(hdr.value)
+        self.assertEqual(hdr.value_source, "unknown")
+
+    async def test_helper_timeout_on_write_makes_vendor_value_unknown(self):
+        path = await self.snapshot_path()
+        await self.ctl.set_control(path, "kiyo_pro_fov", "wide")
+        inner = self.cam
+
+        async def timing_out(argv, timeout):
+            if "-c" in argv:
+                raise RunnerTimeout("timed out after 10s")
+            return await inner(argv, timeout)
+
+        ctl = CameraController(system=self.system, runner=timing_out, helper_path=self.helper)
+        ctl._state = self.ctl._state
+        with self.assertRaises(CameraError) as cm:
+            await ctl.set_control(path, "kiyo_pro_fov", "narrow")
+        self.assertEqual(cm.exception.code, camera.ERR_TIMEOUT)
+        fov = {c.id: c for c in await ctl.get_controls(path)}["kiyo_pro_fov"]
+        self.assertEqual(fov.value_source, "unknown")
+
+    async def test_list_with_stderr_at_exit_zero_is_failure(self):
+        path = await self.snapshot_path()
+        noisy = HelperResult(
+            0, self.cam.render(), "WARNING:root:V4L2Ctrls: Can't get ctrl b'Gain' value\n"
+        )
+        self.cam.list_result = noisy
+        with self.assertRaises(CameraError) as cm:
+            await self.ctl.get_controls(path)
+        self.assertEqual(cm.exception.code, camera.ERR_FAILED)
+
+    async def test_readback_with_stderr_at_exit_zero_is_failure(self):
+        path = await self.snapshot_path()
+        inner = self.cam
+        lists = 0
+
+        async def noisy_readback(argv, timeout):
+            nonlocal lists
+            result = await inner(argv, timeout)
+            if "--list" in argv:
+                lists += 1
+                if lists == 2:  # the readback after the write
+                    return HelperResult(0, result.stdout, "WARNING:root:V4L2Ctrls: Can't get ctrl b'Gain' value\n")
+            return result
+
+        ctl = CameraController(system=self.system, runner=noisy_readback, helper_path=self.helper)
+        with self.assertRaises(CameraError):
+            await ctl.set_control(path, "gain", 3)
+        self.assertEqual(len(inner.writes), 1)
 
     async def test_failed_first_write_leaves_value_unknown(self):
         path = await self.snapshot_path()
@@ -462,6 +559,29 @@ class ConcurrencyAndLifecycleTests(CameraTestCase):
         self.system.nodes = [kiyo_node("video7", "/dev/video7", generation="3000")]
         fov = {c.id: c for c in await self.ctl.get_controls(path)}["kiyo_pro_fov"]
         self.assertEqual(fov.value_source, "unknown")
+
+    async def test_discover_during_write_does_not_corrupt_state(self):
+        path = await self.snapshot_path()
+        gate = asyncio.Event()
+        started = asyncio.Event()
+        inner = self.cam
+
+        async def slow(argv, timeout):
+            if "-c" in argv:
+                started.set()
+                await gate.wait()
+            return await inner(argv, timeout)
+
+        ctl = CameraController(system=self.system, runner=slow, helper_path=self.helper)
+        task = asyncio.create_task(ctl.set_control(path, "kiyo_pro_fov", "wide"))
+        await started.wait()
+        self.system.nodes = []
+        self.assertEqual(await ctl.discover(), ())  # drops the device state mid-write
+        gate.set()
+        with self.assertRaises(CameraError) as cm:
+            await task
+        self.assertEqual(cm.exception.code, camera.ERR_DISCONNECTED)
+        self.assertEqual(ctl._state, {})
 
     async def test_device_removed_while_writing_blocks_next_write(self):
         path = await self.snapshot_path()

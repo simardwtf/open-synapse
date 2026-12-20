@@ -147,15 +147,26 @@ class VideoSystem(Protocol):
 # Subprocess runner
 
 
-async def _read_bounded(stream: asyncio.StreamReader, limit: int) -> bytes:
+async def _read_bounded(
+    stream: asyncio.StreamReader, limit: int, on_overflow: Callable[[], None]
+) -> bytes:
+    """Collect up to ``limit`` bytes; keep draining (discarding) so the pipe closes."""
     data = bytearray()
+    overflowed = False
     while True:
         chunk = await stream.read(65536)
         if not chunk:
-            return bytes(data)
+            break
+        if overflowed:
+            continue
         data += chunk
         if len(data) > limit:
-            raise RunnerOverflow(f"output exceeded {limit} bytes")
+            overflowed = True
+            data.clear()
+            on_overflow()
+    if overflowed:
+        raise RunnerOverflow(f"output exceeded {limit} bytes")
+    return bytes(data)
 
 
 async def run_subprocess(argv: Sequence[str], timeout: float) -> HelperResult:
@@ -176,8 +187,8 @@ async def run_subprocess(argv: Sequence[str], timeout: float) -> HelperResult:
 
     async def collect() -> tuple[bytes, bytes, int]:
         out, err = await asyncio.gather(
-            _read_bounded(proc.stdout, MAX_OUTPUT_BYTES),
-            _read_bounded(proc.stderr, MAX_OUTPUT_BYTES),
+            _read_bounded(proc.stdout, MAX_OUTPUT_BYTES, lambda: _kill(proc)),
+            _read_bounded(proc.stderr, MAX_OUTPUT_BYTES, lambda: _kill(proc)),
         )
         return out, err, await proc.wait()
 
@@ -187,6 +198,9 @@ async def run_subprocess(argv: Sequence[str], timeout: float) -> HelperResult:
         _kill(proc)
         await proc.wait()
         raise RunnerTimeout(f"timed out after {timeout:g}s") from exc
+    except RunnerOverflow:
+        await proc.wait()
+        raise
     except BaseException:
         _kill(proc)
         await proc.wait()
@@ -474,15 +488,17 @@ class CameraController:
 
     async def get_controls(self, path: str) -> tuple[CameraControl, ...]:
         async with await self._lock(path):
-            node = await self._require(path)
-            return tuple((await self._read(path, node)).values())
+            await self._require(path)
+            state = self._state[path]
+            return tuple((await self._read(path, state)).values())
 
     async def set_control(
         self, path: str, control_id: str, value: int | bool | str
     ) -> CameraControl:
         async with await self._lock(path):
-            node = await self._require(path)
-            controls = await self._read(path, node)
+            await self._require(path)
+            state = self._state[path]
+            controls = await self._read(path, state)
             control = controls.get(control_id)
             if control is None:
                 raise CameraValidationError(
@@ -496,17 +512,28 @@ class CameraController:
                 )
             wire = self._validate(control, value)
 
-            await self._run_write(path, control_id, wire)
+            try:
+                await self._run_write(path, control_id, wire)
+            except CameraError as exc:
+                if exc.code != ERR_HELPER_MISSING:
+                    # The helper ran; the camera may be half-written (FoV is
+                    # two extension writes), so the old value is not trustworthy.
+                    state.applied.pop(control_id, None)
+                raise
+            if self._state.get(path) is not state:
+                raise CameraError(
+                    ERR_DISCONNECTED, "The camera was disconnected while writing."
+                )
 
             spec = VENDOR_CONTROLS.get(control_id)
             if spec is not None:
                 applied: int | bool | str = (
                     wire == "on" if spec.type == TYPE_BOOLEAN else wire
                 )
-                self._state[path].applied[control_id] = applied
+                state.applied[control_id] = applied
                 return _replace_value(control, applied, SOURCE_LAST_APPLIED)
 
-            after = (await self._read(path, node)).get(control_id)
+            after = (await self._read(path, state)).get(control_id)
             if after is None:
                 raise CameraError(
                     ERR_FAILED, f"{control.label} could not be read back after writing."
@@ -556,7 +583,7 @@ class CameraController:
 
     def _checked_helper(self) -> str:
         try:
-            fd = os.open(self._helper, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            fd = os.open(self._helper, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
         except OSError as exc:
             raise CameraError(
                 ERR_HELPER_MISSING,
@@ -578,7 +605,7 @@ class CameraController:
         return str(self._helper)
 
     def _argv(self, helper: str, path: str, *extra: str) -> list[str]:
-        return [sys.executable, "-W", "ignore", helper, "-d", path, *extra]
+        return [sys.executable, "-I", "-W", "ignore", helper, "-d", path, *extra]
 
     async def _run(self, argv: Sequence[str], timeout: float) -> HelperResult:
         try:
@@ -592,14 +619,16 @@ class CameraController:
                 ERR_HELPER_MISSING, f"The camera helper could not be started ({exc.strerror})."
             ) from exc
 
-    async def _read(self, path: str, node: VideoNode) -> dict[str, CameraControl]:
+    async def _read(self, path: str, state: _DeviceState) -> dict[str, CameraControl]:
         helper = self._checked_helper()
         result = await self._run(self._argv(helper, path, "--list"), LIST_TIMEOUT)
-        if result.returncode != 0:
+        # The helper logs failed ioctls to stderr yet still prints the control
+        # (value 0) and exits 0, so any stderr output means the list is untrusted.
+        if result.returncode != 0 or result.stderr.strip():
             code, message = classify_failure(result.stderr or result.stdout)
             raise CameraError(code, message)
         listed = parse_control_list(result.stdout)
-        applied = self._state[path].applied
+        applied = state.applied
         controls: dict[str, CameraControl] = {}
         for cid, item in listed.items():
             spec = VENDOR_CONTROLS.get(cid)
