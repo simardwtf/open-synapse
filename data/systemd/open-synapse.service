@@ -1,7 +1,7 @@
 [Unit]
 Description=open-synapse configuration service
-Wants=openrazer-daemon.service
-After=openrazer-daemon.service graphical-session-pre.target
+Wants=openrazer-daemon.service open-synapse-openrgb.service
+After=openrazer-daemon.service open-synapse-openrgb.service graphical-session-pre.target
 PartOf=graphical-session.target
 
 [Service]

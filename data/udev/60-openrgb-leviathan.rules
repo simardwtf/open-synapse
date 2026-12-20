@@ -1,0 +1,6 @@
+# open-synapse: give the active desktop user access to the Razer Leviathan V2 X only.
+# Install as /etc/udev/rules.d/60-openrgb.rules. That name shadows the 2055-line rule
+# of the same name shipped by the openrgb package, which would otherwise grant the
+# user raw access to every I2C/SMBus bus and every supported HID device, including
+# the keyboard and dock that OpenRazer owns.
+SUBSYSTEMS=="usb|hidraw", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="054a", TAG+="uaccess"

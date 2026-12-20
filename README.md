@@ -122,6 +122,39 @@ Two extra device pages are shown only when their device is found.
 
 A missing, busy or unplugged speaker or camera only affects its own card.
 
+### Speaker lighting through OpenRGB
+
+The Leviathan's lighting is driven through an OpenRGB SDK server that
+`scripts/install-user.sh` sets up as the user service
+`open-synapse-openrgb.service` (template in `data/systemd/`). It listens on
+`127.0.0.1:16742` (not the default 6742, never `0.0.0.0`). The bind address is
+the only network restriction: systemd's IP filters are not applied in a user
+manager, and the OpenRGB SDK has no authentication, so any local process can use
+it. The unit runs with `NoNewPrivileges` and keeps its settings and logs under
+`$XDG_STATE_HOME/open-synapse/` (default `~/.local/state/open-synapse/`). It starts and stops with
+the graphical session. The installer sets it up only when `openrgb` is already
+installed; otherwise it installs nothing OpenRGB-related, still succeeds, and
+prints the one-time root steps, in this order:
+
+1. `sudo install -m 644 data/udev/60-openrgb-leviathan.rules /etc/udev/rules.d/60-openrgb.rules`, then `sudo udevadm control --reload-rules` (and replug the speaker).
+2. `sudo apt install --no-install-recommends openrgb`
+3. Re-run `scripts/install-user.sh` (idempotent). It warns if the packaged
+   `openrgb.service` is enabled (it listens on `0.0.0.0:6742` without
+   authentication); disable it with `systemctl --user disable --now openrgb.service`
+   and `sudo systemctl --global disable openrgb.service`. It also warns if the
+   override is missing while `openrgb` is installed, and removes a stale
+   `open-synapse-openrgb.service` if `openrgb` is gone.
+
+Why the override: the `openrgb` package ships its own
+`/usr/lib/udev/rules.d/60-openrgb.rules` (about 2000 lines) that grants the
+logged-in user raw access to every I2C/SMBus bus and every supported HID device,
+including the keyboard and dock that OpenRazer owns. Installing the one-line
+Leviathan-only rule under the same name in `/etc/udev/rules.d/` shadows it, so
+only USB `1532:054a` is opened up. The packaged `openrgb.service` listens on all
+interfaces without authentication; it is never enabled by the installer and
+should not be enabled. Running another OpenRGB (GUI or server) against the
+speaker at the same time is unsupported.
+
 ## Lighting, remapping, macros and profiles
 
 The GUI follows the Synapse 3 layout: **Devices**, **Profiles**, **Macros** and **Dashboard** tabs, with **Customize**, **Lighting**, **Performance**, **Power** and **Info** tabs per device. Only controls a device actually supports are shown.
