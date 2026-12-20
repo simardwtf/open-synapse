@@ -501,6 +501,19 @@ class RemapTests(EngineTestCase):
         self.assertEqual(self.node(KEYBOARD).written,
                          [(e.EV_LED, e.LED_CAPSL, 1), (e.EV_SYN, e.SYN_REPORT, 0)])
 
+    async def test_led_state_echoed_by_the_keyboard_is_not_fed_back_to_the_mirror(self) -> None:
+        await self.start([CHORD_F1])
+        keyboard, mirror = self.node(KEYBOARD), self.mirror(KEYBOARD)
+        mirror.request((e.EV_LED, e.LED_NUML, 1))
+        await self.settle()
+        self.assertEqual(keyboard.written, [(e.EV_LED, e.LED_NUML, 1), (e.EV_SYN, e.SYN_REPORT, 0)])
+        keyboard.push((e.EV_LED, e.LED_NUML, 1, 0.0), (e.EV_MSC, e.MSC_SCAN, 0x70053, 0.0), (e.EV_SYN, e.SYN_REPORT, 0, 0.0))
+        await self.settle()
+        # LED state is output-only; forwarding the keyboard's echo to the mirror would cause it to be
+        # sent back as an output request, creating a ping-pong loop.
+        self.assertNotIn(e.EV_LED, [ev_type for ev_type, _code, _value in mirror.events])
+        self.assertIn((e.EV_MSC, e.MSC_SCAN, 0x70053), mirror.events)
+
 
 class MacroTests(EngineTestCase):
     MACRO_AB = {"id": "ab", "name": "AB", "events": [

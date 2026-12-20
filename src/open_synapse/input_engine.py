@@ -1143,6 +1143,11 @@ class InputEngine:
                 node.dropping = True
                 continue
             if ev_type != EV_KEY:
+                if ev_type == EV_LED:
+                    # LED state is output-only. The keyboard echoes every LED write we send it; forwarding the
+                    # echo to the mirror makes the mirror hand it back as an output request, which
+                    # _on_mirror_output writes to the keyboard again, and the two ping-pong endlessly.
+                    continue
                 self._forward(node, ev_type, code, value)
                 continue
             if self._recorder is not None and self._recorder.record(code, value, timestamp):
