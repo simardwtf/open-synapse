@@ -127,16 +127,23 @@ A missing, busy or unplugged speaker or camera only affects its own card.
 The Leviathan's lighting is driven through an OpenRGB SDK server that
 `scripts/install-user.sh` sets up as the user service
 `open-synapse-openrgb.service` (template in `data/systemd/`). It listens on
-`127.0.0.1:16742` only (not the default 6742, never `0.0.0.0`), is denied all
-non-loopback traffic by systemd, runs with `NoNewPrivileges`, and keeps its
-settings and logs under `~/.local/state/open-synapse/`. It starts and stops with
+`127.0.0.1:16742` (not the default 6742, never `0.0.0.0`). The bind address is
+the only network restriction: systemd's IP filters are not applied in a user
+manager, and the OpenRGB SDK has no authentication, so any local process can use
+it. The unit runs with `NoNewPrivileges` and keeps its settings and logs under
+`$XDG_STATE_HOME/open-synapse/` (default `~/.local/state/open-synapse/`). It starts and stops with
 the graphical session. The installer sets it up only when `openrgb` is already
 installed; otherwise it installs nothing OpenRGB-related, still succeeds, and
 prints the one-time root steps, in this order:
 
 1. `sudo install -m 644 data/udev/60-openrgb-leviathan.rules /etc/udev/rules.d/60-openrgb.rules`, then `sudo udevadm control --reload-rules` (and replug the speaker).
 2. `sudo apt install --no-install-recommends openrgb`
-3. Re-run `scripts/install-user.sh` (idempotent).
+3. Re-run `scripts/install-user.sh` (idempotent). It warns if the packaged
+   `openrgb.service` is enabled (it listens on `0.0.0.0:6742` without
+   authentication); disable it with `systemctl --user disable --now openrgb.service`
+   and `sudo systemctl --global disable openrgb.service`. It also warns if the
+   override is missing while `openrgb` is installed, and removes a stale
+   `open-synapse-openrgb.service` if `openrgb` is gone.
 
 Why the override: the `openrgb` package ships its own
 `/usr/lib/udev/rules.d/60-openrgb.rules` (about 2000 lines) that grants the

@@ -20,6 +20,10 @@ sed "s|@BIN@|$bin|g" "$root/data/systemd/open-synapse.service" > "$conf/systemd/
 openrgb_bin=$(command -v openrgb || true)
 if [ -n "$openrgb_bin" ]; then
     sed "s|/usr/bin/openrgb|$openrgb_bin|" "$root/data/systemd/open-synapse-openrgb.service" > "$conf/systemd/user/open-synapse-openrgb.service"
+else
+    # openrgb was removed: drop a stale unit from an earlier install.
+    systemctl --user disable open-synapse-openrgb.service 2>/dev/null || true
+    rm -f "$conf/systemd/user/open-synapse-openrgb.service"
 fi
 
 command -v update-desktop-database >/dev/null && update-desktop-database "$data/applications" || true
@@ -30,6 +34,15 @@ systemctl --user disable open-synapse.service 2>/dev/null || true
 systemctl --user enable open-synapse.service openrazer-daemon.service
 if [ -n "$openrgb_bin" ]; then
     systemctl --user enable open-synapse-openrgb.service
+    if [ ! -e /etc/udev/rules.d/60-openrgb.rules ]; then
+        cat >&2 <<EOT
+WARNING: /etc/udev/rules.d/60-openrgb.rules does not exist, so the openrgb package's
+2055-line udev rule is active: it gives your user raw I2C/SMBus access and access to
+the keyboard and dock hidraw nodes OpenRazer owns. Install the Leviathan-only override:
+  sudo install -m 644 $root/data/udev/60-openrgb-leviathan.rules /etc/udev/rules.d/60-openrgb.rules
+  sudo udevadm control --reload-rules
+EOT
+    fi
 else
     cat <<EOT
 openrgb is not installed, so speaker lighting is not set up (everything else is installed).
@@ -39,6 +52,14 @@ To enable it, run these once, in this order:
   2. sudo apt install --no-install-recommends openrgb
   3. re-run scripts/install-user.sh
 Do not enable the packaged openrgb.service.
+EOT
+fi
+if systemctl --user is-enabled --quiet openrgb.service 2>/dev/null; then
+    cat >&2 <<EOT
+WARNING: the packaged openrgb.service is enabled. It listens on 0.0.0.0:6742 without
+authentication. Disable it:
+  systemctl --user disable --now openrgb.service
+  sudo systemctl --global disable openrgb.service
 EOT
 fi
 # Pinned CameraCtrls helper for the Kiyo Pro camera tab. Fetched only here, never
