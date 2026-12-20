@@ -223,6 +223,8 @@ def parse_layout(index: int, body: bytes, protocol: int) -> OrgbLayout:
         for _ in range(reader.u16()):  # LED display names
             reader.string()
         reader.skip(4)  # controller flags
+    if reader.remaining():
+        raise OpenRgbError(f"OpenRGB controller data has {reader.remaining()} trailing bytes")
     controller = OrgbController(index, name, vendor, description, version, serial, location, active_mode, modes)
     return OrgbLayout(controller, zones, tuple(led_names))
 
@@ -234,23 +236,34 @@ def _pack_string(text: str) -> bytes:
     return struct.pack("<H", len(raw)) + raw
 
 
+def _checked(field: str, value: int, low: int, high: int) -> int:
+    if not isinstance(value, int) or not low <= value <= high:
+        raise OpenRgbError(f"OpenRGB mode {field} {value!r} is out of range")
+    return value
+
+
+def _u32(field: str, value: int) -> int:
+    return _checked(field, value, 0, 0xFFFFFFFF)
+
+
 def _pack_mode(mode: OrgbMode, protocol: int) -> bytes:
-    parts = [_pack_string(mode.name), struct.pack("<i", mode.value)]
-    parts.append(struct.pack("<III", mode.flags, mode.speed_min, mode.speed_max))
+    parts = [_pack_string(mode.name), struct.pack("<i", _checked("value", mode.value, -(2**31), 2**31 - 1))]
+    parts.append(struct.pack("<III", _u32("flags", mode.flags), _u32("speed_min", mode.speed_min), _u32("speed_max", mode.speed_max)))
     if protocol >= 3:
-        parts.append(struct.pack("<II", mode.brightness_min, mode.brightness_max))
-    parts.append(struct.pack("<III", mode.colors_min, mode.colors_max, mode.speed))
+        parts.append(struct.pack("<II", _u32("brightness_min", mode.brightness_min), _u32("brightness_max", mode.brightness_max)))
+    parts.append(struct.pack("<III", _u32("colors_min", mode.colors_min), _u32("colors_max", mode.colors_max), _u32("speed", mode.speed)))
     if protocol >= 3:
-        parts.append(struct.pack("<I", mode.brightness))
-    parts.append(struct.pack("<IIH", mode.direction, mode.color_mode, len(mode.colors)))
+        parts.append(struct.pack("<I", _u32("brightness", mode.brightness)))
+    _checked("colors count", len(mode.colors), 0, 0xFFFF)
+    parts.append(struct.pack("<IIH", _u32("direction", mode.direction), _u32("color_mode", mode.color_mode), len(mode.colors)))
     for red, green, blue in mode.colors:
-        parts.append(bytes((red, green, blue, 0)))
+        parts.append(bytes((_checked("colour", red, 0, 255), _checked("colour", green, 0, 255), _checked("colour", blue, 0, 255), 0)))
     return b"".join(parts)
 
 
 def update_mode_body(mode: OrgbMode, protocol: int) -> bytes:
     """Body of an UPDATEMODE packet: ``data_size``, mode index, mode block."""
-    payload = struct.pack("<i", mode.index) + _pack_mode(mode, protocol)
+    payload = struct.pack("<i", _checked("index", mode.index, -(2**31), 2**31 - 1)) + _pack_mode(mode, protocol)
     size = len(payload) + (4 if _UPDATE_DATA_SIZE_INCLUDES_PREFIX else 0)
     return struct.pack("<I", size) + payload
 
@@ -279,6 +292,7 @@ class OpenRgbClient:
         self._lock = asyncio.Lock()
         self._shut = False
         self._generation = 0
+        self._epoch = 0  # bumped whenever a connection ends
         self._changed = asyncio.Condition()
         self._listeners: list[Callable[[], None]] = []
 
@@ -300,25 +314,27 @@ class OpenRgbClient:
             await self._teardown(OpenRgbError("OpenRGB client closed"))
 
     async def list_controllers(self) -> tuple[OrgbController, ...]:
-        async with self._lock:
-            await self._ensure_connected()
-            for _ in range(_LIST_ATTEMPTS):
-                generation = self._generation
+        for _ in range(_LIST_ATTEMPTS):
+            # The request lock covers one exchange only; waiting for a list
+            # update must not block close(), update_mode() or rescan().
+            async with self._lock:
+                await self._ensure_connected()
+                generation, epoch = self._generation, self._epoch
                 try:
                     controllers = await self._read_controllers(generation)
                 except _Stale:
                     continue
-                if controllers is None:
-                    # Nothing detected (yet): wait for a list update, then retry.
-                    if not await self._wait_changed(generation):
-                        return ()
+                if controllers is not None and generation != self._generation:
                     continue
-                if generation != self._generation:
-                    continue
+            if controllers is not None:
                 return controllers
-            raise OpenRgbError("OpenRGB device list keeps changing")
+            # Nothing detected (yet): wait for a list update, then retry.
+            if not await self._wait_changed(generation, epoch):
+                return ()
+        raise OpenRgbError("OpenRGB device list keeps changing")
 
     async def update_mode(self, controller_index: int, mode: OrgbMode) -> None:
+        _checked("controller index", controller_index, 0, 0xFFFFFFFF)
         async with self._lock:
             await self._ensure_connected()
             await self._send(_packet(controller_index, PACKET_UPDATE_MODE, update_mode_body(mode, self._protocol)))
@@ -348,16 +364,23 @@ class OpenRgbClient:
                 await self._fail(exc)
         return tuple(controllers)
 
-    async def _wait_changed(self, generation: int) -> bool:
+    async def _wait_changed(self, generation: int, epoch: int) -> bool:
         async def changed() -> None:
             async with self._changed:
-                await self._changed.wait_for(lambda: self._generation != generation)
+                await self._changed.wait_for(lambda: self._generation != generation or self._epoch != epoch)
 
         try:
             await asyncio.wait_for(changed(), self._request_timeout)
         except TimeoutError:
             return False
+        if self._epoch != epoch:
+            raise OpenRgbError("OpenRGB connection lost while waiting for devices")
         return True
+
+    async def _connection_ended(self) -> None:
+        self._epoch += 1
+        async with self._changed:
+            self._changed.notify_all()
 
     async def _ensure_connected(self) -> None:
         if self._shut:
@@ -373,13 +396,19 @@ class OpenRgbClient:
             raise OpenRgbError(f"cannot connect to OpenRGB at {self._host}:{self._port}: {exc}") from exc
         self._writer = writer
         self._reader_task = asyncio.create_task(self._read_loop(reader, writer))
-        await self._send(_packet(0, PACKET_SET_CLIENT_NAME, CLIENT_NAME.encode() + b"\0"))
-        body = await self._request(
-            PACKET_REQUEST_PROTOCOL_VERSION, 0, struct.pack("<I", MAX_PROTOCOL_VERSION), None, None
-        )
-        if len(body) < 4:
-            await self._fail(OpenRgbError("OpenRGB protocol version reply is truncated"))
-        self._protocol = min(MAX_PROTOCOL_VERSION, struct.unpack("<I", body[:4])[0])
+        try:
+            await self._send(_packet(0, PACKET_SET_CLIENT_NAME, CLIENT_NAME.encode() + b"\0"))
+            body = await self._request(
+                PACKET_REQUEST_PROTOCOL_VERSION, 0, struct.pack("<I", MAX_PROTOCOL_VERSION), None, None
+            )
+            if len(body) < 4:
+                raise OpenRgbError("OpenRGB protocol version reply is truncated")
+            self._protocol = min(MAX_PROTOCOL_VERSION, struct.unpack("<I", body[:4])[0])
+        except BaseException as exc:
+            # Any exit but success (including cancellation) must not leave a
+            # connection that looks usable with protocol 0.
+            await self._teardown(exc if isinstance(exc, OpenRgbError) else OpenRgbError("OpenRGB handshake aborted"))
+            raise
 
     async def _send(self, data: bytes) -> None:
         writer = self._writer
@@ -422,13 +451,25 @@ class OpenRgbClient:
         pending = self._pending
         if pending is not None and not pending[2].done():
             pending[2].set_exception(error)
-        if task is not None and task is not asyncio.current_task():
-            task.cancel()
-            with contextlib.suppress(asyncio.CancelledError, Exception):
-                await task
+        # Synchronous steps first, so a cancel of the caller cannot leave a live socket.
         if writer is not None:
             writer.close()
-            with contextlib.suppress(OSError, asyncio.CancelledError):
+        own_task = task is not None and task is not asyncio.current_task()
+        if own_task:
+            task.cancel()
+        if writer is not None or task is not None:
+            await self._connection_ended()
+        if own_task:
+            try:
+                await task
+            except asyncio.CancelledError:
+                current = asyncio.current_task()
+                if current is not None and current.cancelling():
+                    raise  # the caller itself was cancelled; the reader's own cancel is expected
+            except Exception:
+                pass
+        if writer is not None:
+            with contextlib.suppress(OSError):
                 await asyncio.wait_for(writer.wait_closed(), 1.0)
 
     async def _read_loop(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
@@ -457,6 +498,7 @@ class OpenRgbClient:
             pending = self._pending
             if pending is not None and not pending[2].done():
                 pending[2].set_exception(error)
+            await self._connection_ended()
         writer.close()
 
     async def _dispatch(self, device: int, packet_id: int, body: bytes) -> None:

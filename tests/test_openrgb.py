@@ -247,6 +247,82 @@ class OpenRgbClientTests(unittest.IsolatedAsyncioTestCase):
         await client.connect()
         self.assertEqual(len(await client.list_controllers()), 1)
 
+    async def test_cancelled_handshake_leaves_no_half_open_connection(self) -> None:
+        self.server.silent_ids.add(40)
+        client = self.make_client()
+        task = asyncio.create_task(client.connect())
+        await self.server.wait_for(40)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.server.silent_ids.clear()
+        self.addAsyncCleanup(client.close)
+        self.assertEqual(len(await client.list_controllers()), 1)
+        self.assertEqual(self.server.connections, 2)
+        self.assertEqual(client.protocol_version, 5)
+
+    async def test_cancelling_a_closing_task_is_not_swallowed(self) -> None:
+        client = await self.connected()
+        closing = asyncio.create_task(client.close())
+        await asyncio.sleep(0)  # close() is now waiting for the reader task to finish
+        closing.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await closing
+
+    async def start_empty_list_wait(self) -> tuple[OpenRgbClient, asyncio.Task[tuple[OrgbController, ...]]]:
+        self.server.controllers = []
+        client = await self.connected(timeout=30.0)
+        task = asyncio.create_task(client.list_controllers())
+        await self.server.wait_for(0)
+        await asyncio.sleep(0.05)  # past the count reply, into the list-change wait
+        return client, task
+
+    async def test_close_interrupts_a_pending_list_wait_promptly(self) -> None:
+        client, task = await self.start_empty_list_wait()
+        await asyncio.wait_for(client.close(), 1)
+        with self.assertRaises(OpenRgbError):
+            await asyncio.wait_for(task, 1)
+
+    async def test_connection_loss_during_list_wait_raises_instead_of_returning_empty(self) -> None:
+        _, task = await self.start_empty_list_wait()
+        self.server.drop_clients()
+        with self.assertRaises(OpenRgbError):
+            await asyncio.wait_for(task, 1)
+
+    async def test_update_mode_is_not_blocked_by_a_pending_list_wait(self) -> None:
+        client, task = await self.start_empty_list_wait()
+        await asyncio.wait_for(client.update_mode(0, FIXTURE_MODES[1]), 1)
+        await self.server.wait_for(1101)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+
+    def test_controller_data_with_trailing_bytes_or_cut_at_a_field_boundary_is_rejected(self) -> None:
+        def resized(body: bytes) -> bytes:
+            return struct.pack("<I", len(body)) + body[4:]
+
+        good = leviathan_body()
+        self.assertEqual(parse_layout(0, resized(good), 5).controller.name, "Razer Leviathan V2 X")
+        with self.assertRaisesRegex(OpenRgbError, "trailing"):
+            parse_layout(0, resized(good + b"\x00"), 5)
+        with self.assertRaisesRegex(OpenRgbError, "truncated"):
+            parse_layout(0, resized(good[:-4]), 5)  # controller flags missing
+
+    async def test_update_mode_rejects_out_of_range_values_without_sending(self) -> None:
+        client = await self.connected()
+        bad = {
+            "colour": dataclasses.replace(FIXTURE_MODES[2], colors=((0, 256, 0),)),
+            "brightness": dataclasses.replace(FIXTURE_MODES[2], brightness=-1),
+            "flags": dataclasses.replace(FIXTURE_MODES[2], flags=2**32),
+            "index": dataclasses.replace(FIXTURE_MODES[2], index=2**31),
+        }
+        for field, mode in bad.items():
+            with self.subTest(field), self.assertRaisesRegex(OpenRgbError, field):
+                await client.update_mode(0, mode)
+        with self.assertRaisesRegex(OpenRgbError, "controller"):
+            await client.update_mode(-1, FIXTURE_MODES[1])
+        self.assertNotIn(1101, self.server.ids())
+
 
 if __name__ == "__main__":
     unittest.main()
