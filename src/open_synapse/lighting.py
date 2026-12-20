@@ -378,42 +378,267 @@ def decode_daemon_effect(
         return None
 
 
+OPENSYNAPSE_PATH_PREFIX = "/net/it247/OpenSynapse/"
+"""Device paths under this prefix belong to non-OpenRazer backends."""
+
+
+class LightingBackend(Protocol):
+    """One lighting provider; the controller routes each device to its owner."""
+
+    def owns(self, device: DiscoveredDevice) -> bool: ...
+
+    def forget(self, object_path: str) -> None:
+        """Drop any per-device state; the device changed or disappeared."""
+
+    async def capabilities(self, device: DiscoveredDevice) -> LightingCapabilities: ...
+
+    async def prepare_write(self) -> None:
+        """Called by the controller, holding its write lock, before every write."""
+
+    async def apply_effect(
+        self,
+        device: DiscoveredDevice,
+        capabilities: LightingCapabilities,
+        effect: dict[str, object],
+    ) -> None: ...
+
+    async def apply_brightness(
+        self, device: DiscoveredDevice, capabilities: LightingCapabilities, brightness: int
+    ) -> None: ...
+
+    async def read_effect(
+        self, device: DiscoveredDevice, capabilities: LightingCapabilities
+    ) -> dict[str, object] | None: ...
+
+    async def read_brightness(
+        self, device: DiscoveredDevice, capabilities: LightingCapabilities
+    ) -> int | None: ...
+
+
+class OpenRazerLightingBackend:
+    """Lighting through the upstream OpenRazer session-bus daemon.
+
+    OpenRazer's runtime "sync effects" option mirrors every effect and
+    brightness write onto all other devices (re-scaling brightness wrongly
+    while doing so), which makes per-device lighting impossible. With
+    ``manage_effect_sync`` (the default) :meth:`prepare_write` switches it off;
+    the daemon does not persist the option and re-enables it for newly
+    attached devices, hence the per-write check.
+    """
+
+    def __init__(
+        self, transport: LightingTransport, *, manage_effect_sync: bool = True
+    ) -> None:
+        self._transport = transport
+        self._manage_effect_sync = manage_effect_sync
+        self._applied_per_key: dict[str, tuple[dict[str, object], object]] = {}
+
+    def owns(self, device: DiscoveredDevice) -> bool:
+        return not device.object_path.startswith(OPENSYNAPSE_PATH_PREFIX)
+
+    def forget(self, object_path: str) -> None:
+        self._applied_per_key.pop(object_path, None)
+
+    async def capabilities(self, device: DiscoveredDevice) -> LightingCapabilities:
+        object_path = device.object_path
+        methods = await self._call(
+            object_path, "introspection", self._transport.get_interface_methods(object_path)
+        )
+        matrix = device.matrix_dimensions
+        if matrix is None and "getMatrixDimensions" in methods.get(MISC_INTERFACE, ()):
+            matrix = _matrix(
+                await self._call(
+                    object_path,
+                    "getMatrixDimensions",
+                    self._transport.call_misc(object_path, "getMatrixDimensions"),
+                )
+            )
+        return derive_capabilities(methods, matrix)
+
+    async def prepare_write(self) -> None:
+        if not self._manage_effect_sync:
+            return
+        try:
+            if await self._transport.get_effect_sync():
+                await self._transport.set_effect_sync(False)
+                LOG.info("disabled OpenRazer effect sync so devices keep their own lighting")
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:  # the write still proceeds; mirroring is recoverable
+            LOG.warning("could not disable OpenRazer effect sync: %s", error)
+
+    async def apply_effect(
+        self,
+        device: DiscoveredDevice,
+        capabilities: LightingCapabilities,
+        effect: dict[str, object],
+    ) -> None:
+        object_path = device.object_path
+        primary = capabilities.primary
+        if primary is None:
+            raise LightingError(f"{object_path} has no lighting control")
+        if effect["type"] == EFFECT_TYPE_PER_KEY:
+            assert capabilities.matrix is not None
+            rows, cols = capabilities.matrix
+            frame = build_frame(
+                rows,
+                cols,
+                effect["cells"],  # type: ignore[arg-type]
+                effect["background"],  # type: ignore[arg-type]
+            )
+            await self._invoke(object_path, primary.interface, "setKeyRow", frame)
+            await self._invoke(object_path, primary.interface, "setCustom")
+            marker = await self._optional_get(object_path, primary, "Effect")
+            self._applied_per_key[object_path] = (effect, marker)
+            return
+
+        self._applied_per_key.pop(object_path, None)
+        call = effect_call(effect, primary)
+        if call is None:
+            raise LightingError(f"{object_path} does not support effect {effect['effect']!r}")
+        await self._invoke(object_path, call[0], call[1], *call[2])
+        for zone in capabilities.zones:
+            zone_call = effect_call(effect, zone)
+            if zone_call is None:
+                continue
+            try:
+                await self._invoke(object_path, zone_call[0], zone_call[1], *zone_call[2])
+            except LightingTransportError as error:
+                LOG.warning("could not sync %s zone: %s", zone.zone, error)
+
+    async def apply_brightness(
+        self, device: DiscoveredDevice, capabilities: LightingCapabilities, brightness: int
+    ) -> None:
+        object_path = device.object_path
+        applied = False
+        if "setBrightness" in capabilities.brightness_methods:
+            await self._invoke(
+                object_path, LIGHTING_BRIGHTNESS_INTERFACE, "setBrightness", float(brightness)
+            )
+            applied = True
+        for target in (capabilities.primary, *capabilities.zones):
+            if target is None or not target.zone:
+                continue
+            method = f"set{target.zone}Brightness"
+            if method not in target.methods:
+                continue
+            if applied:
+                try:
+                    await self._invoke(object_path, target.interface, method, float(brightness))
+                except LightingTransportError as error:
+                    LOG.warning("could not sync %s brightness: %s", target.zone, error)
+            else:
+                await self._invoke(object_path, target.interface, method, float(brightness))
+                applied = True
+
+    async def read_brightness(
+        self, device: DiscoveredDevice, capabilities: LightingCapabilities
+    ) -> int | None:
+        object_path = device.object_path
+        value: object = None
+        if "getBrightness" in capabilities.brightness_methods:
+            value = await self._optional_call(
+                object_path, LIGHTING_BRIGHTNESS_INTERFACE, "getBrightness"
+            )
+        else:
+            for target in (capabilities.primary, *capabilities.zones):
+                if target is not None and target.zone:
+                    value = await self._optional_get(object_path, target, "Brightness")
+                    if value is not None:
+                        break
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        rounded = round(value)
+        return rounded if 0 <= rounded <= 100 else None
+
+    async def read_effect(
+        self, device: DiscoveredDevice, capabilities: LightingCapabilities
+    ) -> dict[str, object] | None:
+        object_path = device.object_path
+        primary = capabilities.primary
+        if primary is None:
+            return None
+        name = await self._optional_get(object_path, primary, "Effect")
+        applied = self._applied_per_key.get(object_path)
+        if applied is not None:
+            if name == applied[1]:
+                return applied[0]
+            self._applied_per_key.pop(object_path, None)
+        if name is None:
+            return None
+        colors = await self._optional_get(object_path, primary, "EffectColors")
+        speed = await self._optional_get(object_path, primary, "EffectSpeed")
+        direction = await self._optional_get(object_path, primary, "WaveDir")
+        return decode_daemon_effect(name, colors, speed, direction)
+
+    async def _optional_get(
+        self, object_path: str, target: LightingTarget, suffix: str
+    ) -> object:
+        method = f"{target.getter_prefix}{suffix}"
+        if method not in target.methods:
+            return None
+        return await self._optional_call(object_path, target.interface, method)
+
+    async def _optional_call(self, object_path: str, interface_name: str, method: str) -> object:
+        try:
+            return await self._invoke(object_path, interface_name, method)
+        except LightingTransportError as error:
+            LOG.debug("lighting read %s failed on %s: %s", method, object_path, error)
+            return None
+
+    async def _invoke(
+        self, object_path: str, interface_name: str, method: str, *arguments: object
+    ) -> object:
+        return await self._call(
+            object_path,
+            method,
+            self._transport.call_lighting(object_path, interface_name, method, *arguments),
+        )
+
+    @staticmethod
+    async def _call[T](object_path: str, what: str, awaitable: Awaitable[T]) -> T:
+        try:
+            return await awaitable
+        except asyncio.CancelledError:
+            raise
+        except LightingError:
+            raise
+        except Exception as error:  # transport boundary: surface a readable message
+            raise LightingTransportError(
+                f"OpenRazer {what} failed on {object_path}: {_error_summary(error)}"
+            ) from error
+
+
 class LightingController:
-    """Apply, read back, persist, and restore lighting for OpenRazer devices.
+    """Apply, read back, persist, and restore lighting for lighting devices.
 
     Call :meth:`start` once inside the event loop, then :meth:`sync_devices`
     after every device poll: devices that appear (including the first sync after
     daemon start) or whose snapshot changed get their stored lighting re-applied
     in the background.
 
-    OpenRazer's runtime "sync effects" option mirrors every effect and
-    brightness write onto all other devices (re-scaling brightness wrongly
-    while doing so), which makes per-device lighting impossible. With
-    ``manage_effect_sync`` (the default) the controller switches it off before
-    each write; the daemon does not persist the option and re-enables it for
-    newly attached devices, hence the per-write check.
+    Each device is written only by the first :class:`LightingBackend` that owns
+    it. The controller holds the write lock and calls the owning backend's
+    ``prepare_write`` inside it before every write.
     """
 
     def __init__(
         self,
-        transport: LightingTransport,
+        backends: Sequence[LightingBackend],
         store: LightingStore,
         *,
         debounce: float = 0.3,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
-        manage_effect_sync: bool = True,
     ) -> None:
         if debounce < 0:
             raise ValueError("debounce must not be negative")
-        self._transport = transport
+        self._backends = tuple(backends)
         self._store = store
         self._debounce = debounce
         self._sleep = sleep
         self._devices: dict[str, DiscoveredDevice] = {}
         self._capabilities: dict[str, LightingCapabilities] = {}
-        self._manage_effect_sync = manage_effect_sync
         self._write_lock = asyncio.Lock()
-        self._applied_per_key: dict[str, tuple[dict[str, object], object]] = {}
         self._listeners: list[Callable[[str], None]] = []
         self._tasks: set[asyncio.Task[None]] = set()
         self._loop: asyncio.AbstractEventLoop | None = None
@@ -474,19 +699,7 @@ class LightingController:
         cached = self._capabilities.get(object_path)
         if cached is not None:
             return cached
-        methods = await self._call(
-            object_path, "introspection", self._transport.get_interface_methods(object_path)
-        )
-        matrix = device.matrix_dimensions
-        if matrix is None and "getMatrixDimensions" in methods.get(MISC_INTERFACE, ()):
-            matrix = _matrix(
-                await self._call(
-                    object_path,
-                    "getMatrixDimensions",
-                    self._transport.call_misc(object_path, "getMatrixDimensions"),
-                )
-            )
-        capabilities = derive_capabilities(methods, matrix)
+        capabilities = await self._backend(device).capabilities(device)
         if object_path in self._devices:
             self._capabilities[object_path] = capabilities
         return capabilities
@@ -495,12 +708,13 @@ class LightingController:
         """Return the ``GetLighting`` payload for one connected device."""
 
         device = self._device(object_path)
+        backend = self._backend(device)
         capabilities = await self.capabilities(object_path)
         stored_effect, stored_brightness = await self._load(device)
-        brightness = await self._read_brightness(object_path, capabilities)
+        brightness = await backend.read_brightness(device, capabilities)
         if brightness is None:
             brightness = stored_brightness
-        effect = await self._read_effect(object_path, capabilities)
+        effect = await backend.read_effect(device, capabilities)
         if effect is None and stored_effect is not None:
             try:
                 effect = validate_effect(stored_effect, capabilities)
@@ -523,12 +737,13 @@ class LightingController:
         """Validate, apply, and persist one effect for a connected device."""
 
         device = self._device(object_path)
+        backend = self._backend(device)
         model, pid = _identity(device)
         capabilities = await self.capabilities(object_path)
         normalized = validate_effect(effect, capabilities)
         async with self._write_lock:
-            await self._ensure_independent_lighting()
-            await self._apply_effect(object_path, capabilities, normalized)
+            await backend.prepare_write()
+            await backend.apply_effect(device, capabilities, normalized)
             _, brightness = await self._load(device)
             await self._store.save_lighting(model, pid, normalized, brightness)
         self._notify(object_path)
@@ -537,14 +752,15 @@ class LightingController:
         """Validate, apply, and persist a brightness percentage."""
 
         device = self._device(object_path)
+        backend = self._backend(device)
         model, pid = _identity(device)
         brightness = validate_brightness(percent)
         capabilities = await self.capabilities(object_path)
         if not capabilities.brightness:
             raise LightingError(f"{object_path} does not support brightness")
         async with self._write_lock:
-            await self._ensure_independent_lighting()
-            await self._apply_brightness(object_path, capabilities, brightness)
+            await backend.prepare_write()
+            await backend.apply_brightness(device, capabilities, brightness)
             effect, _ = await self._load(device)
             await self._store.save_lighting(model, pid, effect, brightness)
         self._notify(object_path)
@@ -578,21 +794,16 @@ class LightingController:
             raise LightingError(f"device {object_path!r} is not connected")
         return device
 
+    def _backend(self, device: DiscoveredDevice) -> LightingBackend:
+        for backend in self._backends:
+            if backend.owns(device):
+                return backend
+        raise LightingError(f"no lighting backend handles {device.object_path!r}")
+
     def _forget(self, object_path: str) -> None:
         self._capabilities.pop(object_path, None)
-        self._applied_per_key.pop(object_path, None)
-
-    async def _ensure_independent_lighting(self) -> None:
-        if not self._manage_effect_sync:
-            return
-        try:
-            if await self._transport.get_effect_sync():
-                await self._transport.set_effect_sync(False)
-                LOG.info("disabled OpenRazer effect sync so devices keep their own lighting")
-        except asyncio.CancelledError:
-            raise
-        except Exception as error:  # the write still proceeds; mirroring is recoverable
-            LOG.warning("could not disable OpenRazer effect sync: %s", error)
+        for backend in self._backends:
+            backend.forget(object_path)
 
     def _spawn(self, coroutine: Awaitable[None]) -> None:
         task = asyncio.ensure_future(coroutine)
@@ -633,23 +844,24 @@ class LightingController:
         if device.name is None or device.usb_pid is None:
             return
         model, pid = device.name, device.usb_pid
+        backend = self._backend(device)
         async with self._write_lock:
             effect, brightness = await self._store.load_lighting(model, pid)
             if effect is None and brightness is None:
                 return
-            await self._ensure_independent_lighting()
+            await backend.prepare_write()
             capabilities = await self.capabilities(object_path)
             effect_error: LightingError | None = None
             if effect is not None:
                 try:
-                    await self._apply_effect(
-                        object_path, capabilities, validate_effect(effect, capabilities)
+                    await backend.apply_effect(
+                        device, capabilities, validate_effect(effect, capabilities)
                     )
                 except LightingError as error:
                     effect_error = error
             if brightness is not None and capabilities.brightness:
-                await self._apply_brightness(
-                    object_path, capabilities, validate_brightness(brightness)
+                await backend.apply_brightness(
+                    device, capabilities, validate_brightness(brightness)
                 )
         self._notify(object_path)
         if effect_error is not None:
@@ -661,143 +873,6 @@ class LightingController:
         if device.name is None or device.usb_pid is None:
             return None, None
         return await self._store.load_lighting(device.name, device.usb_pid)
-
-    async def _apply_effect(
-        self,
-        object_path: str,
-        capabilities: LightingCapabilities,
-        effect: dict[str, object],
-    ) -> None:
-        primary = capabilities.primary
-        if primary is None:
-            raise LightingError(f"{object_path} has no lighting control")
-        if effect["type"] == EFFECT_TYPE_PER_KEY:
-            assert capabilities.matrix is not None
-            rows, cols = capabilities.matrix
-            frame = build_frame(
-                rows,
-                cols,
-                effect["cells"],  # type: ignore[arg-type]
-                effect["background"],  # type: ignore[arg-type]
-            )
-            await self._invoke(object_path, primary.interface, "setKeyRow", frame)
-            await self._invoke(object_path, primary.interface, "setCustom")
-            marker = await self._optional_get(object_path, primary, "Effect")
-            self._applied_per_key[object_path] = (effect, marker)
-            return
-
-        self._applied_per_key.pop(object_path, None)
-        call = effect_call(effect, primary)
-        if call is None:
-            raise LightingError(f"{object_path} does not support effect {effect['effect']!r}")
-        await self._invoke(object_path, call[0], call[1], *call[2])
-        for zone in capabilities.zones:
-            zone_call = effect_call(effect, zone)
-            if zone_call is None:
-                continue
-            try:
-                await self._invoke(object_path, zone_call[0], zone_call[1], *zone_call[2])
-            except LightingTransportError as error:
-                LOG.warning("could not sync %s zone: %s", zone.zone, error)
-
-    async def _apply_brightness(
-        self, object_path: str, capabilities: LightingCapabilities, brightness: int
-    ) -> None:
-        applied = False
-        if "setBrightness" in capabilities.brightness_methods:
-            await self._invoke(
-                object_path, LIGHTING_BRIGHTNESS_INTERFACE, "setBrightness", float(brightness)
-            )
-            applied = True
-        for target in (capabilities.primary, *capabilities.zones):
-            if target is None or not target.zone:
-                continue
-            method = f"set{target.zone}Brightness"
-            if method not in target.methods:
-                continue
-            if applied:
-                try:
-                    await self._invoke(object_path, target.interface, method, float(brightness))
-                except LightingTransportError as error:
-                    LOG.warning("could not sync %s brightness: %s", target.zone, error)
-            else:
-                await self._invoke(object_path, target.interface, method, float(brightness))
-                applied = True
-
-    async def _read_brightness(
-        self, object_path: str, capabilities: LightingCapabilities
-    ) -> int | None:
-        value: object = None
-        if "getBrightness" in capabilities.brightness_methods:
-            value = await self._optional_call(
-                object_path, LIGHTING_BRIGHTNESS_INTERFACE, "getBrightness"
-            )
-        else:
-            for target in (capabilities.primary, *capabilities.zones):
-                if target is not None and target.zone:
-                    value = await self._optional_get(object_path, target, "Brightness")
-                    if value is not None:
-                        break
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            return None
-        rounded = round(value)
-        return rounded if 0 <= rounded <= 100 else None
-
-    async def _read_effect(
-        self, object_path: str, capabilities: LightingCapabilities
-    ) -> dict[str, object] | None:
-        primary = capabilities.primary
-        if primary is None:
-            return None
-        name = await self._optional_get(object_path, primary, "Effect")
-        applied = self._applied_per_key.get(object_path)
-        if applied is not None:
-            if name == applied[1]:
-                return applied[0]
-            self._applied_per_key.pop(object_path, None)
-        if name is None:
-            return None
-        colors = await self._optional_get(object_path, primary, "EffectColors")
-        speed = await self._optional_get(object_path, primary, "EffectSpeed")
-        direction = await self._optional_get(object_path, primary, "WaveDir")
-        return decode_daemon_effect(name, colors, speed, direction)
-
-    async def _optional_get(
-        self, object_path: str, target: LightingTarget, suffix: str
-    ) -> object:
-        method = f"{target.getter_prefix}{suffix}"
-        if method not in target.methods:
-            return None
-        return await self._optional_call(object_path, target.interface, method)
-
-    async def _optional_call(self, object_path: str, interface_name: str, method: str) -> object:
-        try:
-            return await self._invoke(object_path, interface_name, method)
-        except LightingTransportError as error:
-            LOG.debug("lighting read %s failed on %s: %s", method, object_path, error)
-            return None
-
-    async def _invoke(
-        self, object_path: str, interface_name: str, method: str, *arguments: object
-    ) -> object:
-        return await self._call(
-            object_path,
-            method,
-            self._transport.call_lighting(object_path, interface_name, method, *arguments),
-        )
-
-    @staticmethod
-    async def _call[T](object_path: str, what: str, awaitable: Awaitable[T]) -> T:
-        try:
-            return await awaitable
-        except asyncio.CancelledError:
-            raise
-        except LightingError:
-            raise
-        except Exception as error:  # transport boundary: surface a readable message
-            raise LightingTransportError(
-                f"OpenRazer {what} failed on {object_path}: {_error_summary(error)}"
-            ) from error
 
 
 def _identity(device: DiscoveredDevice) -> tuple[str, int]:
@@ -970,6 +1045,7 @@ def _require_int(value: object, path: str, minimum: int, maximum: int) -> int:
 __all__ = [
     "EFFECTS",
     "EffectSpec",
+    "LightingBackend",
     "LightingCapabilities",
     "LightingController",
     "LightingError",
@@ -977,6 +1053,7 @@ __all__ = [
     "LightingTarget",
     "LightingTransport",
     "LightingTransportError",
+    "OpenRazerLightingBackend",
     "build_frame",
     "decode_daemon_effect",
     "derive_capabilities",

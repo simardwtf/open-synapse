@@ -10,8 +10,10 @@ from collections.abc import Callable, Collection, Mapping
 from open_synapse.lighting import (
     RIPPLE_REFRESH_RATE,
     EFFECTS_BY_ID,
+    LightingCapabilities,
     LightingController,
     LightingError,
+    OpenRazerLightingBackend,
     build_frame,
     decode_daemon_effect,
     derive_capabilities,
@@ -329,6 +331,57 @@ class FrameAndCallTests(unittest.TestCase):
         self.assertIsNone(decode_daemon_effect("reactive", bytes(9), 9, 1))
 
 
+class _RecordingBackend:
+    """Backend owning exactly one device path and recording its writes."""
+
+    def __init__(self, path: str) -> None:
+        self.path = path
+        self.effects: list[tuple[str, dict[str, object]]] = []
+
+    def owns(self, device: DiscoveredDevice) -> bool:
+        return device.object_path == self.path
+
+    async def capabilities(self, device: DiscoveredDevice) -> LightingCapabilities:
+        return derive_capabilities(KEYBOARD_METHODS, None)
+
+    async def prepare_write(self) -> None:
+        return None
+
+    def forget(self, object_path: str) -> None:
+        return None
+
+    async def apply_effect(self, device, capabilities, effect) -> None:  # type: ignore[no-untyped-def]
+        self.effects.append((device.object_path, effect))
+
+    async def apply_brightness(self, device, capabilities, brightness) -> None:  # type: ignore[no-untyped-def]
+        return None
+
+    async def read_effect(self, device, capabilities):  # type: ignore[no-untyped-def]
+        return None
+
+    async def read_brightness(self, device, capabilities):  # type: ignore[no-untyped-def]
+        return None
+
+
+class BackendRoutingTests(unittest.IsolatedAsyncioTestCase):
+    async def test_device_is_written_only_by_the_backend_that_owns_it(self) -> None:
+        first, second = "/org/razer/device/A", "/net/it247/OpenSynapse/Speaker/B"
+        backend_a, backend_b = _RecordingBackend(first), _RecordingBackend(second)
+        controller = LightingController([backend_a, backend_b], FakeStore())
+        controller.sync_devices([device(first, "Device A", 0x0001), device(second, "Device B", 0x0002)])
+        await controller.wait_idle()
+
+        await controller.set_effect(first, hardware("spectrum"))
+        await controller.set_effect(second, hardware("spectrum"))
+        self.assertEqual([path for path, _ in backend_a.effects], [first])
+        self.assertEqual([path for path, _ in backend_b.effects], [second])
+
+        controller.sync_devices([device("/org/razer/device/C", "Device C", 0x0003)])
+        with self.assertRaisesRegex(LightingError, "/org/razer/device/C"):
+            await controller.set_effect("/org/razer/device/C", hardware("spectrum"))
+        await controller.close()
+
+
 class ControllerTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
         self.transport = FakeTransport()
@@ -340,7 +393,9 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
             self.sleeps.append(seconds)
             await self.release.wait()
 
-        self.controller = LightingController(self.transport, self.store, debounce=0.5, sleep=sleep)
+        self.controller = LightingController(
+            [OpenRazerLightingBackend(self.transport)], self.store, debounce=0.5, sleep=sleep
+        )
         self.changes: list[str] = []
         self.controller.add_change_listener(self.changes.append)
         await self.controller.start()

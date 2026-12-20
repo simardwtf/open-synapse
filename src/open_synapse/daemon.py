@@ -18,7 +18,7 @@ from .ipc import DeviceManagerState, export_device_manager
 from .config_service import ConfigService
 from .input_engine import InputEngine
 from .input_ipc import export_input
-from .lighting import LightingController
+from .lighting import LightingController, OpenRazerLightingBackend
 from .lighting_ipc import export_lighting
 from .profiles_ipc import export_profiles
 from .openrazer import DBusNextTransport, DeviceWatcher, DiscoveredDevice
@@ -159,7 +159,7 @@ async def serve(*, poll_interval: float = 1.0) -> None:
 
     config_service = ConfigService()
     await config_service.start()
-    lighting = LightingController(transport, config_service)
+    lighting = LightingController([OpenRazerLightingBackend(transport)], config_service)
     await lighting.start()
 
     def resolve_usb_path(usb_id: str) -> str | None:
