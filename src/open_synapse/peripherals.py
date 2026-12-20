@@ -14,6 +14,7 @@ Identity rules:
 * The Leviathan speaker is merged into an OpenRazer entry only when exactly one
   OpenRazer snapshot and exactly one audio endpoint match.  Anything else keeps the identities separate and
   says why; writes are never cross-routed.
+* The speaker's lighting comes from OpenRazer when it lists a Leviathan, else from an optional OpenRGB snapshot source whose snapshots join the OpenRazer list before merging. An OpenRazer Leviathan always wins and the OpenRGB entry is then dropped. A speaker without lighting says why in its status.
 * A failing, missing, busy or slow backend only affects its own device.  Backend
   discovery runs in a background task so it never delays OpenRazer snapshots.
 * Raw helper/pactl output and device paths are logged, never sent to clients.
@@ -24,6 +25,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import logging
+import shutil
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -47,6 +49,7 @@ from .ipc import (
     PeripheralArgumentError,
     PeripheralError,
 )
+from .openrgb_lighting import STATUS_OPENRGB_SERVER_DOWN, STATUS_OPENRGB_SPEAKER_NOT_DETECTED
 
 LOG = logging.getLogger(__name__)
 
@@ -70,6 +73,10 @@ STATUS_AMBIGUOUS_OUTPUTS = (
 STATUS_NO_LIGHTING = (
     "Lighting is unavailable: OpenRazer does not list this speaker yet. "
     "Volume and mute work."
+)
+STATUS_OPENRGB_NOT_INSTALLED = (
+    "OpenRGB is not installed, so the speaker lighting is unavailable. See the "
+    '"Speaker lighting through OpenRGB" section of the README. Volume and mute work.'
 )
 STATUS_NO_AUDIO = "Sound controls are unavailable: no matching sound output was found."
 STATUS_CAMERA_HELPER = (
@@ -95,6 +102,15 @@ _CAMERA_GENERIC = (
     "The camera helper reported an error. See the open-synapse daemon log for details "
     "(journalctl --user -u open-synapse)."
 )
+
+
+class OpenRgbSnapshotSource(Protocol):
+    """The speaker lighting source: its current snapshots and why there are none."""
+
+    @property
+    def status(self) -> str | None: ...
+
+    def snapshots(self) -> Sequence[Mapping[str, object]]: ...
 
 
 class _CameraBackend(Protocol):
@@ -166,13 +182,21 @@ def _is_leviathan(snapshot: Mapping[str, object]) -> bool:
     )
 
 
+def _openrgb_installed() -> bool:
+    return shutil.which("openrgb") is not None
+
+
 def merge_snapshots(
-    razer: Sequence[Mapping[str, object]], backends: BackendSnapshot
+    razer: Sequence[Mapping[str, object]],
+    backends: BackendSnapshot,
+    no_lighting_status: str = STATUS_NO_LIGHTING,
 ) -> tuple[list[dict[str, object]], dict[str, Route]]:
     """Merge OpenRazer snapshots with camera and audio endpoints.
 
     Returns the combined snapshots (OpenRazer entries first) and the routing
     table for the issued paths.
+
+    ``no_lighting_status`` is the status of a speaker endpoint that has no lighting entry.
     """
 
     devices = [dict(snapshot) for snapshot in razer]
@@ -236,7 +260,7 @@ def merge_snapshots(
             speaker["kind"] = "speaker"
             speaker["status"] = STATUS_AMBIGUOUS
         for endpoint in endpoints:
-            standalone(endpoint, STATUS_NO_LIGHTING if alone else STATUS_AMBIGUOUS)
+            standalone(endpoint, no_lighting_status if alone else STATUS_AMBIGUOUS)
 
     for camera in backends.cameras:
         backend_path = camera.get("path")
@@ -309,6 +333,8 @@ class PeripheralHub:
         *,
         discovery_interval: float = 5.0,
         first_wait: float = 2.0,
+        openrgb: OpenRgbSnapshotSource | None = None,
+        openrgb_installed: Callable[[], bool] = _openrgb_installed,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._razer = razer
@@ -317,6 +343,8 @@ class PeripheralHub:
         self._interval = discovery_interval
         self._first_wait = first_wait
         self._clock = clock
+        self._openrgb = openrgb
+        self._openrgb_installed = openrgb_installed
         self._backends = BackendSnapshot()
         self._discovered_at: float | None = None
         self._task: asyncio.Task[None] | None = None
@@ -336,6 +364,13 @@ class PeripheralHub:
         """
 
         razer = tuple(await self._razer.list_devices())
+        no_lighting_status = STATUS_NO_LIGHTING
+        if self._openrgb is not None:
+            # Sampled on every listing: the source's list empties while OpenRGB rescans.
+            # An OpenRazer Leviathan wins; two speaker entries would be ambiguous.
+            if not any(_is_leviathan(device) for device in razer):
+                razer += tuple(self._openrgb.snapshots())
+            no_lighting_status = self._lighting_status(self._openrgb.status)
         now = self._clock()
         stale = self._discovered_at is None or now - self._discovered_at >= self._interval
         if stale and (self._task is None or self._task.done()):
@@ -343,7 +378,7 @@ class PeripheralHub:
         if not self._waited_first and self._task is not None:
             self._waited_first = True
             await asyncio.wait({self._task}, timeout=self._first_wait)
-        devices, routes = merge_snapshots(razer, self._backends)
+        devices, routes = merge_snapshots(razer, self._backends, no_lighting_status)
         self._routes = routes
         return devices
 
@@ -352,6 +387,11 @@ class PeripheralHub:
         self._generation += 1
         self._task = asyncio.ensure_future(self._discover(self._generation))
         return self._task
+
+    def _lighting_status(self, reason: str | None) -> str:
+        if reason == STATUS_OPENRGB_SERVER_DOWN and not self._openrgb_installed():
+            return STATUS_OPENRGB_NOT_INSTALLED
+        return reason or STATUS_OPENRGB_SPEAKER_NOT_DETECTED
 
     async def rediscover(self, timeout: float = 8.0) -> None:
         """Run a fresh camera/audio discovery now and wait for it (bounded).
@@ -493,12 +533,14 @@ __all__ = [
     "AUDIO_PATH_PREFIX",
     "BackendSnapshot",
     "CAMERA_PATH_PREFIX",
+    "OpenRgbSnapshotSource",
     "PeripheralHub",
     "Route",
     "STATUS_AMBIGUOUS",
     "STATUS_CAMERA_HELPER",
     "STATUS_NO_AUDIO",
     "STATUS_NO_LIGHTING",
+    "STATUS_OPENRGB_NOT_INSTALLED",
     "STATUS_AMBIGUOUS_OUTPUTS",
     "audio_message",
     "clean_name",

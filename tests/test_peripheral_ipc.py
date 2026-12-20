@@ -31,6 +31,7 @@ from open_synapse.peripherals import (
     STATUS_AMBIGUOUS,
     STATUS_AMBIGUOUS_OUTPUTS,
     STATUS_NO_LIGHTING,
+    STATUS_OPENRGB_NOT_INSTALLED,
 )
 from peripheral_support import (
     AUDIO_BACKEND_PATH,
@@ -46,6 +47,23 @@ from peripheral_support import (
     leviathan,
 )
 from test_audio import LEV, FakePactl, _sink
+from open_synapse.lighting import LightingController, OpenRazerLightingBackend
+from open_synapse.openrazer import DiscoveredDevice
+from open_synapse.openrgb_lighting import (
+    OPENRGB_PATH_PREFIX,
+    STATUS_OPENRGB_AMBIGUOUS,
+    STATUS_OPENRGB_SERVER_DOWN,
+    STATUS_OPENRGB_SPEAKER_NOT_DETECTED,
+    OpenRgbLightingBackend,
+    OpenRgbSpeakerSource,
+)
+from test_openrgb_lighting import (
+    FakeClient as FakeOpenRgbClient,
+    FakeStore as FakeLightingStore,
+    SysfsCase,
+    speaker_controller,
+    OLD_USB,
+)
 
 
 def tabs(device: dict[str, object]) -> tuple[str, ...]:
@@ -636,6 +654,174 @@ class TypedClientTests(unittest.IsolatedAsyncioTestCase):
                 client._manager = Stub(payload)
                 with self.assertRaises(ClientError):
                     await client.get_audio("/x")
+
+
+SPEAKER_RGB_PATH = OPENRGB_PATH_PREFIX + "dc3b381138e97414"
+
+class RecordingTransport:
+    """An OpenRazer lighting transport that only records that it was touched."""
+
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+
+    async def get_interface_methods(self, object_path: str) -> dict[str, set[str]]:
+        self.calls.append("get_interface_methods")
+        return {}
+
+    async def call_misc(self, object_path: str, method: str) -> object:
+        self.calls.append("call_misc")
+        return None
+
+    async def call_lighting(self, object_path: str, interface_name: str, method: str, *arguments: object) -> object:
+        self.calls.append("call_lighting")
+        return None
+
+    async def get_effect_sync(self) -> bool:
+        self.calls.append("get_effect_sync")
+        return False
+
+    async def set_effect_sync(self, enabled: bool) -> None:
+        self.calls.append("set_effect_sync")
+
+
+class FakeOpenRgbSource:
+    """What the hub needs from OpenRgbSpeakerSource: its snapshots and its status."""
+
+    def __init__(self, *, present: bool = True, status: str | None = None) -> None:
+        self.present = present
+        self.status = None if present else (status or STATUS_OPENRGB_SPEAKER_NOT_DETECTED)
+
+    def snapshots(self) -> list[dict[str, object]]:
+        if not self.present:
+            return []
+        return [
+            {
+                "path": SPEAKER_RGB_PATH,
+                "name": "Razer Leviathan V2 X",
+                "vid": 0x1532,
+                "pid": 0x054A,
+                "serial": "SPEAKERFAKE0001",
+                "firmware": "v1.7",
+                "capabilities": ["brightness", "hardware_lighting"],
+            }
+        ]
+
+
+class OpenRgbHubTests(unittest.IsolatedAsyncioTestCase):
+    async def test_openrgb_speaker_and_audio_endpoint_merge_into_one_card(self) -> None:
+        w = world(keyboard(), camera=FakeCamera(discover=[]), openrgb=FakeOpenRgbSource())
+        devices = await w.devices()
+        speakers = w.by_kind(devices, "speaker")
+        self.assertEqual([d["path"] for d in speakers], [SPEAKER_RGB_PATH])
+        self.assertEqual(len(devices), 2)
+        self.assertEqual(speakers[0]["capabilities"], ["audio_controls", "brightness", "hardware_lighting"])
+        self.assertEqual(tabs(speakers[0]), ("AUDIO", "LIGHTING", "INFO"))
+        self.assertNotIn("status", speakers[0])
+        state = json.loads(await w.manager.call_set_audio_volume(SPEAKER_RGB_PATH, 30))
+        self.assertEqual(state, {"muted": False, "percent": 30})
+        self.assertEqual([c[1] for c in w.audio._runner.writes], [LEV])  # type: ignore[attr-defined]
+
+    async def test_openrazer_leviathan_wins_and_the_openrgb_entry_is_dropped(self) -> None:
+        w = world(keyboard(), leviathan(), camera=FakeCamera(discover=[]), openrgb=FakeOpenRgbSource())
+        devices = await w.devices()
+        speakers = w.by_kind(devices, "speaker")
+        self.assertEqual([d["path"] for d in speakers], [LEVIATHAN_RAZER])
+        self.assertNotIn("status", speakers[0])
+        self.assertIn("audio_controls", speakers[0]["capabilities"])
+        self.assertNotIn(SPEAKER_RGB_PATH, json.dumps(devices))
+
+    async def test_without_lighting_the_card_keeps_audio_and_info_and_names_the_reason(self) -> None:
+        for reason in (
+            STATUS_OPENRGB_SERVER_DOWN,
+            STATUS_OPENRGB_SPEAKER_NOT_DETECTED,
+            STATUS_OPENRGB_AMBIGUOUS,
+        ):
+            with self.subTest(reason=reason):
+                source = FakeOpenRgbSource(present=False, status=reason)
+                w = world(keyboard(), camera=FakeCamera(discover=[]), openrgb=source, openrgb_installed=lambda: True)
+                speaker = w.by_kind(await w.devices(), "speaker")[0]
+                self.assertTrue(str(speaker["path"]).startswith(AUDIO_PATH_PREFIX))
+                self.assertEqual(speaker["capabilities"], ["audio_controls"])
+                self.assertEqual(tabs(speaker), ("AUDIO", "INFO"))
+                self.assertEqual(speaker["status"], reason)
+
+    async def test_server_down_without_the_openrgb_binary_says_it_is_not_installed(self) -> None:
+        source = FakeOpenRgbSource(present=False, status=STATUS_OPENRGB_SERVER_DOWN)
+        w = world(keyboard(), camera=FakeCamera(discover=[]), openrgb=source, openrgb_installed=lambda: False)
+        speaker = w.by_kind(await w.devices(), "speaker")[0]
+        self.assertEqual(speaker["status"], STATUS_OPENRGB_NOT_INSTALLED)
+        self.assertIn("OpenRGB is not installed", STATUS_OPENRGB_NOT_INSTALLED)
+        self.assertIn("Speaker lighting through OpenRGB", STATUS_OPENRGB_NOT_INSTALLED)
+        self.assertIn("README", STATUS_OPENRGB_NOT_INSTALLED)
+
+    async def test_missing_binary_does_not_hide_other_openrgb_reasons(self) -> None:
+        source = FakeOpenRgbSource(present=False, status=STATUS_OPENRGB_AMBIGUOUS)
+        w = world(keyboard(), camera=FakeCamera(discover=[]), openrgb=source, openrgb_installed=lambda: False)
+        speaker = w.by_kind(await w.devices(), "speaker")[0]
+        self.assertEqual(speaker["status"], STATUS_OPENRGB_AMBIGUOUS)
+
+    async def test_hub_follows_the_source_on_every_listing(self) -> None:
+        source = FakeOpenRgbSource()
+        w = world(keyboard(), camera=FakeCamera(discover=[]), openrgb=source, openrgb_installed=lambda: True)
+        first = w.by_kind(await w.devices(), "speaker")
+        self.assertEqual([d["path"] for d in first], [SPEAKER_RGB_PATH])
+        source.present, source.status = False, STATUS_OPENRGB_SPEAKER_NOT_DETECTED
+        second = w.by_kind(await w.devices(), "speaker")
+        self.assertEqual(len(second), 1)
+        self.assertTrue(str(second[0]["path"]).startswith(AUDIO_PATH_PREFIX))
+        self.assertEqual(second[0]["status"], STATUS_OPENRGB_SPEAKER_NOT_DETECTED)
+        source.present, source.status = True, None
+        third = w.by_kind(await w.devices(), "speaker")
+        self.assertEqual([d["path"] for d in third], [SPEAKER_RGB_PATH])
+
+
+class OpenRgbLightingRoutingTests(SysfsCase):
+    async def asyncSetUp(self) -> None:
+        self.add_hidraw(13, "0003", 0x1532, 0x054A)
+        self.rgb = FakeOpenRgbClient((speaker_controller(),))
+        self.source = OpenRgbSpeakerSource(
+            self.rgb,  # type: ignore[arg-type]
+            usb_state=lambda: OLD_USB,
+            sysfs_root=self.sysfs,
+        )
+        await self.source.poll()
+        self.transport = RecordingTransport()
+        self.controller = LightingController(
+            [
+                OpenRazerLightingBackend(self.transport),  # type: ignore[arg-type]
+                OpenRgbLightingBackend(self.rgb, self.source),  # type: ignore[arg-type]
+            ],
+            FakeLightingStore(None, None),
+        )
+        self.controller.sync_devices(self.source.current_devices)
+        await self.controller.wait_idle()
+
+    def test_openrazer_backend_owns_razer_paths_and_not_openrgb_ones(self) -> None:
+        backend = OpenRazerLightingBackend(RecordingTransport())  # type: ignore[arg-type]
+        razer = DiscoveredDevice(object_path=LEVIATHAN_RAZER, name="Razer Leviathan V2 X", usb_vid=0x1532, usb_pid=0x054A)
+        openrgb = DiscoveredDevice(object_path=SPEAKER_RGB_PATH, name="Razer Leviathan V2 X", usb_vid=0x1532, usb_pid=0x054A)
+        self.assertTrue(backend.owns(razer))
+        self.assertFalse(backend.owns(openrgb))
+
+    async def test_speaker_lighting_goes_to_openrgb_and_never_to_openrazer(self) -> None:
+        payload = await self.controller.get_lighting(SPEAKER_RGB_PATH)
+        self.assertEqual(
+            [effect["id"] for effect in payload["effects"]],
+            ["static", "spectrum", "wave", "breathing_single", "breathing_dual", "breathing_random", "none"],
+        )
+        self.assertIsNone(payload["matrix"])
+        self.assertFalse(payload["per_key"])
+        await self.controller.set_effect(
+            SPEAKER_RGB_PATH,
+            {
+                "type": "hardware", "effect": "static", "color": {"red": 0, "green": 255, "blue": 0},
+                "secondary_color": None, "speed": None, "direction": None,
+            },
+        )
+        await self.controller.set_brightness(SPEAKER_RGB_PATH, 40)
+        self.assertEqual([index for index, _ in self.rgb.updates], [0, 0])
+        self.assertEqual([mode.name for _, mode in self.rgb.updates], ["Static", "Static"])
+        self.assertEqual(self.transport.calls, [])
 
 
 if __name__ == "__main__":

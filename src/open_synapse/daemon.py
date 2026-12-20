@@ -20,6 +20,14 @@ from .input_engine import InputEngine
 from .input_ipc import export_input
 from .lighting import LightingController, OpenRazerLightingBackend
 from .lighting_ipc import export_lighting
+from .openrgb import OpenRgbClient
+from .openrgb_lighting import (
+    SPEAKER_PID,
+    SPEAKER_VID,
+    OpenRgbLightingBackend,
+    OpenRgbSpeakerSource,
+    find_usb_device,
+)
 from .profiles_ipc import export_profiles
 from .openrazer import DBusNextTransport, DeviceWatcher, DiscoveredDevice
 from .performance import LivePerformance, PerformanceController, PerformanceTransport
@@ -154,22 +162,38 @@ async def serve(*, poll_interval: float = 1.0) -> None:
     transport = await DBusNextTransport.connect()
     watcher = DeviceWatcher(transport, poll_interval=poll_interval)
     provider = OpenRazerDeviceProvider(watcher, transport)
-    peripherals = PeripheralHub(provider, CameraController(), LeviathanAudio())
+    openrgb_client = OpenRgbClient()
+    speaker_source = OpenRgbSpeakerSource(
+        openrgb_client, usb_state=lambda: find_usb_device(SPEAKER_VID, SPEAKER_PID)
+    )
+    peripherals = PeripheralHub(provider, CameraController(), LeviathanAudio(), openrgb=speaker_source)
     state = DeviceManagerState(peripherals)
 
     config_service = ConfigService()
     await config_service.start()
-    lighting = LightingController([OpenRazerLightingBackend(transport)], config_service)
+    lighting = LightingController(
+        [
+            OpenRazerLightingBackend(transport),
+            OpenRgbLightingBackend(openrgb_client, speaker_source),
+        ],
+        config_service,
+    )
     await lighting.start()
 
     def resolve_usb_path(usb_id: str) -> str | None:
         return resolve_input_path(watcher.current_devices, usb_id)
 
+    def lighting_devices() -> tuple[DiscoveredDevice, ...]:
+        # Sampled on every iteration: the source's list empties while OpenRGB rescans
+        # and the saved lighting is re-applied when the speaker re-enters it.
+        return tuple(watcher.current_devices) + speaker_source.current_devices
+
     engine = InputEngine(config_service, path_resolver=resolve_usb_path)
     await engine.start()
     try:
+        await speaker_source.start()  # returns at once; detection runs in the background
         await state.refresh()
-        lighting.sync_devices(watcher.current_devices)
+        lighting.sync_devices(lighting_devices())
         await export_profiles(transport.bus, config_service)
         await export_lighting(transport.bus, lighting)
         await export_input(transport.bus, engine)
@@ -178,11 +202,14 @@ async def serve(*, poll_interval: float = 1.0) -> None:
         while True:
             await asyncio.sleep(poll_interval)
             await state.refresh()
-            lighting.sync_devices(watcher.current_devices)
+            lighting.sync_devices(lighting_devices())
     finally:
-        await engine.stop()
-        await lighting.close()
-        transport.disconnect()
+        try:
+            await engine.stop()
+            await lighting.close()
+            await speaker_source.close()  # also closes the OpenRGB client
+        finally:
+            transport.disconnect()
 
 
 def main() -> int:

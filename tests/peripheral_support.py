@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 from dbus_next.service import ServiceInterface
 
@@ -193,9 +193,16 @@ class World:
         audio: object | None,
         *,
         discovery_interval: float = 0.0,
+        openrgb: object | None = None,
+        openrgb_installed: Callable[[], bool] | None = None,
     ) -> None:
         self.razer, self.camera, self.audio = razer, camera, audio
-        self.hub = PeripheralHub(razer, camera, audio, discovery_interval=discovery_interval)  # type: ignore[arg-type]
+        options: dict[str, object] = {}
+        if openrgb is not None:
+            options["openrgb"] = openrgb
+        if openrgb_installed is not None:
+            options["openrgb_installed"] = openrgb_installed
+        self.hub = PeripheralHub(razer, camera, audio, discovery_interval=discovery_interval, **options)  # type: ignore[arg-type]
         self.state = DeviceManagerState(self.hub)
         self.interface = create_device_manager_interface(self.state, None, self.hub)
         self.manager = InProcessManager(self.interface)

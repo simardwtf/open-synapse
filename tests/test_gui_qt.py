@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import os
+import asyncio
+import tempfile
 import time
 import unittest
 from collections.abc import Callable
+from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -32,8 +35,11 @@ from open_synapse.gui.customize_tab import CustomizeTab
 from open_synapse.gui.lighting_tab import LightingTab
 from open_synapse.gui.macros_page import MacrosPage
 from open_synapse.gui.widgets import NeonSlider, ToggleSwitch, UnavailableState
+from open_synapse.lighting import LightingController
+from open_synapse.openrgb_lighting import OpenRgbLightingBackend, OpenRgbSpeakerSource
 from peripheral_support import CAMERA_BACKEND_PATH, FakeCamera, FakeRazer, World, busy_error, keyboard
 from test_audio import LEV, FakePactl
+from test_openrgb_lighting import FakeClient as FakeOpenRgbClient, FakeStore as FakeLightingStore, speaker_controller
 
 
 class _Provider:
@@ -456,6 +462,86 @@ class PeripheralTabsTests(_WindowTest):
         texts = " ".join(label.text() for label in info.findChildren(QLabel))
         self.assertIn("Lighting is unavailable", texts)
 
+
+class SpeakerLightingTests(_WindowTest):
+    """The OpenRGB speaker's Lighting tab, fed by the real controller payload."""
+
+    PATH = "/net/it247/OpenSynapse/openrgb/dc3b381138e97414"
+
+    def client_with_speaker(self) -> tuple[FakeClient, FakeOpenRgbClient]:
+        rgb = FakeOpenRgbClient((speaker_controller(),))
+        with tempfile.TemporaryDirectory() as temporary:
+            hidraw = Path(temporary) / "class" / "hidraw" / "hidraw13" / "device"
+            hidraw.mkdir(parents=True)
+            (hidraw / "uevent").write_text("HID_ID=0003:00001532:0000054A\n")
+
+            async def payload() -> dict[str, object]:
+                source = OpenRgbSpeakerSource(
+                    rgb,  # type: ignore[arg-type]
+                    usb_state=lambda: (1, 15),
+                    sysfs_root=Path(temporary),
+                )
+                await source.poll()
+                controller = LightingController(
+                    [OpenRgbLightingBackend(rgb, source)],  # type: ignore[arg-type]
+                    FakeLightingStore(None, None),
+                )
+                controller.sync_devices(source.current_devices)
+                await controller.wait_idle()
+                return await controller.get_lighting(self.PATH)
+
+            lighting = asyncio.run(payload())
+        client = FakeClient(peripherals=True)
+        client._devices.append(
+            {
+                "path": self.PATH, "name": "Razer Leviathan V2 X", "vid": 0x1532, "pid": 0x054A,
+                "serial": "SPEAKERFAKE0001", "firmware": "v1.7", "kind": "speaker",
+                "capabilities": ["audio_controls", "brightness", "hardware_lighting"],
+            }
+        )
+        client._lighting[self.PATH] = lighting
+        return client, rgb
+
+    def speaker_lighting(self, client: FakeClient) -> LightingTab:
+        window = self.open(client)
+        tab = self.device_tab(window, self.PATH, "LIGHTING")
+        assert isinstance(tab, LightingTab)
+        self.wait_for(lambda: tab._built)
+        return tab
+
+    def test_tab_offers_only_the_effects_the_speaker_lists_and_no_key_editor(self) -> None:
+        client, _ = self.client_with_speaker()
+        tab = self.speaker_lighting(client)
+        self.assertEqual(set(tab._cards), {"static", "spectrum", "wave", "breathing", "none"})
+        self.assertFalse(hasattr(tab, "_mode_switch"))
+        self.assertFalse(hasattr(tab, "_editor"))
+        self.assertEqual(tab._info.matrix, None)
+        self.assertFalse(tab._info.per_key)
+
+    def test_applying_an_effect_sends_exactly_one_set_effect_for_the_speaker(self) -> None:
+        client, _ = self.client_with_speaker()
+        tab = self.speaker_lighting(client)
+        tab.select_card("wave")
+        self.wait_for(lambda: self.calls(client, "set_effect"))
+        self.settle(0.3)
+        self.assertEqual(
+            self.calls(client, "set_effect"),
+            [
+                (
+                    "set_effect",
+                    self.PATH,
+                    {
+                        "type": "hardware",
+                        "effect": "wave",
+                        "color": None,
+                        "secondary_color": None,
+                        "speed": None,
+                        "direction": "right",
+                    },
+                )
+            ],
+        )
+        self.assertEqual(self.calls(client, "set_brightness"), [])
 
 class AudioTabTests(_WindowTest):
     def audio(self, client: FakeClient) -> AudioTab:
