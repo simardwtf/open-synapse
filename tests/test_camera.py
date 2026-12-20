@@ -282,6 +282,23 @@ class RealRunnerTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(camera.RunnerOverflow):
             await asyncio.wait_for(camera.run_subprocess([sys.executable, "-c", code], 5), 10)
 
+    async def test_endless_writer_is_killed_at_the_cap(self):
+        with tempfile.TemporaryDirectory() as d:
+            pidfile = Path(d) / "pid"
+            code = (
+                "import os, sys\n"
+                f"open({str(pidfile)!r}, 'w').write(str(os.getpid()))\n"
+                "while True:\n"
+                "    sys.stdout.write('x' * 65536); sys.stdout.flush()\n"
+            )
+            start = asyncio.get_running_loop().time()
+            with self.assertRaises(camera.RunnerOverflow):
+                await asyncio.wait_for(camera.run_subprocess([sys.executable, "-c", code], 20), 25)
+            self.assertLess(asyncio.get_running_loop().time() - start, 10)
+            pid = int(pidfile.read_text())
+            with self.assertRaises(ProcessLookupError):
+                os.kill(pid, 0)
+
     async def test_stderr_output_is_capped(self):
         code = "import sys; sys.stderr.write('x' * (1 << 20))"
         with self.assertRaises(camera.RunnerOverflow):
@@ -429,6 +446,28 @@ class ControlTests(CameraTestCase):
         self.assertEqual(cm.exception.code, camera.ERR_TIMEOUT)
         fov = {c.id: c for c in await ctl.get_controls(path)}["kiyo_pro_fov"]
         self.assertEqual(fov.value_source, "unknown")
+
+    async def test_cancelled_write_makes_vendor_value_unknown(self):
+        path = await self.snapshot_path()
+        await self.ctl.set_control(path, "kiyo_pro_fov", "wide")
+        started = asyncio.Event()
+        inner = self.cam
+
+        async def hang(argv, timeout):
+            if "-c" in argv:
+                started.set()
+                await asyncio.Event().wait()
+            return await inner(argv, timeout)
+
+        ctl = CameraController(system=self.system, runner=hang, helper_path=self.helper)
+        ctl._state = self.ctl._state
+        task = asyncio.create_task(ctl.set_control(path, "kiyo_pro_fov", "narrow"))
+        await started.wait()
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        fov = {c.id: c for c in await ctl.get_controls(path)}["kiyo_pro_fov"]
+        self.assertEqual((fov.value, fov.value_source), (None, "unknown"))
 
     async def test_list_with_stderr_at_exit_zero_is_failure(self):
         path = await self.snapshot_path()

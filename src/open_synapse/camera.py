@@ -514,10 +514,11 @@ class CameraController:
 
             try:
                 await self._run_write(path, control_id, wire)
-            except CameraError as exc:
-                if exc.code != ERR_HELPER_MISSING:
-                    # The helper ran; the camera may be half-written (FoV is
-                    # two extension writes), so the old value is not trustworthy.
+            except BaseException as exc:
+                # Includes cancellation, which kills the helper mid-write. If the
+                # helper ran, the camera may be half-written (FoV is two
+                # extension writes), so the old value is not trustworthy.
+                if getattr(exc, "code", None) != ERR_HELPER_MISSING:
                     state.applied.pop(control_id, None)
                 raise
             if self._state.get(path) is not state:
