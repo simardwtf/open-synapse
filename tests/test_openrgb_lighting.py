@@ -12,7 +12,13 @@ from pathlib import Path
 
 from open_synapse.ipc import encode_device_snapshots
 from open_synapse.lighting import LightingController, LightingError, LightingTransportError
-from open_synapse.openrgb import OpenRgbError, OrgbController, OrgbMode, parse_layout
+from open_synapse.openrgb import (
+    OpenRgbError,
+    OpenRgbListUnstableError,
+    OrgbController,
+    OrgbMode,
+    parse_layout,
+)
 from open_synapse.openrgb_lighting import (
     OPENRGB_PATH_PREFIX,
     STATUS_OPENRGB_AMBIGUOUS,
@@ -83,6 +89,7 @@ class FakeClient:
         self.update_error: Exception | None = None
         self.listeners: list[Callable[[], None]] = []
         self.events: list[str] = []
+        self.on_rescan: Callable[[], None] | None = None
 
     def add_list_changed_listener(self, callback: Callable[[], None]) -> None:
         self.listeners.append(callback)
@@ -100,6 +107,8 @@ class FakeClient:
         if self.rescan_error is not None:
             raise self.rescan_error
         self.rescans += 1
+        if self.on_rescan is not None:
+            self.on_rescan()
 
     async def update_mode(self, index: int, mode: OrgbMode) -> None:
         if self.update_error is not None:
@@ -264,6 +273,12 @@ class AllowlistTests(SourceCase):
         self.assertEqual([d.object_path for d in self.source.current_devices], [SPEAKER_PATH])
         self.assertEqual(self.source.controller_for(SPEAKER_PATH).index, 1)
 
+    async def test_blank_firmware_is_reported_as_not_reported_and_the_hub_accepts_it(self) -> None:
+        self.client.controllers = (speaker_controller(version="  "),)
+        await self.source.poll()
+        self.assertEqual(self.source.snapshots()[0]["firmware"], "Not reported")
+        json.loads(encode_device_snapshots(self.source.snapshots()))
+
     async def test_empty_serial_hashes_a_constant(self) -> None:
         self.client.controllers = (speaker_controller(serial=""),)
         await self.source.poll()
@@ -313,7 +328,7 @@ class StatusTests(SourceCase):
 
     async def test_a_list_that_keeps_changing_is_retried_not_server_down(self) -> None:
         await self.source.poll()
-        self.client.error = OpenRgbError("OpenRGB device list keeps changing")
+        self.client.error = OpenRgbListUnstableError("list unstable")
         await self.poll()
         self.assertIsNone(self.source.status)
         self.assertEqual(len(self.source.current_devices), 1)
@@ -469,26 +484,77 @@ class RescanTests(SourceCase):
             await self.poll()
             self.assertEqual(self.source.status, STATUS_OPENRGB_SERVER_DOWN)
             self.assertEqual(self.source.current_devices, ())
+class BlockingClient(FakeClient):
+    """list_controllers blocks until released; cancellation cleans up slowly."""
+
+    def __init__(self, controllers: tuple[OrgbController, ...] = ()) -> None:
+        super().__init__(controllers)
+        self.entered = asyncio.Event()
+        self.release = asyncio.Event()
+
+    async def list_controllers(self) -> tuple[OrgbController, ...]:
+        self.entered.set()
+        try:
+            await self.release.wait()
+        except asyncio.CancelledError:
+            for _ in range(3):
+                await asyncio.sleep(0)
+            self.events.append("poll cleanup finished")
+            raise
+        return self.controllers
+
+
 class LifecycleTests(SourceCase):
-    async def test_background_poll_runs_every_interval_and_close_stops_it_before_the_client(self) -> None:
-        original = self.client.close
-
-        async def close() -> None:
-            self.client.events.append(f"task done={self.source._task is None or task.done()}")
-            await original()
-
-        self.client.close = close  # type: ignore[method-assign]
+    async def test_background_poll_runs_every_interval(self) -> None:
         await self.source.start()
-        task = self.source._task
-        assert task is not None
         for _ in range(10):
             await asyncio.sleep(0)
         self.assertEqual(len(self.source.current_devices), 1)
         self.assertGreaterEqual(len(self.sleeps), 2)
         self.assertEqual(set(self.sleeps), {5.0})
         await self.source.close()
-        self.assertEqual(self.client.events, ["task done=True", "client closed"])
+
+    async def test_close_cancels_a_poll_in_flight_and_awaits_it_before_closing_the_client(self) -> None:
+        self.client = BlockingClient((speaker_controller(),))
+        self.source = self.make_source()
+        await self.source.start()
+        task = self.source._task
+        assert task is not None
+        await asyncio.wait_for(self.client.entered.wait(), 2)
+        await asyncio.wait_for(self.source.close(), 2)  # hangs if cancellation is swallowed
+        self.assertEqual(self.client.events, ["poll cleanup finished", "client closed"])
         self.assertTrue(task.cancelled())
+
+    async def test_the_poll_task_is_finished_when_the_client_is_closed(self) -> None:
+        await self.source.start()
+        task = self.source._task
+        assert task is not None
+        for _ in range(3):
+            await asyncio.sleep(0)
+        observed: list[bool] = []
+        original = self.client.close
+
+        async def close() -> None:
+            observed.append(task.done())
+            await original()
+
+        self.client.close = close  # type: ignore[method-assign]
+        await self.source.close()
+        self.assertEqual(observed, [True])
+
+    async def test_starting_twice_keeps_a_single_poll_task(self) -> None:
+        await self.source.start()
+        first = self.source._task
+        await self.source.start()
+        self.assertIs(self.source._task, first)
+        await self.source.close()
+
+    async def test_closing_twice_and_starting_after_close_are_harmless(self) -> None:
+        await self.source.start()
+        await self.source.close()
+        await self.source.close()
+        await self.source.start()
+        self.assertIsNone(self.source._task)
 
     async def test_a_failing_poll_does_not_stop_the_watcher(self) -> None:
         calls = 0
@@ -689,6 +755,17 @@ class BrightnessTests(BackendCase):
         await self.brighten(10)
         self.assertEqual(len(self.client.updates), before)
 
+    async def test_a_failed_brightness_write_is_not_remembered(self) -> None:
+        await self.apply(effect("static", color=GREEN))
+        await self.brighten(80)
+        self.client.update_error = OpenRgbError("OpenRGB write failed")
+        with self.assertRaises(LightingTransportError):
+            await self.brighten(10)
+        self.assertEqual(await self.backend.read_brightness(self.device, await self.caps()), 80)
+        self.client.update_error = None
+        sent = await self.apply(effect("spectrum"))
+        self.assertEqual(sent.brightness, 204)  # still the 80 % that was really applied
+
     async def test_a_new_effect_keeps_the_chosen_brightness(self) -> None:
         await self.apply(effect("static", color=GREEN))
         await self.brighten(50)
@@ -726,6 +803,228 @@ class ReadBackTests(BackendCase):
         with self.assertRaises(LightingError):
             await self.backend.apply_effect(self.device, capabilities, effect("spectrum"))
         self.assertEqual(self.client.updates, [])
+
+
+class RealServerRescanTests(SourceCase):
+    """A real server answers a rescan with two list broadcasts: at once, and when detection ends."""
+
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+
+        def emptied() -> None:
+            self.client.controllers = ()
+            self.client.broadcast_list_updated()
+
+        self.client.on_rescan = emptied
+
+    def detection_finished(self) -> None:
+        self.client.controllers = (speaker_controller(),)
+        self.client.broadcast_list_updated()
+
+    async def test_the_speaker_returns_after_detection_with_a_single_rescan(self) -> None:
+        await self.source.poll()
+        self.usb = NEW_USB
+        await self.poll()
+        await self.poll()  # rescan at T
+        self.assertEqual(self.client.rescans, 1)
+        self.assertEqual(self.source.current_devices, ())
+        await self.poll()  # T+5: detection still running
+        self.assertEqual(self.source.current_devices, ())
+        self.clock.advance(2.4)
+        self.detection_finished()  # T+7.4
+        await self.poll(2.6)  # T+10
+        self.assertEqual(len(self.source.current_devices), 1)
+        for _ in range(5):
+            await self.poll()
+        self.assertEqual(self.client.rescans, 1)
+
+    async def test_a_second_rescan_is_separated_from_the_first_by_the_gap_not_by_detection(self) -> None:
+        await self.source.poll()
+        self.usb = NEW_USB
+        await self.poll()
+        await self.poll()  # rescan at T
+        self.usb = (1, 17)
+        await self.poll(1)  # T+1
+        await self.poll(1)  # T+2: confirmed, gap not over
+        self.assertEqual(self.client.rescans, 1)
+        self.clock.advance(5.4)
+        self.detection_finished()  # T+7.4
+        await self.poll(0.6)  # T+8
+        self.assertEqual(self.client.rescans, 1)
+        await self.poll(2)  # T+10
+        self.assertEqual(self.client.rescans, 2)
+
+
+class StaleIndexTests(BackendCase):
+    async def test_a_list_update_drops_the_old_index(self) -> None:
+        capabilities = await self.caps()
+        self.add_hidraw(2, "0003", 0x1532, 0x0001)
+        self.client.controllers = (
+            speaker_controller(index=0, location="HID: /dev/hidraw2", serial="KB"),
+            speaker_controller(index=1),
+        )
+        self.client.broadcast_list_updated()
+        self.assertEqual(self.source.current_devices, ())
+        self.assertIsNone(self.source.controller_for(self.device.object_path))
+        with self.assertRaises(LightingError):
+            await self.backend.apply_effect(self.device, capabilities, effect("spectrum"))
+        self.assertEqual(self.client.updates, [])
+        await self.poll()
+        await self.backend.apply_effect(self.device, capabilities, effect("spectrum"))
+        self.assertEqual(self.client.updates, [(1, SPECTRUM)])
+
+    async def test_no_writes_while_the_list_keeps_changing(self) -> None:
+        capabilities = await self.caps()
+        self.client.error = OpenRgbListUnstableError("list unstable")
+        for _ in range(5):
+            await self.poll()
+            self.assertIsNone(self.source.controller_for(self.device.object_path))
+            with self.assertRaises(LightingError):
+                await self.backend.apply_effect(self.device, capabilities, effect("spectrum"))
+        self.assertEqual(self.client.updates, [])
+        self.client.error = None
+        await self.poll()
+        await self.backend.apply_effect(self.device, capabilities, effect("spectrum"))
+        self.assertEqual(self.client.updates, [(0, SPECTRUM)])
+
+    async def test_no_writes_after_an_empty_answer(self) -> None:
+        capabilities = await self.caps()
+        self.client.controllers = ()
+        await self.poll()
+        self.assertEqual(len(self.source.current_devices), 1)  # retained for one poll
+        self.assertIsNone(self.source.controller_for(self.device.object_path))
+        with self.assertRaises(LightingError):
+            await self.backend.apply_effect(self.device, capabilities, effect("spectrum"))
+        self.assertEqual(self.client.updates, [])
+        self.client.controllers = (speaker_controller(),)
+        await self.poll()
+        await self.backend.apply_effect(self.device, capabilities, effect("spectrum"))
+        self.assertEqual(self.client.updates, [(0, SPECTRUM)])
+
+    async def test_saved_lighting_is_reapplied_after_a_redetection_the_watcher_did_not_start(self) -> None:
+        store = FakeStore(effect("static", color=GREEN), 50)
+        controller = LightingController([self.backend], store, sleep=lambda seconds: asyncio.sleep(0))
+
+        async def settle() -> None:
+            controller.sync_devices(self.source.current_devices)
+            await controller.wait_idle()
+
+        await settle()
+        self.assertEqual(len(self.client.updates), 2)
+        self.client.controllers = ()  # someone else asked OpenRGB to rescan
+        self.client.broadcast_list_updated()
+        await settle()
+        self.assertEqual(self.source.current_devices, ())
+        self.client.controllers = (speaker_controller(),)
+        self.client.broadcast_list_updated()
+        await self.poll()
+        await settle()
+        green = dataclasses.replace(STATIC, colors=((0, 255, 0),))
+        self.assertEqual(
+            self.client.updates[2:], [(0, green), (0, dataclasses.replace(green, brightness=128))]
+        )
+        await controller.close()
+
+
+class RepairTests(SourceCase):
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+        self.client.controllers = ()
+        self.client.on_rescan = self.client.broadcast_list_updated
+
+    async def run_polls(self, seconds: int) -> None:
+        for _ in range(seconds // 5):
+            await self.poll(5)
+
+    async def test_the_repair_rescan_happens_only_once(self) -> None:
+        await self.source.poll()
+        await self.run_polls(150)
+        self.assertEqual(self.client.rescans, 1)
+
+    async def test_the_repair_is_available_again_after_the_speaker_was_exposed_and_left(self) -> None:
+        await self.source.poll()
+        await self.run_polls(15)
+        self.assertEqual(self.client.rescans, 1)
+        self.client.controllers = (speaker_controller(),)
+        await self.poll(5)
+        self.assertEqual(len(self.source.current_devices), 1)
+        self.client.controllers = ()
+        await self.run_polls(10)  # withdrawn after the second empty answer
+        self.assertEqual(self.source.current_devices, ())
+        await self.run_polls(60)
+        self.assertEqual(self.client.rescans, 2)
+
+    async def test_a_list_update_restarts_the_settle_period(self) -> None:
+        await self.source.poll()
+        await self.run_polls(10)
+        self.client.broadcast_list_updated()  # someone else's re-detection; the list is still empty
+        await self.run_polls(10)  # t=20: only 10 s since the update
+        self.assertEqual(self.client.rescans, 0)
+        await self.poll(5)  # t=25: 15 s since the update
+        self.assertEqual(self.client.rescans, 1)
+
+    async def test_a_new_usb_state_rearms_the_repair(self) -> None:
+        await self.source.poll()
+        await self.run_polls(15)  # repair rescan
+        self.usb = NEW_USB
+        await self.run_polls(10)  # confirmed change rescan
+        self.assertEqual(self.client.rescans, 2)
+        await self.run_polls(60)
+        self.assertEqual(self.client.rescans, 3)
+
+    async def test_server_recovery_rearms_the_repair(self) -> None:
+        await self.source.poll()
+        await self.run_polls(15)
+        self.assertEqual(self.client.rescans, 1)
+        self.client.error = OpenRgbError("cannot connect to OpenRGB")
+        with self.assertLogs("open_synapse.openrgb_lighting", "WARNING"):
+            await self.poll(5)
+        self.client.error = None
+        await self.run_polls(60)
+        self.assertEqual(self.client.rescans, 2)
+
+
+class ServerStateTests(SourceCase):
+    async def test_a_failed_rescan_request_does_not_leave_a_rescan_in_flight(self) -> None:
+        await self.source.poll()
+        self.usb = NEW_USB
+        await self.poll()
+        self.client.rescan_error = OpenRgbError("OpenRGB write failed")
+        with self.assertLogs("open_synapse.openrgb_lighting", "WARNING"):
+            await self.poll()
+        self.client.rescan_error = None
+        await self.poll(1)  # the server is back: the list is read again at once
+        self.assertIsNone(self.source.status)
+        self.assertEqual(len(self.source.current_devices), 1)
+
+    async def test_server_recovery_restarts_the_settle_period(self) -> None:
+        await self.source.poll()
+        self.client.error = OpenRgbError("cannot connect to OpenRGB")
+        with self.assertLogs("open_synapse.openrgb_lighting", "WARNING"):
+            for _ in range(7):
+                await self.poll(5)  # down for 35 s
+        self.client.error = None
+        self.client.controllers = ()  # detection after the restart is still running
+        await self.poll(5)
+        await self.poll(5)
+        self.assertEqual(self.client.rescans, 0)
+        await self.poll(5)
+        await self.poll(5)
+        self.assertEqual(self.client.rescans, 1)  # 15 s after recovery
+
+    async def test_a_usb_change_seen_before_an_outage_does_not_count_after_it(self) -> None:
+        await self.source.poll()
+        self.usb = NEW_USB
+        await self.poll()  # first sighting
+        self.client.error = OpenRgbError("cannot connect to OpenRGB")
+        self.usb = OLD_USB
+        with self.assertLogs("open_synapse.openrgb_lighting", "WARNING"):
+            await self.poll()
+        self.client.error = None
+        await self.poll()  # recovered; baseline is OLD_USB again
+        self.usb = NEW_USB
+        await self.poll()  # a first sighting again, not a second
+        self.assertEqual(self.client.rescans, 0)
 
 
 class RestoreAfterPowerCycleTests(SourceCase):

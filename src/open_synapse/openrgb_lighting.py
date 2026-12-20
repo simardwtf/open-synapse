@@ -36,6 +36,7 @@ from .openrgb import (
     MODE_FLAG_RANDOM_COLOR,
     OpenRgbClient,
     OpenRgbError,
+    OpenRgbListUnstableError,
     OrgbController,
     OrgbMode,
 )
@@ -58,7 +59,6 @@ _COLOR_MODE_RANDOM = 3
 _HID_LOCATION = re.compile(r"^HID: /dev/(hidraw[0-9]+)$")
 _HID_ID = re.compile(r"^HID_ID=([0-9A-Fa-f]+):([0-9A-Fa-f]+):([0-9A-Fa-f]+)$", re.MULTILINE)
 _USB_BUS = 3
-_KEEPS_CHANGING = "keeps changing"
 _UNSET = object()
 
 
@@ -225,6 +225,8 @@ class OpenRgbSpeakerSource:
         self._status: str | None = STATUS_OPENRGB_SPEAKER_NOT_DETECTED
         self._down = False
         self._empty_streak = 0
+        self._stale = False  # the last list answer was empty or churning: indices are untrustworthy
+        self._repair_tried = False
         self._baseline: object = _UNSET  # the USB state the server's list corresponds to
         self._pending: tuple[int, int] | None = None
         self._pending_count = 0
@@ -260,6 +262,8 @@ class OpenRgbSpeakerSource:
         ]
 
     def controller_for(self, object_path: str) -> OrgbController | None:
+        if self._stale:
+            return None
         for device, controller in self._exposed:
             if device.object_path == object_path:
                 return controller
@@ -288,7 +292,14 @@ class OpenRgbSpeakerSource:
             await self._sleep(self._poll_interval)
 
     def _list_changed(self) -> None:
+        # Every controller index is void after a list update: the speaker leaves
+        # and is exposed again, with its current index, by the next poll.
         self._awaiting_since = None
+        if self._down:
+            return
+        self._exposed = ()
+        self._status = STATUS_OPENRGB_SPEAKER_NOT_DETECTED
+        self._stable_since = self._clock()
 
     async def poll(self) -> None:
         """One watcher step: refresh the controller list, then decide on a rescan."""
@@ -306,11 +317,10 @@ class OpenRgbSpeakerSource:
         if not awaiting:
             await self._refresh(now, usb)
         if self._down:
-            self._pending, self._pending_count = None, 0
             return
         confirmed = self._observe_usb(usb)
         if confirmed and usb is None:
-            self._baseline = None  # power-off: nothing to rescan until it returns
+            self._set_baseline(None)  # power-off: nothing to rescan until it returns
             self._pending, self._pending_count = None, 0
             return
         if self._awaiting_since is not None or not self._gap_elapsed(now):
@@ -321,8 +331,10 @@ class OpenRgbSpeakerSource:
             usb is not None
             and not self._exposed
             and self._status == STATUS_OPENRGB_SPEAKER_NOT_DETECTED
+            and not self._repair_tried
             and now - self._stable_since >= self._settle
         ):
+            self._repair_tried = True
             LOG.info("speaker is on USB but OpenRGB does not list it; rescanning")
             await self._rescan(now, usb)
 
@@ -342,7 +354,7 @@ class OpenRgbSpeakerSource:
     async def _rescan(self, now: float, usb: tuple[int, int] | None) -> None:
         self._last_rescan = now
         self._awaiting_since = now
-        self._baseline = usb
+        self._set_baseline(usb)
         self._pending, self._pending_count = None, 0
         self._stable_since = now
         self._exposed = ()
@@ -354,6 +366,11 @@ class OpenRgbSpeakerSource:
             self._awaiting_since = None
             self._set_down()
 
+    def _set_baseline(self, usb: tuple[int, int] | None) -> None:
+        if usb != self._baseline:
+            self._repair_tried = False
+        self._baseline = usb
+
     def _set_down(self) -> None:
         self._down = True
         self._exposed = ()
@@ -362,23 +379,27 @@ class OpenRgbSpeakerSource:
     async def _refresh(self, now: float, usb: tuple[int, int] | None) -> None:
         try:
             controllers = await self._client.list_controllers()
+        except OpenRgbListUnstableError:
+            self._stale = True  # detection is still churning: retry on the next poll
+            return
         except OpenRgbError as error:
-            if _KEEPS_CHANGING in str(error):
-                return  # detection is still churning: retry on the next poll
             if not self._down:
                 LOG.warning("OpenRGB server unavailable: %s", error)
             self._set_down()
             return
         if self._down:
             self._down = False
-            self._baseline = usb
+            self._set_baseline(usb)
+            self._repair_tried = False
             self._stable_since = now
         if not controllers:
             self._empty_streak += 1
             if self._exposed and self._empty_streak < 2:
+                self._stale = True
                 return  # one empty answer may just be detection running late
         else:
             self._empty_streak = 0
+        self._stale = False
         matches = [
             controller
             for controller in controllers
@@ -388,6 +409,7 @@ class OpenRgbSpeakerSource:
         if len(matches) == 1:
             self._exposed = ((_speaker_device(matches[0]), matches[0]),)
             self._status = None
+            self._repair_tried = False
         else:
             self._exposed = ()
             self._status = STATUS_OPENRGB_AMBIGUOUS if matches else STATUS_OPENRGB_SPEAKER_NOT_DETECTED
@@ -402,8 +424,8 @@ def _speaker_device(controller: OrgbController) -> DiscoveredDevice:
         name=SPEAKER_NAME,
         usb_vid=SPEAKER_VID,
         usb_pid=SPEAKER_PID,
-        serial=controller.serial or "Not reported",
-        firmware=controller.version or "Not reported",
+        serial=controller.serial.strip() or "Not reported",
+        firmware=controller.version.strip() or "Not reported",
         device_type="speaker",
         capabilities=frozenset({CAPABILITY_HARDWARE_LIGHTING, CAPABILITY_BRIGHTNESS}),
     )
@@ -470,11 +492,12 @@ class OpenRgbLightingBackend:
         base = self._modes.get(path)
         if base is None and 0 <= controller.active_mode < len(controller.modes):
             base = controller.modes[controller.active_mode]
-        self._brightness[path] = brightness
         if base is None or not _brightness_writable(base):
+            self._brightness[path] = brightness
             return
         payload = _with_brightness(base, brightness)
         await self._send(controller, payload)
+        self._brightness[path] = brightness
         self._modes[path] = payload
 
     async def read_effect(

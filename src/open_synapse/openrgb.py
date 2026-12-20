@@ -58,6 +58,10 @@ class OpenRgbError(RuntimeError):
     """The OpenRGB server is unreachable, misbehaving or sent malformed data."""
 
 
+class OpenRgbListUnstableError(OpenRgbError):
+    """The device list kept changing while it was being read; retry later."""
+
+
 @dataclass(frozen=True, slots=True)
 class OrgbMode:
     index: int
@@ -331,7 +335,7 @@ class OpenRgbClient:
             # Nothing detected (yet): wait for a list update, then retry.
             if not await self._wait_changed(generation, epoch):
                 return ()
-        raise OpenRgbError("OpenRGB device list keeps changing")
+        raise OpenRgbListUnstableError("OpenRGB device list keeps changing")
 
     async def update_mode(self, controller_index: int, mode: OrgbMode) -> None:
         _checked("controller index", controller_index, 0, 0xFFFFFFFF)

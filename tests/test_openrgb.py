@@ -11,6 +11,7 @@ from open_synapse.openrgb import (
     MAX_FRAME_BODY,
     OpenRgbClient,
     OpenRgbError,
+    OpenRgbListUnstableError,
     OrgbController,
     OrgbMode,
     parse_layout,
@@ -134,6 +135,18 @@ class OpenRgbClientTests(unittest.IsolatedAsyncioTestCase):
         self.server.controllers = []
         client = await self.connected(timeout=0.2)
         self.assertEqual(await client.list_controllers(), ())
+
+    async def test_empty_list_that_keeps_changing_raises_the_typed_unstable_error(self) -> None:
+        self.server.controllers = []
+        client = await self.connected()
+        task = asyncio.create_task(client.list_controllers())
+        while not task.done():
+            self.server.broadcast_list_updated()
+            await asyncio.sleep(0.02)
+        with self.assertRaises(OpenRgbListUnstableError) as raised:
+            task.result()
+        self.assertEqual(str(raised.exception), "OpenRGB device list keeps changing")
+        self.assertIsInstance(raised.exception, OpenRgbError)
 
     async def test_list_updated_between_request_and_reply_is_skipped_and_refetched(self) -> None:
         client = await self.connected()
