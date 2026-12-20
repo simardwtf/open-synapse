@@ -1,0 +1,23 @@
+[Unit]
+Description=OpenRGB SDK server for open-synapse (loopback only)
+After=graphical-session-pre.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+# Loopback on a private port; never the default 6742, never 0.0.0.0. The packaged
+# openrgb.service listens on all interfaces without authentication and is not used.
+ExecStart=/usr/bin/openrgb --server --server-host 127.0.0.1 --server-port 16742 --noautoconnect --config %h/.local/state/open-synapse/openrgb
+# OpenRGB writes its logs under $XDG_CONFIG_HOME/OpenRGB/logs whatever --config says.
+Environment=XDG_CONFIG_HOME=%h/.local/state/open-synapse/openrgb-xdg
+# Creates both directories under the user state directory before ExecStart.
+StateDirectory=open-synapse/openrgb open-synapse/openrgb-xdg
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=graphical-session.target
