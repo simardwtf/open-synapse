@@ -33,20 +33,28 @@ cam_script_ok() {
     [ -f "$cam_dir/cameractrls.py" ] \
         && [ "$(sha256sum "$cam_dir/cameractrls.py" | cut -d" " -f1)" = "$cam_sha256" ]
 }
-if cam_script_ok; then
-    echo "cameractrls $cam_tag already installed"
-else
-    command -v git >/dev/null || { echo "git is required to fetch cameractrls" >&2; exit 1; }
-    [ ! -e "$cam_dir" ] || [ -d "$cam_dir/.git" ] || { echo "$cam_dir exists but is not a git checkout; move it away" >&2; exit 1; }
-    mkdir -p "$data/open-synapse"
-    [ -d "$cam_dir/.git" ] || git clone --quiet https://github.com/soyersoyer/cameractrls "$cam_dir"
+# Every step ends in "|| return 1": set -e is ignored inside a function that is
+# tested by `if`, and we want to report a failed fetch instead of dying silently.
+install_camera_helper() {
+    if cam_script_ok; then
+        echo "cameractrls $cam_tag already installed"
+        return 0
+    fi
+    command -v git >/dev/null || { echo "git is required to fetch cameractrls" >&2; return 1; }
+    [ ! -e "$cam_dir" ] || [ -d "$cam_dir/.git" ] || { echo "$cam_dir exists but is not a git checkout; move it away" >&2; return 1; }
+    mkdir -p "$data/open-synapse" || return 1
+    [ -d "$cam_dir/.git" ] || git clone --quiet https://github.com/soyersoyer/cameractrls "$cam_dir" || return 1
     git -C "$cam_dir" rev-parse -q --verify "refs/tags/$cam_tag" >/dev/null \
-        || git -C "$cam_dir" fetch --quiet --tags origin
-    git -C "$cam_dir" checkout --quiet --force "refs/tags/$cam_tag"
+        || git -C "$cam_dir" fetch --quiet --tags origin || return 1
+    git -C "$cam_dir" checkout --quiet --force "refs/tags/$cam_tag" || return 1
     [ "$(git -C "$cam_dir" rev-parse HEAD)" = "$cam_commit" ] \
-        || { echo "cameractrls $cam_tag is not commit $cam_commit; refusing to continue" >&2; exit 1; }
-    cam_script_ok || { echo "cameractrls.py checksum mismatch; refusing to continue" >&2; exit 1; }
+        || { echo "cameractrls $cam_tag is not commit $cam_commit; refusing to continue" >&2; return 1; }
+    cam_script_ok || { echo "cameractrls.py checksum mismatch; refusing to continue" >&2; return 1; }
     echo "installed cameractrls $cam_tag"
+}
+if ! install_camera_helper; then
+    echo "open-synapse and its service ARE installed and enabled; only the optional camera helper (Kiyo camera tab) is missing. Re-run scripts/install-user.sh when online to retry." >&2
+    exit 1
 fi
 
 echo "installed. The daemon starts with each graphical session; start it now with: systemctl --user restart open-synapse.service"

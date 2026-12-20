@@ -54,9 +54,15 @@ class FakePactl:
             return json.dumps(self.sinks)
         if args[0] == "set-sink-volume":
             sink = next(s for s in self.sinks if s["name"] == args[1])
-            pct = int(args[2].rstrip("%"))
-            for ch in sink["volume"].values():
-                ch["value_percent"] = f"{pct}%"
+            values = args[2:]
+            channels = list(sink["volume"].values())
+            if len(values) == 1:
+                values = values * len(channels)
+            assert len(values) == len(channels), "pactl needs one value or one per channel"
+            for ch, text in zip(channels, values):
+                raw = round(65536 * int(text[:-1]) / 100) if text.endswith("%") else int(text)
+                ch["value"] = raw
+                ch["value_percent"] = f"{round(raw * 100 / 65536)}%"
             return ""
         if args[0] == "set-sink-mute":
             sink = next(s for s in self.sinks if s["name"] == args[1])
@@ -236,24 +242,74 @@ class AmbiguityAndBalanceTests(unittest.TestCase):
             run(LeviathanAudio(fake).discover())
         self.assertEqual(fake.writes, [])
 
-    def test_discover_exposes_the_sink_serial_when_present(self):
-        fake = FakePactl()
-        fake.sinks[2]["properties"]["device.serial"] = "Razer_Leviathan_000123"
-        self.assertEqual(run(LeviathanAudio(fake).discover())[0]["serial"], "Razer_Leviathan_000123")
-        del fake.sinks[2]["properties"]["device.serial"]
-        self.assertIsNone(run(LeviathanAudio(fake).discover())[0]["serial"])
+    def _unequal(self, fake, left, right):
+        for name, pct in (("front-left", left), ("front-right", right)):
+            fake.sinks[2]["volume"][name].update(value=round(65536 * pct / 100), value_percent=f"{pct}%")
 
     def test_volume_keeps_the_left_right_balance(self):
         fake = FakePactl()
-        left, right = fake.sinks[2]["volume"]["front-left"], fake.sinks[2]["volume"]["front-right"]
-        left["value_percent"], right["value_percent"] = "40%", "20%"
+        self._unequal(fake, 40, 20)
 
         async def go():
             audio, path = await _setup(fake)
+            return await audio.set_volume(path, 80)
+
+        self.assertEqual(run(go()).percent, 80)
+        left, right = (fake.sinks[2]["volume"][c]["value"] for c in ("front-left", "front-right"))
+        self.assertAlmostEqual(right / left, 0.5, places=3)
+
+    def test_balance_survives_a_very_low_volume_and_a_raise(self):
+        fake = FakePactl()
+        self._unequal(fake, 40, 20)
+
+        async def go():
+            audio, path = await _setup(fake)
+            await audio.set_volume(path, 1)
+            low = [c["value"] for c in fake.sinks[2]["volume"].values()]
             await audio.set_volume(path, 80)
+            return low
+
+        low = run(go())
+        self.assertTrue(all(value > 0 for value in low))
+        left, right = (fake.sinks[2]["volume"][c]["value"] for c in ("front-left", "front-right"))
+        self.assertAlmostEqual(right / left, 0.5, delta=0.01)
+        self.assertEqual(fake.sinks[2]["volume"]["front-left"]["value_percent"], "80%")
+
+    def test_balance_survives_a_round_trip_through_zero(self):
+        fake = FakePactl()
+        self._unequal(fake, 40, 20)
+
+        async def go():
+            audio, path = await _setup(fake)
+            await audio.set_volume(path, 0)
+            await audio.set_volume(path, 60)
 
         run(go())
-        self.assertEqual(fake.writes[0][2:], ["80%", "40%"])
+        left, right = (fake.sinks[2]["volume"][c]["value"] for c in ("front-left", "front-right"))
+        self.assertAlmostEqual(right / left, 0.5, delta=0.01)
+        self.assertEqual(fake.sinks[2]["volume"]["front-left"]["value_percent"], "60%")
+
+    def test_volume_args_hold_the_contract_for_every_request(self):
+        from open_synapse.audio import _volume_args
+
+        sink = {"volume": {"l": {"value": 26214}, "r": {"value": 13107}}}
+        for percent in range(0, 101):
+            args = _volume_args(sink, percent)
+            if percent == 0:
+                self.assertEqual(args, ["0%"])
+                continue
+            raws = [int(a) for a in args]
+            self.assertEqual(round(max(raws) * 100 / 65536), percent)
+            self.assertLessEqual(max(raws), 65536)
+            self.assertTrue(all(raw > 0 for raw in raws))
+
+    def test_an_audible_quiet_channel_never_rounds_to_silence(self):
+        from open_synapse.audio import _volume_args
+
+        sink = {"volume": {"l": {"value": 65536}, "r": {"value": 10}}}
+        raws = [int(a) for a in _volume_args(sink, 1)]
+        self.assertEqual(raws[0], round(65536 / 100))
+        self.assertGreater(raws[1], 0)
 
     def test_equal_channels_use_a_single_value(self):
         fake = FakePactl()

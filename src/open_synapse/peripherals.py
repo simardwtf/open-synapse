@@ -12,8 +12,7 @@ Identity rules:
   derived from the backend's own identifier.  Clients can only address paths the
   daemon handed out in the latest snapshot; backend paths never cross the bus.
 * The Leviathan speaker is merged into an OpenRazer entry only when exactly one
-  OpenRazer snapshot and exactly one audio endpoint match, and their serials do
-  not contradict each other.  Anything else keeps the identities separate and
+  OpenRazer snapshot and exactly one audio endpoint match.  Anything else keeps the identities separate and
   says why; writes are never cross-routed.
 * A failing, missing, busy or slow backend only affects its own device.  Backend
   discovery runs in a background task so it never delays OpenRazer snapshots.
@@ -62,27 +61,24 @@ CAMERA_PATH_PREFIX = "/net/it247/OpenSynapse/camera/"
 AUDIO_PATH_PREFIX = "/net/it247/OpenSynapse/audio/"
 
 STATUS_AMBIGUOUS = (
-    "More than one Razer Leviathan V2 X was found, so its sound controls are "
-    "listed separately and are not linked to the lighting entry."
+    "More than one Razer Leviathan V2 X entry or sound output was found, so sound "
+    "controls are not linked to a lighting entry."
+)
+STATUS_AMBIGUOUS_OUTPUTS = (
+    "More than one sound output matches the Leviathan V2 X; unplug or disable the "
+    "extras so sound controls can be attached."
 )
 STATUS_NO_LIGHTING = (
     "Lighting is unavailable: OpenRazer does not list this speaker yet. "
     "Volume and mute work."
 )
 STATUS_NO_AUDIO = "Sound controls are unavailable: no matching sound output was found."
-STATUS_UNCONFIRMED = (
-    "Sound controls were matched to this speaker by USB ID only; no serial was "
-    "available to confirm it is the same unit."
-)
-STATUS_SERIAL_MISMATCH = (
-    "The sound output and the lighting entry report different serial numbers, so "
-    "they are listed separately and are not linked."
-)
 STATUS_CAMERA_HELPER = (
     "Camera controls are unavailable: the CameraCtrls helper is missing or does not "
     "match the pinned version. Run scripts/install-user.sh."
 )
 
+MIN_FORCED_GAP = 1.0
 _KIND_ROUTE_CAMERA = "camera"
 _KIND_ROUTE_AUDIO = "audio"
 
@@ -91,9 +87,15 @@ _CAMERA_MESSAGES = {
     ERR_BUSY: "The camera is busy (in use by another application).",
     ERR_DISCONNECTED: "The camera was disconnected.",
     ERR_TIMEOUT: "The camera did not respond in time.",
-    ERR_HELPER_MISSING: "The CameraCtrls helper is missing or does not match the pinned version.",
+    ERR_HELPER_MISSING: (
+        "The CameraCtrls helper is missing or does not match the pinned version. "
+        "Run scripts/install-user.sh."
+    ),
 }
-_CAMERA_GENERIC = "The camera helper reported an error."
+_CAMERA_GENERIC = (
+    "The camera helper reported an error. See the open-synapse daemon log for details "
+    "(journalctl --user -u open-synapse)."
+)
 
 
 class _CameraBackend(Protocol):
@@ -165,19 +167,6 @@ def _is_leviathan(snapshot: Mapping[str, object]) -> bool:
     )
 
 
-def _normal_serial(value: object) -> str:
-    return re.sub(r"[^A-Za-z0-9]", "", value).upper() if isinstance(value, str) else ""
-
-
-def _same_unit(speaker: Mapping[str, object], endpoint: Mapping[str, object]) -> bool | None:
-    """True/False when both sides carry a serial that agrees/disagrees, None if unknown."""
-
-    first, second = _normal_serial(speaker.get("serial")), _normal_serial(endpoint.get("serial"))
-    if not first or not second:
-        return None
-    return first == second or first in second or second in first
-
-
 def merge_snapshots(
     razer: Sequence[Mapping[str, object]], backends: BackendSnapshot
 ) -> tuple[list[dict[str, object]], dict[str, Route]]:
@@ -213,7 +202,21 @@ def merge_snapshots(
     if backends.audio_ambiguous:
         for speaker in speakers:
             speaker["kind"] = "speaker"
-            speaker["status"] = STATUS_AMBIGUOUS
+            speaker["status"] = STATUS_AMBIGUOUS_OUTPUTS
+        if not speakers:
+            devices.append(
+                {
+                    "path": _issued_path(AUDIO_PATH_PREFIX, "ambiguous-outputs"),
+                    "name": SPEAKER_NAME,
+                    "vid": RAZER_VENDOR_ID,
+                    "pid": LEVIATHAN_PRODUCT_ID,
+                    "serial": NOT_REPORTED,
+                    "firmware": NOT_REPORTED,
+                    "capabilities": [],
+                    "kind": "speaker",
+                    "status": STATUS_AMBIGUOUS_OUTPUTS,
+                }
+            )
     elif not endpoints:
         reason = backends.audio_error or STATUS_NO_AUDIO
         for speaker in speakers:
@@ -222,19 +225,12 @@ def merge_snapshots(
     elif len(speakers) == 1 and len(endpoints) == 1:
         speaker, endpoint = speakers[0], endpoints[0]
         speaker["kind"] = "speaker"
-        verdict = _same_unit(speaker, endpoint)
-        if verdict is False:
-            speaker["status"] = STATUS_SERIAL_MISMATCH
-            standalone(endpoint, STATUS_SERIAL_MISMATCH)
-        else:
-            capabilities = set(_capabilities(speaker))
-            capabilities.add(CAPABILITY_AUDIO_CONTROLS)
-            speaker["capabilities"] = sorted(capabilities)
-            if verdict is None:
-                speaker["status"] = STATUS_UNCONFIRMED
-            routes[str(speaker["path"])] = Route(
-                _KIND_ROUTE_AUDIO, str(endpoint["path"]), clean_name(speaker.get("name"), SPEAKER_NAME)
-            )
+        capabilities = set(_capabilities(speaker))
+        capabilities.add(CAPABILITY_AUDIO_CONTROLS)
+        speaker["capabilities"] = sorted(capabilities)
+        routes[str(speaker["path"])] = Route(
+            _KIND_ROUTE_AUDIO, str(endpoint["path"]), clean_name(speaker.get("name"), SPEAKER_NAME)
+        )
     else:
         alone = not speakers and len(endpoints) == 1
         for speaker in speakers:
@@ -326,6 +322,8 @@ class PeripheralHub:
         self._discovered_at: float | None = None
         self._task: asyncio.Task[None] | None = None
         self._waited_first = False
+        self._generation = 0
+        self._forced: asyncio.Task[None] | None = None
         self._routes: dict[str, Route] = {}
 
     # -- snapshots ---------------------------------------------------------
@@ -342,7 +340,7 @@ class PeripheralHub:
         now = self._clock()
         stale = self._discovered_at is None or now - self._discovered_at >= self._interval
         if stale and (self._task is None or self._task.done()):
-            self._task = asyncio.ensure_future(self._discover())
+            self._start_discovery()
         if not self._waited_first and self._task is not None:
             self._waited_first = True
             await asyncio.wait({self._task}, timeout=self._first_wait)
@@ -350,31 +348,50 @@ class PeripheralHub:
         self._routes = routes
         return devices
 
+    def _start_discovery(self) -> asyncio.Task[None]:
+        # Results of an older discovery are discarded once a newer one has started.
+        self._generation += 1
+        self._task = asyncio.ensure_future(self._discover(self._generation))
+        return self._task
+
     async def rediscover(self, timeout: float = 8.0) -> None:
-        """Run a fresh camera/audio discovery now and wait for it (bounded)."""
+        """Run a fresh camera/audio discovery now and wait for it (bounded).
 
-        if self._task is not None and not self._task.done():
-            await asyncio.wait({self._task}, timeout=timeout)
-        self._task = asyncio.ensure_future(self._discover())
+        Concurrent callers share one in-flight forced scan, and a scan that
+        finished under ``MIN_FORCED_GAP`` seconds ago is not repeated.
+        """
+
         self._waited_first = True
-        await asyncio.wait({self._task}, timeout=timeout)
+        forced = self._forced
+        if forced is None or forced.done():
+            if (
+                self._discovered_at is not None
+                and self._clock() - self._discovered_at < MIN_FORCED_GAP
+                and (self._task is None or self._task.done())
+            ):
+                return
+            forced = self._forced = self._start_discovery()
+        await asyncio.wait({forced}, timeout=timeout)
 
-    async def _discover(self) -> None:
-        await asyncio.gather(self._discover_cameras(), self._discover_audio())
-        self._discovered_at = self._clock()
+    async def _discover(self, generation: int) -> None:
+        await asyncio.gather(self._discover_cameras(generation), self._discover_audio(generation))
+        if generation == self._generation:
+            self._discovered_at = self._clock()
 
-    async def _discover_cameras(self) -> None:
+    async def _discover_cameras(self, generation: int) -> None:
         cameras: tuple[Mapping[str, object], ...] = ()
         if self._camera is not None:
             try:
                 cameras = tuple(await self._camera.discover())
             except Exception:  # noqa: BLE001 - a broken camera must not hide other devices
                 LOG.exception("camera discovery failed")
+        if generation != self._generation:
+            return
         self._backends = BackendSnapshot(
             cameras, self._backends.audio, self._backends.audio_error, self._backends.audio_ambiguous
         )
 
-    async def _discover_audio(self) -> None:
+    async def _discover_audio(self, generation: int) -> None:
         audio: tuple[Mapping[str, object], ...] = ()
         error_text: str | None = None
         ambiguous = False
@@ -390,6 +407,8 @@ class PeripheralHub:
             except Exception:  # noqa: BLE001
                 LOG.exception("audio discovery failed")
                 error_text = "Sound controls are unavailable: audio discovery failed."
+        if generation != self._generation:
+            return
         self._backends = BackendSnapshot(self._backends.cameras, audio, error_text, ambiguous)
 
     def _route(self, path: str, kind: str) -> Route:
@@ -481,8 +500,7 @@ __all__ = [
     "STATUS_CAMERA_HELPER",
     "STATUS_NO_AUDIO",
     "STATUS_NO_LIGHTING",
-    "STATUS_SERIAL_MISMATCH",
-    "STATUS_UNCONFIRMED",
+    "STATUS_AMBIGUOUS_OUTPUTS",
     "audio_message",
     "clean_name",
     "control_to_json",

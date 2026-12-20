@@ -157,6 +157,7 @@ class CameraTab(QWidget):
         self._state = state
         self._rows: dict[str, _ControlRow] = {}
         self._busy = False
+        self._reload_pending = False
         layout = vbox(self, spacing=16)
         self._box = panel(self)
         self._box_layout = vbox(self._box, margins=(24, 20, 24, 24), spacing=14)
@@ -203,6 +204,9 @@ class CameraTab(QWidget):
         )
 
     def _loaded(self, result: object) -> None:
+        if self._busy:
+            self._reload_pending = True  # a write is in flight; its own refresh follows
+            return
         controls = tuple(result)  # type: ignore[arg-type]
         while self._rows_layout.count():
             item = self._rows_layout.takeAt(0)
@@ -218,6 +222,9 @@ class CameraTab(QWidget):
         self._status.setText("Ready." if controls else "The camera reported no adjustable controls.")
 
     def _load_failed(self, error: Exception) -> None:
+        if self._busy:
+            self._reload_pending = True
+            return
         self._status.setText(f"Camera controls are unavailable: {error}")
 
     # -- writes ----------------------------------------------------------------
@@ -254,6 +261,7 @@ class CameraTab(QWidget):
     def _refreshed(self, label: str, result: object) -> None:
         controls = tuple(result)  # type: ignore[arg-type]
         self._busy = False
+        self._reload_pending = False
         if [info.id for info in controls] == list(self._rows):
             for info in controls:
                 self._rows[info.id].apply(info)
@@ -273,6 +281,9 @@ class CameraTab(QWidget):
         row.apply(row.info)
         self._status.setText(f"{row.info.label} not applied: {error}")
         self._unlock()
+        if self._reload_pending:
+            self._reload_pending = False
+            self.reload()
 
     def _unlock(self) -> None:
         for row in self._rows.values():

@@ -301,7 +301,7 @@ class DevicesPage(QWidget):
         ctx.devicesFailed.connect(self._devices_failed)
 
     def _show_message(self, title: str, text: str) -> None:
-        replacement = UnavailableState(title, text, self._stack, action=("Refresh", self._ctx.refresh_devices))
+        replacement = UnavailableState(title, text, self._stack, action=("Refresh", lambda: self._ctx.refresh_devices(force=True)))
         replacement.setObjectName("devicesMessage")
         self._stack.removeWidget(self._message)
         self._message.deleteLater()

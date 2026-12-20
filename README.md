@@ -100,13 +100,12 @@ Two extra device pages are shown only when their device is found.
 - **Speaker lighting** needs the separately staged OpenRazer driver for the
   Leviathan. Until OpenRazer lists the speaker, the card shows Audio and Info
   only, with a note that lighting is unavailable. Once OpenRazer publishes it,
-  the same card gains the existing Lighting tab (never a second card). The two
-  are joined only when exactly one OpenRazer entry and exactly one sound output
-  match the USB ID and their serials do not contradict each other; when the sound
-  output reports no serial, the card says it was matched by USB ID only. If more
-  than one sound output matches, none is attached and the card says so. If
-  OpenRazer lists several speakers, or the serials differ, the entries stay
-  separate and writes are never routed from one to the other.
+  the same card gains the existing Lighting tab (never a second card): exactly
+  one OpenRazer `1532:054a` entry and exactly one sound output with that USB ID
+  are joined into one card. If OpenRazer lists several such speakers, the entries
+  stay separate and the sound controls get their own card. If more than one sound
+  output matches, none is attached and an Info-only card says to unplug or
+  disable the extras. Writes are never routed from one entry to another.
 - **Camera** (Razer Kiyo Pro, USB `1532:0e05`): the camera's brightness, contrast
   and other standard controls with the hardware's own ranges, plus the Kiyo's HDR,
   field-of-view and autofocus-mode settings. Standard controls are read back

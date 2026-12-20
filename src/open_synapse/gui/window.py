@@ -212,7 +212,7 @@ class SynapseWindow(QMainWindow):
 
     def _show_settings(self) -> None:
         menu = QMenu(self)
-        menu.addAction("Refresh devices", self.ctx.refresh_devices)
+        menu.addAction("Refresh devices", lambda *_: self.ctx.refresh_devices(force=True))
         menu.addAction("Reconnect to daemon", self.ctx.reconnect)
         reapply = menu.addAction(
             "Re-apply lighting",

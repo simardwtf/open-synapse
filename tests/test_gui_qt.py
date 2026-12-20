@@ -732,6 +732,71 @@ class ReviewFixTests(_WindowTest):
         self.wait_for(lambda: forced)
 
 
+    def test_reload_arriving_during_a_write_does_not_unlock_the_rows(self) -> None:
+        import asyncio
+
+        class Gated(FakeClient):
+            def __init__(self) -> None:
+                super().__init__(peripherals=True)
+                self.reload_gate: asyncio.Event | None = None
+                self.write_gate: asyncio.Event | None = None
+
+            async def get_camera_controls(self, path):  # noqa: ANN001, ANN202
+                gate, self.reload_gate = self.reload_gate, None
+                if gate is not None:
+                    await gate.wait()
+                return await super().get_camera_controls(path)
+
+            async def set_camera_control(self, path, control_id, value):  # noqa: ANN001, ANN202
+                if self.write_gate is not None:
+                    await self.write_gate.wait()
+                return await super().set_camera_control(path, control_id, value)
+
+        client = Gated()
+        window = self.open(client)
+        tab = self.device_tab(window, CAMERA_PATH, "CAMERA")
+        self.wait_for(lambda: tab.status_text == "Ready.")
+        loop = window.ctx.runner._loop
+        reload_gate = asyncio.run_coroutine_threadsafe(self._event(), loop).result()
+        write_gate = asyncio.run_coroutine_threadsafe(self._event(), loop).result()
+        client.reload_gate, client.write_gate = reload_gate, write_gate
+        tab.reload()
+        tab.findChild(ToggleSwitch, "camera:hdr").click()
+        self.settle(0.05)
+        loop.call_soon_threadsafe(reload_gate.set)  # the reload answers while the write is in flight
+        self.settle(0.15)
+        self.assertEqual(tab.status_text, "Applying HDR…")
+        for control_id in ("brightness", "contrast", "auto_focus", "hdr", "fov"):
+            row = tab.row(control_id)
+            editor = row._toggle if row.info.type == "boolean" else row.editor
+            self.assertFalse(editor.isEnabled(), control_id)
+        loop.call_soon_threadsafe(write_gate.set)
+        self.wait_for(lambda: tab.status_text == "HDR applied.")
+        self.assertTrue(tab.findChild(NeonSlider, "camera:brightness").isEnabled())
+
+    @staticmethod
+    async def _event():  # noqa: ANN205
+        import asyncio
+
+        return asyncio.Event()
+
+    def test_empty_state_refresh_button_forces_rediscovery(self) -> None:
+        forced: list[int] = []
+
+        class Empty(FakeClient):
+            async def refresh_devices(self):  # noqa: ANN202
+                forced.append(1)
+                return await self.list_devices()
+
+        client = Empty()
+        client._devices.clear()
+        window = self.open(client)
+        message = window.devices._message
+        refresh = next(b for b in message.findChildren(QPushButton) if b.text() == "REFRESH")
+        refresh.click()
+        self.wait_for(lambda: forced)
+
+
 class RealDaemonPathGuiTests(_WindowTest):
     """The GUI against the real AppClient, hub and strict service validation."""
 

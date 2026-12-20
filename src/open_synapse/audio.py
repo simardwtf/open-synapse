@@ -90,12 +90,6 @@ def _state(sink: Mapping[str, object]) -> AudioState:
     return AudioState(_percent(sink), muted)
 
 
-def _serial(sink: Mapping[str, object]) -> str | None:
-    props = sink.get("properties")
-    serial = props.get("device.serial") if isinstance(props, Mapping) else None
-    return serial if isinstance(serial, str) and serial.strip() else None
-
-
 def _is_leviathan(sink: object) -> bool:
     if not isinstance(sink, Mapping):
         return False
@@ -107,26 +101,45 @@ def _is_leviathan(sink: object) -> bool:
     )
 
 
-def _volume_args(sink: Mapping[str, object], percent: int) -> list[str]:
-    """Target percent for the loudest channel, keeping the left/right balance.
+FULL_SCALE = 65536  # raw PulseAudio volume for 100 %
 
-    Equal channels (the usual case) get one value; unequal ones get one scaled
-    value per channel in the order pactl reported them.
+
+def _raw_channels(sink: Mapping[str, object]) -> list[int] | None:
+    volume = sink.get("volume")
+    if not isinstance(volume, Mapping) or not volume:
+        return None
+    raws: list[int] = []
+    for channel in volume.values():
+        raw = channel.get("value") if isinstance(channel, Mapping) else None
+        if isinstance(raw, bool) or not isinstance(raw, int) or raw < 0:
+            return None
+        raws.append(raw)
+    return raws
+
+
+def _volume_args(
+    sink: Mapping[str, object], percent: int, remembered: Sequence[float] | None = None
+) -> list[str]:
+    """Arguments setting the loudest channel to ``percent`` while keeping the balance.
+
+    Equal channels (the usual case) get one ``N%``.  Unequal channels get one raw
+    value each, scaled from the raw (not rounded) values so the ratio survives low
+    volumes; a channel that was audible never drops to silence unless the request
+    is 0.  ``remembered`` supplies the ratio when every channel is currently 0.
     """
 
-    volume = sink.get("volume")
-    channels: list[int] = []
-    if isinstance(volume, Mapping):
-        for channel in volume.values():
-            text = channel.get("value_percent") if isinstance(channel, Mapping) else None
-            match = re.fullmatch(r"\s*(\d+)%\s*", text) if isinstance(text, str) else None
-            if match is None:
-                return [f"{percent}%"]
-            channels.append(int(match.group(1)))
-    loudest = max(channels, default=0)
-    if len(set(channels)) <= 1 or loudest == 0:
+    raws = _raw_channels(sink)
+    if raws is None:
         return [f"{percent}%"]
-    return [f"{round(value * percent / loudest)}%" for value in channels]
+    loudest = max(raws)
+    if loudest > 0:
+        ratios: Sequence[float] | None = [raw / loudest for raw in raws]
+    else:
+        ratios = remembered if remembered is not None and len(remembered) == len(raws) else None
+    if ratios is None or len(set(ratios)) <= 1 or percent == 0:
+        return [f"{percent}%"]
+    target = round(FULL_SCALE * percent / 100)
+    return [str(max(1, round(ratio * target)) if ratio > 0 else 0) for ratio in ratios]
 
 
 class LeviathanAudio:
@@ -136,6 +149,8 @@ class LeviathanAudio:
         self._runner = runner
         self._lock = asyncio.Lock()
         self._known: dict[str, tuple[str, int]] = {}
+        self._balance: dict[str, list[float]] = {}
+        """Sink name -> last audible per-channel ratio, kept across a 0 % setting."""
         """Handed-out path -> (sink name, sink index) at match time."""
 
     async def _list(self) -> list[Mapping[str, object]]:
@@ -188,7 +203,6 @@ class LeviathanAudio:
                     "name": str(sink.get("description") or "Razer Leviathan V2 X"),
                     "percent": state.percent,
                     "muted": state.muted,
-                    "serial": _serial(sink),
                 }
             ]
 
@@ -211,7 +225,12 @@ class LeviathanAudio:
             raise AudioError("volume must be an integer from 0 to 100")
         async with self._lock:
             name, sink = await self._resolve(path)
-            await self._runner(["set-sink-volume", name, *_volume_args(sink, percent)])
+            raws = _raw_channels(sink)
+            if raws and max(raws) > 0:
+                self._balance[name] = [raw / max(raws) for raw in raws]
+            await self._runner(
+                ["set-sink-volume", name, *_volume_args(sink, percent, self._balance.get(name))]
+            )
             return await self._readback(path)
 
     async def set_muted(self, path: str, muted: bool) -> AudioState:
