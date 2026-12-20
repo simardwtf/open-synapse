@@ -20,6 +20,7 @@ ERROR_INVALID = f"{DEVICE_MANAGER_INTERFACE}.Error.InvalidArgument"
 ERROR_FAILED = f"{DEVICE_MANAGER_INTERFACE}.Error.Failed"
 CAPABILITY_CAMERA_CONTROLS = "camera_controls"
 CAPABILITY_AUDIO_CONTROLS = "audio_controls"
+PERIPHERAL_PATH_PREFIX = "/net/it247/"
 DEVICE_KINDS = frozenset({"speaker", "webcam"})
 MAX_CONTROL_VALUE_CHARS = 256
 MAX_CONTROL_TEXT_CHARS = 64
@@ -192,7 +193,8 @@ def encode_device_snapshots(snapshots: Sequence[Mapping[str, object]]) -> str:
         paths.add(path)
         encoded.append(device)
 
-    encoded.sort(key=lambda device: str(device["path"]))
+    # OpenRazer devices first, then daemon-issued camera/audio entries, each by path.
+    encoded.sort(key=lambda device: (str(device["path"]).startswith(PERIPHERAL_PATH_PREFIX), str(device["path"])))
     return json.dumps(
         encoded,
         allow_nan=False,
@@ -282,6 +284,13 @@ def create_device_manager_interface(
                 raise RuntimeError("Performance controls are unavailable")
             await performance.set_poll_rate(object_path, rate)
             await self._manager_state.refresh()
+
+        @method()
+        async def RefreshDevices(self) -> "s":
+            rediscover = getattr(peripherals, "rediscover", None)
+            if rediscover is not None:
+                await rediscover()
+            return await self._manager_state.refresh()
 
         @method()
         async def GetCameraControls(self, path: "s") -> "s":

@@ -107,7 +107,7 @@ class DashboardPage(QWidget):
             engine_card = ("Disabled", theme.MUTED, "Keys and buttons behave normally.")
         stats.addWidget(_stat_card(stats_host, "Input engine", engine_card[0], engine_card[2], engine_card[1], "engine"), 1)
         count = len(ctx.devices)
-        stats.addWidget(_stat_card(stats_host, "Devices", str(count), "Connected OpenRazer devices.", name="devices"), 1)
+        stats.addWidget(_stat_card(stats_host, "Devices", str(count), "Connected devices.", name="devices"), 1)
         self._root.addWidget(stats_host)
         self._root.addWidget(theme.label("Connected devices", "section", self))
         grid_host = transparent(self)

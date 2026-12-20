@@ -18,34 +18,35 @@ sed "s|@BIN@|$bin|g" "$root/data/systemd/open-synapse.service" > "$conf/systemd/
 command -v update-desktop-database >/dev/null && update-desktop-database "$data/applications" || true
 command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t "$data/icons/hicolor" || true
 
+systemctl --user daemon-reload
+systemctl --user disable open-synapse.service 2>/dev/null || true
+systemctl --user enable open-synapse.service openrazer-daemon.service
 # Pinned CameraCtrls helper for the Kiyo Pro camera tab. Fetched only here, never
-# by the app or the login service; refuses to continue unless the checkout is
+# by the app or the login service, and after the service is enabled so an offline
+# run still leaves a working install. Refuses to continue unless the checkout is
 # exactly the reviewed commit and script.
 cam_tag=v0.6.10
 cam_commit=d2770572513ed38b52e9eb72c8d0466aa53045a3
 cam_sha256=5c0b899b4fe32229c9e6e58fe1132cce8b84660aed073a6fb1728e1675da68b6
 cam_dir="$data/open-synapse/cameractrls"
-if [ -d "$cam_dir/.git" ] && [ "$(git -C "$cam_dir" rev-parse HEAD 2>/dev/null)" = "$cam_commit" ] \
-    && [ "$(git -C "$cam_dir" status --porcelain --untracked-files=no)" = "" ]; then
+cam_script_ok() {
+    [ -f "$cam_dir/cameractrls.py" ] \
+        && [ "$(sha256sum "$cam_dir/cameractrls.py" | cut -d" " -f1)" = "$cam_sha256" ]
+}
+if cam_script_ok; then
     echo "cameractrls $cam_tag already installed"
 else
     command -v git >/dev/null || { echo "git is required to fetch cameractrls" >&2; exit 1; }
     [ ! -e "$cam_dir" ] || [ -d "$cam_dir/.git" ] || { echo "$cam_dir exists but is not a git checkout; move it away" >&2; exit 1; }
     mkdir -p "$data/open-synapse"
-    if [ -d "$cam_dir/.git" ]; then
-        git -C "$cam_dir" fetch --quiet --tags origin
-    else
-        git clone --quiet https://github.com/soyersoyer/cameractrls "$cam_dir"
-    fi
+    [ -d "$cam_dir/.git" ] || git clone --quiet https://github.com/soyersoyer/cameractrls "$cam_dir"
+    git -C "$cam_dir" rev-parse -q --verify "refs/tags/$cam_tag" >/dev/null \
+        || git -C "$cam_dir" fetch --quiet --tags origin
     git -C "$cam_dir" checkout --quiet --force "refs/tags/$cam_tag"
     [ "$(git -C "$cam_dir" rev-parse HEAD)" = "$cam_commit" ] \
         || { echo "cameractrls $cam_tag is not commit $cam_commit; refusing to continue" >&2; exit 1; }
-    [ "$(sha256sum "$cam_dir/cameractrls.py" | cut -d" " -f1)" = "$cam_sha256" ] \
-        || { echo "cameractrls.py checksum mismatch; refusing to continue" >&2; exit 1; }
+    cam_script_ok || { echo "cameractrls.py checksum mismatch; refusing to continue" >&2; exit 1; }
     echo "installed cameractrls $cam_tag"
 fi
 
-systemctl --user daemon-reload
-systemctl --user disable open-synapse.service 2>/dev/null || true
-systemctl --user enable open-synapse.service openrazer-daemon.service
 echo "installed. The daemon starts with each graphical session; start it now with: systemctl --user restart open-synapse.service"

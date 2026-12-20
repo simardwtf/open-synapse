@@ -139,6 +139,7 @@ class AppContext(QObject):
         self.input_devices: tuple[InputDevice, ...] = ()
         self.engine: EngineStatus | None = None
         self._refreshing_devices = False
+        self._force_queued = False
         self._device_refresh_queued = False
         subscribe = getattr(client, "subscribe")
         # Client callbacks fire on the worker loop thread; hop to the Qt thread
@@ -213,9 +214,12 @@ class AppContext(QObject):
     def reconnect(self) -> None:
         self.start()
 
-    def refresh_devices(self) -> None:
+    def refresh_devices(self, force: bool = False) -> None:
+        """Reload the device list; ``force`` also asks the daemon to rediscover camera and audio."""
+
         if self._refreshing_devices:
             self._device_refresh_queued = True
+            self._force_queued = self._force_queued or force
             return
         self._refreshing_devices = True
 
@@ -229,19 +233,23 @@ class AppContext(QObject):
 
         def failed(error: Exception) -> None:
             self.devices_error = (
-                f"Unable to refresh devices: {_error_text(error)}. Check that the OpenRazer daemon is available."
+                f"Unable to refresh devices: {_error_text(error)}. Check that the open-synapse daemon is available."
             )
             self.devices_loaded = True
             self._finish_device_refresh()
             self.devicesFailed.emit(self.devices_error)
 
-        self.call(self.client.list_devices(), loaded, on_error=failed)  # type: ignore[attr-defined]
+        fetch = getattr(self.client, "refresh_devices", None) if force else None
+        if not callable(fetch):
+            fetch = self.client.list_devices  # type: ignore[attr-defined]
+        self.call(fetch(), loaded, on_error=failed)
 
     def _finish_device_refresh(self) -> None:
         self._refreshing_devices = False
         if self._device_refresh_queued:
             self._device_refresh_queued = False
-            self.refresh_devices()
+            force, self._force_queued = self._force_queued, False
+            self.refresh_devices(force)
 
     def refresh_profiles(self) -> None:
         if not self.has(BACKEND_PROFILES):

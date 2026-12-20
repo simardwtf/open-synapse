@@ -5,7 +5,7 @@ import copy
 import json
 import unittest
 
-from open_synapse.audio import AudioError, AudioState, LeviathanAudio
+from open_synapse.audio import AudioAmbiguousError, AudioError, AudioState, LeviathanAudio
 
 LEV = "alsa_output.usb-Razer_Razer_Leviathan_V2_X_000000000000000-01.analog-stereo"
 DEFAULT = "alsa_output.usb-SteelSeries_Arctis_Nova_Pro_Wireless-00.analog-stereo"
@@ -224,6 +224,46 @@ class AudioTests(unittest.TestCase):
 
         with self.assertRaises(AudioError):
             run(LeviathanAudio(junk).discover())
+
+
+class AmbiguityAndBalanceTests(unittest.TestCase):
+    def test_two_matching_sinks_raise_a_distinct_ambiguity_error(self):
+        fake = FakePactl()
+        dup = copy.deepcopy(fake.sinks[2])
+        dup["index"], dup["name"] = 2000, "other.leviathan"
+        fake.sinks.append(dup)
+        with self.assertRaises(AudioAmbiguousError):
+            run(LeviathanAudio(fake).discover())
+        self.assertEqual(fake.writes, [])
+
+    def test_discover_exposes_the_sink_serial_when_present(self):
+        fake = FakePactl()
+        fake.sinks[2]["properties"]["device.serial"] = "Razer_Leviathan_000123"
+        self.assertEqual(run(LeviathanAudio(fake).discover())[0]["serial"], "Razer_Leviathan_000123")
+        del fake.sinks[2]["properties"]["device.serial"]
+        self.assertIsNone(run(LeviathanAudio(fake).discover())[0]["serial"])
+
+    def test_volume_keeps_the_left_right_balance(self):
+        fake = FakePactl()
+        left, right = fake.sinks[2]["volume"]["front-left"], fake.sinks[2]["volume"]["front-right"]
+        left["value_percent"], right["value_percent"] = "40%", "20%"
+
+        async def go():
+            audio, path = await _setup(fake)
+            await audio.set_volume(path, 80)
+
+        run(go())
+        self.assertEqual(fake.writes[0][2:], ["80%", "40%"])
+
+    def test_equal_channels_use_a_single_value(self):
+        fake = FakePactl()
+
+        async def go():
+            audio, path = await _setup(fake)
+            await audio.set_volume(path, 30)
+
+        run(go())
+        self.assertEqual(fake.writes[0][2:], ["30%"])
 
 
 if __name__ == "__main__":

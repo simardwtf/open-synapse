@@ -333,6 +333,11 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(ae.choices, ("manual_mode", "aperture_priority_mode"))
         self.assertEqual(ae.value, "aperture_priority_mode")
 
+    def test_menu_default_outside_its_choices_is_dropped(self):
+        listed = parse_control_list(" auto_exposure = a\t( default: 3 values: a, b )\n")
+        self.assertEqual(listed["auto_exposure"].choices, ("a", "b"))
+        self.assertIsNone(listed["auto_exposure"].default)
+
     def test_non_allowlisted_lines_are_dropped(self):
         listed = parse_control_list(LIST_OUTPUT)
         for dropped in ("kiyo_pro_save", "preset", "color_preset", "pixelformat",

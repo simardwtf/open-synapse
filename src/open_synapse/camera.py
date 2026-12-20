@@ -380,7 +380,7 @@ def parse_control_list(text: str) -> dict[str, _Listed]:
                 listed[cid] = _Listed(
                     cid, TYPE_MENU,
                     raw_value if raw_value in choices else None,
-                    dm[1] if dm else None,
+                    dm[1] if dm and dm[1] in choices else None,
                     None, None, None, choices,
                     "readonly" in flags, "inactive" in flags,
                 )

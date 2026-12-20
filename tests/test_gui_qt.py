@@ -9,9 +9,10 @@ from collections.abc import Callable
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QPushButton
+from PySide6.QtGui import QWheelEvent
+from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QPushButton, QScrollArea
 
 from open_synapse.audio import LeviathanAudio
 from open_synapse.client import (
@@ -618,6 +619,119 @@ class CameraTabTests(_WindowTest):
         self.assertEqual(client.calls, [])
 
 
+def _wheel(widget: object, notches: int = -1) -> QWheelEvent:
+    event = QWheelEvent(
+        QPointF(6, 6), QPointF(6, 6), QPoint(0, 0), QPoint(0, 120 * notches),
+        Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False,
+    )
+    event.accept()
+    QApplication.sendEvent(widget, event)
+    return event
+
+
+def _scroll_area_of(widget: object) -> QScrollArea:
+    while widget is not None and not isinstance(widget, QScrollArea):
+        widget = widget.parentWidget()
+    assert widget is not None
+    return widget
+
+
+class ReviewFixTests(_WindowTest):
+    def many_controls(self, client: FakeClient, count: int = 18) -> None:
+        template = next(c for c in client._camera_controls if c["id"] == "brightness")
+        for index in range(count):
+            client._camera_controls.append(dict(template, id=f"extra_{index}", label=f"Extra control {index}"))
+
+    def test_wheel_over_unfocused_camera_editors_scrolls_the_page_and_never_writes(self) -> None:
+        client = FakeClient(peripherals=True)
+        self.many_controls(client)
+        window = self.open(client)
+        tab = self.device_tab(window, CAMERA_PATH, "CAMERA")
+        self.wait_for(lambda: tab.status_text == "Ready.")
+        self.settle(0.2)
+        area = _scroll_area_of(tab)
+        self.assertGreater(area.verticalScrollBar().maximum(), 0)
+        slider = tab.findChild(NeonSlider, "camera:contrast")
+        combo = tab.findChild(QComboBox, "camera:fov")
+        self.assertFalse(slider.hasFocus() or combo.hasFocus())
+        for editor in (slider, combo):
+            for notches in (-1, 1):
+                # An ignored wheel event is what lets Qt hand it to the scroll area.
+                self.assertFalse(_wheel(editor, notches).isAccepted())
+        self.settle(0.1)
+        self.assertEqual(self.calls(client, "set_camera_control"), [])
+        self.assertEqual(slider.value(), 32)
+        self.assertEqual(combo.currentIndex(), 0)
+        before = area.verticalScrollBar().value()
+        self.assertTrue(_wheel(area.viewport(), -3).isAccepted())
+        self.assertGreater(area.verticalScrollBar().value(), before)
+
+    def test_writing_auto_focus_refreshes_dependent_controls(self) -> None:
+        client = FakeClient(peripherals=True)
+        window = self.open(client)
+        tab = self.device_tab(window, CAMERA_PATH, "CAMERA")
+        self.wait_for(lambda: tab.status_text == "Ready.")
+        focus = tab.findChild(NeonSlider, "camera:focus_absolute")
+        self.assertFalse(focus.isEnabled())
+        tab.findChild(ToggleSwitch, "camera:auto_focus").click()
+        self.wait_for(lambda: tab.status_text == "Auto focus applied.")
+        self.assertTrue(focus.isEnabled())
+        self.assertNotIn("inactive", tab.row("focus_absolute").source.text())
+        self.assertTrue(tab.reload_button.isVisible())
+
+    def test_speaker_above_100_percent_loads_and_can_be_lowered(self) -> None:
+        client = FakeClient(peripherals=True)
+        client._audio["percent"] = 120
+        window = self.open(client)
+        tab = self.device_tab(window, AUDIO_ONLY_SPEAKER_PATH, "AUDIO")
+        slider = tab.findChild(NeonSlider, "audioVolume")
+        self.wait_for(lambda: slider.isEnabled())
+        self.assertEqual(slider.value(), 100)
+        self.assertEqual(tab.findChild(QLabel, "audioCurrent").text(), "Current  120%")
+        _drag(slider, 1.0, 0.5)
+        self.wait_for(lambda: tab.status_text == "Applied.")
+        self.assertEqual(self.calls(client, "set_audio_volume"), [("set_audio_volume", AUDIO_ONLY_SPEAKER_PATH, 50)])
+
+    def test_audio_tab_follows_external_changes_and_can_set_the_displayed_value_back(self) -> None:
+        client = FakeClient(peripherals=True)
+        window = self.open(client)
+        tab = self.device_tab(window, AUDIO_ONLY_SPEAKER_PATH, "AUDIO")
+        slider = tab.findChild(NeonSlider, "audioVolume")
+        self.wait_for(lambda: slider.isEnabled() and slider.value() == 55)
+        client._audio.update(percent=80, muted=True)  # changed from the desktop sound settings
+        window.ctx.refresh_devices()
+        self.wait_for(lambda: slider.value() == 80)
+        self.assertTrue(tab.findChild(ToggleSwitch, "audioMute").isChecked())
+        self.assertIn("Muted", tab.findChild(QLabel, "audioCurrent").text())
+        client._audio.update(percent=30, muted=False)
+        window.show_page("PROFILES")
+        window.show_page("DEVICES")  # showing the tab again re-reads the sink
+        self.wait_for(lambda: slider.value() == 30)
+        # Committing the number already on screen still writes (the confirmed value may be stale).
+        client._audio["percent"] = 90
+        _drag(slider, 0.3)
+        self.wait_for(lambda: self.calls(client, "set_audio_volume"))
+        self.assertEqual(self.calls(client, "set_audio_volume"), [("set_audio_volume", AUDIO_ONLY_SPEAKER_PATH, 30)])
+
+    def test_long_status_wraps_on_the_info_tab(self) -> None:
+        window = self.open(FakeClient(peripherals=True))
+        info = self.device_tab(window, AUDIO_ONLY_SPEAKER_PATH, "INFO")
+        status = next(l for l in info.findChildren(QLabel) if l.text().startswith("Lighting is unavailable"))
+        self.assertTrue(status.wordWrap())
+
+    def test_refresh_button_forces_rediscovery(self) -> None:
+        forced: list[int] = []
+
+        class Counting(FakeClient):
+            async def refresh_devices(self):  # noqa: ANN202
+                forced.append(1)
+                return await self.list_devices()
+
+        window = self.open(Counting(peripherals=True))
+        window.findChild(QPushButton, "refreshDevices").click()
+        self.wait_for(lambda: forced)
+
+
 class RealDaemonPathGuiTests(_WindowTest):
     """The GUI against the real AppClient, hub and strict service validation."""
 
@@ -640,8 +754,11 @@ class RealDaemonPathGuiTests(_WindowTest):
         window, world = self.open_world()
         tab = self.device_tab(window, self.path_of(window, "webcam"), "CAMERA")
         self.wait_for(lambda: tab.status_text == "Ready.")
-        _drag(tab.findChild(NeonSlider, "camera:brightness"), 0.5, 0.25)
+        brightness = tab.findChild(NeonSlider, "camera:brightness")
+        _drag(brightness, 0.5, 0.25)
         self.wait_for(lambda: tab.status_text == "Brightness applied.")
+        dragged = brightness.value()
+        self.assertAlmostEqual(dragged, 0.25 * 255, delta=3)
         tab.findChild(ToggleSwitch, "camera:hdr").click()
         self.wait_for(lambda: tab.status_text == "Hdr applied.")
         fov = tab.findChild(QComboBox, "camera:fov")
@@ -651,7 +768,7 @@ class RealDaemonPathGuiTests(_WindowTest):
         self.assertEqual(
             world.camera.writes,
             [
-                (CAMERA_BACKEND_PATH, "brightness", round(0.25 * 255)),
+                (CAMERA_BACKEND_PATH, "brightness", dragged),
                 (CAMERA_BACKEND_PATH, "hdr", True),
                 (CAMERA_BACKEND_PATH, "fov", "78"),
             ],
@@ -665,7 +782,7 @@ class RealDaemonPathGuiTests(_WindowTest):
         world.camera.error = busy_error()
         tab.findChild(ToggleSwitch, "camera:hdr").click()
         self.wait_for(lambda: "not applied" in tab.status_text)
-        self.assertIn("Razer Kiyo Pro: The camera is in use by another application", tab.status_text)
+        self.assertIn("Razer Kiyo Pro: The camera is busy (in use by another application)", tab.status_text)
         self.assertFalse(tab.findChild(ToggleSwitch, "camera:hdr").isChecked())
         self.assertEqual(tab.row("hdr").source.text(), "Unknown until applied")
 

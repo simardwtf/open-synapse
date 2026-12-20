@@ -26,6 +26,7 @@ class AudioTab(QWidget):
         self._state = state
         self._confirmed: AudioInfo | None = None
         self._busy = False
+        self._shown = False
         layout = vbox(self, spacing=16)
         box = panel(self)
         box_layout = vbox(box, margins=(24, 20, 24, 24), spacing=14)
@@ -56,7 +57,6 @@ class AudioTab(QWidget):
         self._status.setWordWrap(True)
         box_layout.addWidget(self._status)
         self._reload = button("Reload", box, name="audioReload", on_click=self.reload)
-        self._reload.hide()
         box_layout.addWidget(self._reload)
         layout.addWidget(box)
 
@@ -79,13 +79,26 @@ class AudioTab(QWidget):
         layout.addStretch()
 
         self._set_enabled(False)
+        ctx.devicesChanged.connect(self._devices_changed)
         self.reload()
 
     # -- loading -------------------------------------------------------------
 
+    def showEvent(self, event: object) -> None:
+        super().showEvent(event)  # type: ignore[arg-type]
+        if self._shown:
+            self.reload()  # the desktop may have changed volume or mute meanwhile
+        self._shown = True
+
+    def _devices_changed(self) -> None:
+        if self.isVisible():
+            self.reload()
+
     def reload(self) -> None:
-        self._reload.hide()
-        self._status.setText("Loading…")
+        if self._busy:
+            return
+        if self._confirmed is None:
+            self._status.setText("Loading…")
         self._ctx.call(
             self._ctx.client.get_audio(self._state.path),  # type: ignore[attr-defined]
             self._loaded,
@@ -95,22 +108,24 @@ class AudioTab(QWidget):
 
     def _loaded(self, result: object) -> None:
         assert isinstance(result, AudioInfo)
+        if self._busy:
+            return  # a write is in flight; its reply is newer
         self._show(result)
         self._status.setText("Ready.")
         self._set_enabled(True)
 
     def _load_failed(self, error: Exception) -> None:
         self._current.setText("Unavailable")
+        if self._busy:
+            return
+        self._confirmed = None
         self._status.setText(f"Sound controls are unavailable: {error}")
-        self._reload.show()
         self._set_enabled(False)
 
     # -- writes ----------------------------------------------------------------
 
     def _commit_volume(self) -> None:
         percent = self._volume.value()
-        if self._confirmed is not None and percent == self._confirmed.percent:
-            return
         self._write(self._ctx.client.set_audio_volume(self._state.path, percent), f"Setting volume to {percent}%…")  # type: ignore[attr-defined]
 
     def _commit_mute(self, muted: bool) -> None:
@@ -143,7 +158,7 @@ class AudioTab(QWidget):
 
     def _show(self, info: AudioInfo) -> None:
         self._confirmed = info
-        self._volume.setValue(info.percent)
+        self._volume.setValue(min(info.percent, 100))
         self._mute.setChecked(info.muted)
         self._current.setText(f"Current  {info.percent}%" + (" · Muted" if info.muted else ""))
 

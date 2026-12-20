@@ -29,6 +29,8 @@ from open_synapse.peripherals import (
     CAMERA_PATH_PREFIX,
     STATUS_AMBIGUOUS,
     STATUS_NO_LIGHTING,
+    STATUS_SERIAL_MISMATCH,
+    STATUS_UNCONFIRMED,
 )
 from peripheral_support import (
     AUDIO_BACKEND_PATH,
@@ -69,7 +71,7 @@ class MergeRuleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(tabs(speakers[0]), ("AUDIO", "LIGHTING", "INFO"))
         self.assertIn("audio_controls", speakers[0]["capabilities"])
         self.assertIn("hardware_lighting", speakers[0]["capabilities"])
-        self.assertNotIn("status", speakers[0])
+        self.assertEqual(speakers[0]["status"], STATUS_UNCONFIRMED)  # no serial on the sink to confirm
         # Audio writes go through the OpenRazer entry's path to the one matching sink.
         state = json.loads(await w.manager.call_set_audio_volume(LEVIATHAN_RAZER, 30))
         self.assertEqual(state, {"muted": False, "percent": 30})
@@ -115,12 +117,13 @@ class MergeRuleTests(unittest.IsolatedAsyncioTestCase):
         pactl = FakePactl()
         pactl.sinks.append(_sink(2001, "alsa_output.usb-Razer_second.analog-stereo", "0x1532", "0x054a", 20))
         w = world(leviathan(), pactl=pactl, camera=FakeCamera(discover=[]))
-        # LeviathanAudio refuses to guess between two sinks, so it reports none; the
-        # entry says the sound output is unavailable rather than attaching either.
+        # LeviathanAudio refuses to guess between two sinks: the OpenRazer entry says so
+        # and neither sink is attached or offered as a card.
         devices = await w.devices()
         self.assertEqual(len(w.by_kind(devices, "speaker")), 1)
         self.assertNotIn("audio_controls", devices[0]["capabilities"])
-        self.assertIn("no matching sound output", devices[0]["status"])
+        self.assertEqual(devices[0]["status"], STATUS_AMBIGUOUS)
+        self.assertEqual(pactl.writes, [])
         # With a backend that does report two endpoints the merge rule also refuses to pick.
         class TwoEndpoints:
             async def discover(self):  # noqa: ANN202
@@ -200,7 +203,7 @@ class BackendFailureTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(DBusError) as raised:
             await w.manager.call_set_camera_control(camera_path, "brightness", "10")
         self.assertEqual(raised.exception.type, ERROR_FAILED)
-        self.assertEqual(raised.exception.text, "Razer Kiyo Pro: The camera is in use by another application. Close it and try again.")
+        self.assertEqual(raised.exception.text, "Razer Kiyo Pro: The camera is busy (in use by another application).")
         # The speaker is unaffected by the camera failure.
         self.assertEqual(json.loads(await w.manager.call_get_audio(speaker_path))["percent"], 45)
 
@@ -216,17 +219,120 @@ class BackendFailureTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(DBusError) as raised:
             await w.manager.call_set_audio_muted(path, True)
         self.assertEqual(raised.exception.type, ERROR_FAILED)
-        self.assertIn("Connection terminated", raised.exception.text)
-        self.assertIn("Leviathan", raised.exception.text)
+        self.assertTrue(raised.exception.text.endswith(": The sound server rejected the request."))
+        self.assertNotIn("Connection terminated", raised.exception.text)
 
     async def test_backend_discovery_is_throttled_between_polls(self) -> None:
         camera = FakeCamera()
-        clock = iter([0.0, 1.0, 2.0, 6.0])
+        now = [0.0]
         w = World(FakeRazer(keyboard()), camera, None, discovery_interval=5.0)
-        w.hub._clock = lambda: next(clock)
-        for _ in range(4):
+        w.hub._clock = lambda: now[0]
+        for tick in (0.0, 1.0, 2.0):
+            now[0] = tick
             await w.hub.list_devices()
+            await w.hub._task
+        self.assertEqual(camera.discover_calls, 1)
+        now[0] = 6.0
+        await w.hub.list_devices()
+        await w.hub._task
         self.assertEqual(camera.discover_calls, 2)
+
+    async def test_slow_backend_never_delays_openrazer_devices_or_other_backends(self) -> None:
+        import asyncio
+
+        release = asyncio.Event()
+
+        class Slow(FakeCamera):
+            started = 0
+
+            async def discover(self):  # noqa: ANN202
+                Slow.started += 1
+                await release.wait()
+                return await super().discover()
+
+        w = World(FakeRazer(keyboard(), leviathan()), Slow(), LeviathanAudio(FakePactl()))
+        w.hub._first_wait = 0.05
+        started = asyncio.get_running_loop().time()
+        first = await w.devices()
+        self.assertLess(asyncio.get_running_loop().time() - started, 1.0)
+        self.assertEqual(sorted(str(d["path"]) for d in first), sorted([KEYBOARD, LEVIATHAN_RAZER]))
+        self.assertIn("audio_controls", next(d for d in first if d["path"] == LEVIATHAN_RAZER)["capabilities"])
+        # Later polls do not wait for the stuck camera either (and do not start a second discovery).
+        started = asyncio.get_running_loop().time()
+        await w.devices()
+        self.assertLess(asyncio.get_running_loop().time() - started, 0.5)
+        self.assertEqual(Slow.started, 1)
+        release.set()
+        await w.hub._task
+        self.assertEqual(len(w.by_kind(await w.devices(), "webcam")), 1)
+
+    async def test_rediscover_forces_a_fresh_scan(self) -> None:
+        camera = FakeCamera()
+        w = World(FakeRazer(keyboard()), camera, None, discovery_interval=3600.0)
+        await w.devices()
+        self.assertEqual(camera.discover_calls, 1)
+        await w.devices()
+        self.assertEqual(camera.discover_calls, 1)
+        camera.snapshots.clear()
+        payload = json.loads(await w.manager.call_refresh_devices())
+        self.assertEqual(camera.discover_calls, 2)
+        self.assertEqual([d["path"] for d in payload], [KEYBOARD])
+
+    async def test_failed_backend_text_never_carries_device_paths_or_raw_output(self) -> None:
+        w = world(keyboard(), leviathan())
+        devices = await w.devices()
+        camera_path = w.by_kind(devices, "webcam")[0]["path"]
+        raw = "Permission denied opening the camera: ERROR:root:os.open(/dev/v4l/by-id/usb-Razer_Kiyo)"
+        w.camera.error = CameraError("permission_denied", raw)
+        with self.assertRaises(DBusError) as raised:
+            await w.manager.call_get_camera_controls(camera_path)
+        self.assertEqual(raised.exception.text, "Razer Kiyo Pro: Permission denied opening the camera.")
+        w.camera.error = CameraError("failed", "helper said /home/u/.local/share/x exploded")
+        with self.assertRaises(DBusError) as raised:
+            await w.manager.call_get_camera_controls(camera_path)
+        self.assertNotIn("/home", raised.exception.text)
+
+
+class NamesAndOrderTests(unittest.IsolatedAsyncioTestCase):
+    async def test_blank_peripheral_names_fall_back_and_never_break_the_refresh(self) -> None:
+        pactl = FakePactl()
+        pactl.sinks[2]["description"] = "   "
+        camera = FakeCamera()
+        camera.snapshots[0]["name"] = " \t "
+        devices = await world(keyboard(), pactl=pactl, camera=camera).devices()
+        self.assertEqual(sorted(str(d["name"]) for d in devices if d.get("kind")), ["Razer Kiyo Pro", "Razer Leviathan V2 X"])
+
+    async def test_openrazer_devices_come_first(self) -> None:
+        devices = await world(keyboard(), leviathan()).devices()
+        paths = [str(d["path"]) for d in devices]
+        self.assertTrue(paths[0].startswith("/org/razer/"))
+        self.assertTrue(all(p.startswith("/net/it247/") for p in paths[2:]) or len(paths) == 3)
+        self.assertEqual(paths[:2], sorted(paths[:2]))
+        self.assertTrue(paths[-1].startswith("/net/it247/"))
+
+
+class SerialIdentityTests(unittest.IsolatedAsyncioTestCase):
+    async def test_matching_serials_merge_without_a_caveat(self) -> None:
+        pactl = FakePactl()
+        pactl.sinks[2]["properties"]["device.serial"] = "Razer_Leviathan_V2_X_" + str(leviathan()["serial"])
+        w = world(leviathan(), pactl=pactl, camera=FakeCamera(discover=[]))
+        devices = await w.devices()
+        self.assertEqual(len(devices), 1)
+        self.assertIn("audio_controls", devices[0]["capabilities"])
+        self.assertNotIn("status", devices[0])
+
+    async def test_contradicting_serials_never_merge_or_cross_route(self) -> None:
+        pactl = FakePactl()
+        pactl.sinks[2]["properties"]["device.serial"] = "SOMEONE-ELSES-SPEAKER-0042"
+        w = world(leviathan(), pactl=pactl, camera=FakeCamera(discover=[]))
+        devices = await w.devices()
+        razer = next(d for d in devices if d["path"] == LEVIATHAN_RAZER)
+        standalone = next(d for d in devices if str(d["path"]).startswith(AUDIO_PATH_PREFIX))
+        self.assertNotIn("audio_controls", razer["capabilities"])
+        self.assertEqual((razer["status"], standalone["status"]), (STATUS_SERIAL_MISMATCH, STATUS_SERIAL_MISMATCH))
+        with self.assertRaises(DBusError):
+            await w.manager.call_set_audio_volume(LEVIATHAN_RAZER, 10)
+        self.assertEqual(pactl.writes, [])
 
 
 class ServiceValidationTests(unittest.IsolatedAsyncioTestCase):
@@ -363,6 +469,20 @@ class TypedClientTests(unittest.IsolatedAsyncioTestCase):
         applied = await self.client.set_camera_control(self.camera, "hdr", True)
         self.assertEqual((applied.value, applied.value_source), (True, "last_applied"))
 
+    async def test_refresh_devices_asks_the_daemon_to_rediscover(self) -> None:
+        before = self.w.camera.discover_calls
+        devices = await self.client.refresh_devices()
+        self.assertEqual(self.w.camera.discover_calls, before + 1)
+        self.assertEqual(len(devices), 3)
+
+    async def test_volume_above_100_percent_is_reported_and_can_be_lowered(self) -> None:
+        for sink in self.w.audio._runner.sinks:  # type: ignore[attr-defined]
+            if sink["properties"]["device.product.id"] == "0x054a":
+                for channel in sink["volume"].values():
+                    channel["value_percent"] = "120%"
+        self.assertEqual(await self.client.get_audio(self.speaker), AudioInfo(120, False))
+        self.assertEqual(await self.client.set_audio_volume(self.speaker, 50), AudioInfo(50, False))
+
     async def test_audio_is_typed_and_writes_round_trip(self) -> None:
         self.assertEqual(await self.client.get_audio(self.speaker), AudioInfo(45, False))
         self.assertEqual(await self.client.set_audio_volume(self.speaker, 20), AudioInfo(20, False))
@@ -382,7 +502,7 @@ class TypedClientTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ClientError, "0 through 100"):
             await self.client.set_audio_volume(self.speaker, 120)
         self.w.camera.error = busy_error()
-        with self.assertRaisesRegex(ClientError, "Razer Kiyo Pro: The camera is in use"):
+        with self.assertRaisesRegex(ClientError, "Razer Kiyo Pro: The camera is busy"):
             await self.client.set_camera_control(self.camera, "brightness", 5)
 
     async def test_older_daemon_without_the_methods_is_reported_as_unavailable(self) -> None:
@@ -425,7 +545,7 @@ class TypedClientTests(unittest.IsolatedAsyncioTestCase):
                 client._manager = Stub(payload)
                 with self.assertRaises(ClientError):
                     await client.get_camera_controls("/x")
-        for payload in ('{"percent":101,"muted":false}', '{"percent":true,"muted":false}', '{"percent":5}', "[]"):
+        for payload in ('{"percent":-1,"muted":false}', '{"percent":true,"muted":false}', '{"percent":5}', "[]"):
             with self.subTest(payload=payload):
                 client._manager = Stub(payload)
                 with self.assertRaises(ClientError):

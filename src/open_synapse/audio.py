@@ -31,6 +31,10 @@ class AudioError(RuntimeError):
     """Speaker-scoped audio failure (missing pactl, not connected, stale, ambiguous)."""
 
 
+class AudioAmbiguousError(AudioError):
+    """More than one sink matches the Leviathan identity; nothing is guessed."""
+
+
 @dataclass(frozen=True, slots=True)
 class AudioState:
     percent: int
@@ -86,6 +90,12 @@ def _state(sink: Mapping[str, object]) -> AudioState:
     return AudioState(_percent(sink), muted)
 
 
+def _serial(sink: Mapping[str, object]) -> str | None:
+    props = sink.get("properties")
+    serial = props.get("device.serial") if isinstance(props, Mapping) else None
+    return serial if isinstance(serial, str) and serial.strip() else None
+
+
 def _is_leviathan(sink: object) -> bool:
     if not isinstance(sink, Mapping):
         return False
@@ -95,6 +105,28 @@ def _is_leviathan(sink: object) -> bool:
         and props.get("device.vendor.id") == VENDOR_ID
         and props.get("device.product.id") == PRODUCT_ID
     )
+
+
+def _volume_args(sink: Mapping[str, object], percent: int) -> list[str]:
+    """Target percent for the loudest channel, keeping the left/right balance.
+
+    Equal channels (the usual case) get one value; unequal ones get one scaled
+    value per channel in the order pactl reported them.
+    """
+
+    volume = sink.get("volume")
+    channels: list[int] = []
+    if isinstance(volume, Mapping):
+        for channel in volume.values():
+            text = channel.get("value_percent") if isinstance(channel, Mapping) else None
+            match = re.fullmatch(r"\s*(\d+)%\s*", text) if isinstance(text, str) else None
+            if match is None:
+                return [f"{percent}%"]
+            channels.append(int(match.group(1)))
+    loudest = max(channels, default=0)
+    if len(set(channels)) <= 1 or loudest == 0:
+        return [f"{percent}%"]
+    return [f"{round(value * percent / loudest)}%" for value in channels]
 
 
 class LeviathanAudio:
@@ -141,7 +173,9 @@ class LeviathanAudio:
                 self._known.clear()
                 raise
             self._known.clear()
-            if len(matches) != 1:
+            if len(matches) > 1:
+                raise AudioAmbiguousError("more than one Leviathan V2 X sink matches; refusing to guess")
+            if not matches:
                 return []
             sink = matches[0]
             name, index = self._identity(sink)
@@ -154,6 +188,7 @@ class LeviathanAudio:
                     "name": str(sink.get("description") or "Razer Leviathan V2 X"),
                     "percent": state.percent,
                     "muted": state.muted,
+                    "serial": _serial(sink),
                 }
             ]
 
@@ -175,8 +210,8 @@ class LeviathanAudio:
         if isinstance(percent, bool) or not isinstance(percent, int) or not 0 <= percent <= 100:
             raise AudioError("volume must be an integer from 0 to 100")
         async with self._lock:
-            name, _ = await self._resolve(path)
-            await self._runner(["set-sink-volume", name, f"{percent}%"])
+            name, sink = await self._resolve(path)
+            await self._runner(["set-sink-volume", name, *_volume_args(sink, percent)])
             return await self._readback(path)
 
     async def set_muted(self, path: str, muted: bool) -> AudioState:

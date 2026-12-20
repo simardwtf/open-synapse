@@ -40,7 +40,9 @@ interface instead; see **Speaker and camera** below.
 ## Development install
 
 Requirements: Python 3.12 or later, a running OpenRazer daemon on the user
-D-Bus, and a graphical session for the Qt interface.
+D-Bus, and a graphical session for the Qt interface. The speaker tab needs
+`pactl` (`pulseaudio-utils`, which works with `pipewire-pulse`); the camera tab
+needs `git` once at install time to fetch its helper.
 
 ```bash
 python3 -m venv .venv
@@ -90,15 +92,21 @@ Two extra device pages are shown only when their device is found.
 
 - **Audio** (Razer Leviathan V2 X, USB `1532:054a`): a 0-100 % volume slider and a
   mute switch for that speaker's PipeWire/PulseAudio output. The slider writes
-  once when you release it. Volume and mute follow your desktop sound settings;
+  once when you release it; a level above 100 % set elsewhere is shown as is
+  and can be lowered here. The tab re-reads the sink whenever it is shown or the
+  device list is refreshed. Volume and mute follow your desktop sound settings;
   the app only changes this speaker's sink and never changes the default output
   device. There is no hardware equaliser, so there are no EQ controls.
 - **Speaker lighting** needs the separately staged OpenRazer driver for the
   Leviathan. Until OpenRazer lists the speaker, the card shows Audio and Info
   only, with a note that lighting is unavailable. Once OpenRazer publishes it,
-  the same card gains the existing Lighting tab (never a second card). If more
-  than one speaker or sound output matches, they are listed separately and the
-  card says so; writes are never routed between them.
+  the same card gains the existing Lighting tab (never a second card). The two
+  are joined only when exactly one OpenRazer entry and exactly one sound output
+  match the USB ID and their serials do not contradict each other; when the sound
+  output reports no serial, the card says it was matched by USB ID only. If more
+  than one sound output matches, none is attached and the card says so. If
+  OpenRazer lists several speakers, or the serials differ, the entries stay
+  separate and writes are never routed from one to the other.
 - **Camera** (Razer Kiyo Pro, USB `1532:0e05`): the camera's brightness, contrast
   and other standard controls with the hardware's own ranges, plus the Kiyo's HDR,
   field-of-view and autofocus-mode settings. Standard controls are read back

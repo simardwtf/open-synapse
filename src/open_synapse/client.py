@@ -469,7 +469,7 @@ def parse_audio(payload: str) -> AudioInfo:
 
     data = _mapping(_decode(payload, "audio state"), "audio state")
     percent = data.get("percent")
-    if isinstance(percent, bool) or not isinstance(percent, int) or not 0 <= percent <= 100:
+    if isinstance(percent, bool) or not isinstance(percent, int) or percent < 0:
         raise ClientError("open-synapse daemon returned invalid volume.")
     return AudioInfo(percent=percent, muted=_bool(data.get("muted"), "mute flag"))
 
@@ -646,6 +646,17 @@ class AppClient(_Listeners):
         if self._devices is None:
             return ()
         return tuple(await self._devices.list_devices())
+
+    async def refresh_devices(self) -> tuple[Mapping[str, object], ...]:
+        """Ask the daemon to rediscover camera/audio first, then return the devices.
+
+        Falls back to the cached list for a daemon without ``RefreshDevices``.
+        """
+
+        if self._manager is None or getattr(self._manager, "call_refresh_devices", None) is None:
+            return await self.list_devices()
+        decoded = _list(_decode(await self._call_manager("refresh_devices"), "device list"), "device list")
+        return tuple(dict(_mapping(item, "device")) for item in decoded)
 
     async def set_dpi(self, path: str, dpi_x: int, dpi_y: int) -> None:
         if not self.can_set_dpi:
@@ -1166,6 +1177,9 @@ class FakeClient(_Listeners):
                 return device
         raise ClientError(f"Unknown device {path}.")
 
+    async def refresh_devices(self) -> tuple[Mapping[str, object], ...]:
+        return await self.list_devices()
+
     async def set_dpi(self, path: str, dpi_x: int, dpi_y: int) -> None:
         await self._tick()
         self.calls.append(("set_dpi", path, dpi_x, dpi_y))
@@ -1230,6 +1244,10 @@ class FakeClient(_Listeners):
         if control["read_only"] or control["inactive"]:
             raise ClientError(f"{control['label']} cannot be changed right now.")
         control["value"] = value
+        if control_id == "auto_focus":
+            for other in self._camera_controls:
+                if other["id"] == "focus_absolute":
+                    other["inactive"] = bool(value)
         if control["value_source"] == "unknown":
             control["value_source"] = "last_applied"
         return parse_camera_control(json.dumps(control))

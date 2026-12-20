@@ -100,6 +100,7 @@ class InfoTab(QWidget):
         for row, detail in enumerate(state.identity):
             grid.addWidget(theme.label(detail.label, "small", box), row, 0)
             value = theme.label(detail.value, "body", box, upper=False)
+            value.setWordWrap(True)
             value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             grid.addWidget(value, row, 1)
         grid.setColumnStretch(1, 1)
@@ -286,7 +287,7 @@ class DevicesPage(QWidget):
         self._tiles_layout = vbox(tiles_host, spacing=10)
         self._tiles_layout.addStretch()
         rail_layout.addWidget(_scroll(tiles_host, rail), 1)
-        self._refresh = button("Refresh devices", rail, name="refreshDevices", on_click=ctx.refresh_devices)
+        self._refresh = button("Refresh devices", rail, name="refreshDevices", on_click=lambda: ctx.refresh_devices(force=True))
         rail_layout.addWidget(self._refresh)
         layout.addWidget(rail)
         self._group = QButtonGroup(self)
@@ -347,7 +348,7 @@ class DevicesPage(QWidget):
                 self.detail.deleteLater()
                 self.detail = None
             self._selected = None
-            self._show_message("No devices found", "Connect a supported Razer device and refresh. Devices appear here once the OpenRazer daemon detects them.")
+            self._show_message("No devices found", "Connect a supported Razer device and refresh. Devices appear here once the daemon detects them.")
             return
         if self._selected in paths:
             entry = self._ctx.device(self._selected)  # type: ignore[arg-type]

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QComboBox, QPushButton, QWidget
 
 from ..client import CameraControlInfo
@@ -19,6 +19,30 @@ _SOURCE_TEXT = {
 _NOT_SET = "— not set —"
 
 
+class _GuardedSlider(NeonSlider):
+    """Wheel notches only move the slider once it has focus; otherwise the page scrolls."""
+
+    def wheelEvent(self, event: object) -> None:
+        if self.hasFocus():
+            super().wheelEvent(event)
+        else:
+            event.ignore()  # type: ignore[attr-defined]
+
+
+class _GuardedCombo(QComboBox):
+    """Wheel notches only change the choice once the box has focus."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+    def wheelEvent(self, event: object) -> None:
+        if self.hasFocus():
+            super().wheelEvent(event)
+        else:
+            event.ignore()  # type: ignore[attr-defined]
+
+
 class _ControlRow(QWidget):
     """One control.  Emits ``commit`` once per user interaction, never per drag tick."""
 
@@ -30,7 +54,9 @@ class _ControlRow(QWidget):
         self._toggle: ToggleSwitch | None = None
         layout = hbox(self, spacing=16)
         caption = theme.label(info.label, "small", self)
-        caption.setFixedWidth(150)
+        caption.setFixedWidth(230)
+        caption.setWordWrap(True)
+        caption.setToolTip(info.label)
         layout.addWidget(caption)
         self.editor = self._build_editor(info)
         layout.addWidget(self.editor, 1)
@@ -47,7 +73,7 @@ class _ControlRow(QWidget):
         if info.type == "integer":
             assert info.min is not None and info.max is not None
             start = info.value if isinstance(info.value, int) else info.default
-            slider = NeonSlider(
+            slider = _GuardedSlider(
                 info.min,
                 info.max,
                 info.min if not isinstance(start, int) else start,
@@ -66,7 +92,7 @@ class _ControlRow(QWidget):
             holder_layout.addWidget(toggle)
             holder_layout.addStretch()
             return holder
-        combo = QComboBox(self)
+        combo = _GuardedCombo(self)
         combo.setObjectName(name)
         combo.setAccessibleName(info.label)
         combo.addItem(_NOT_SET, None)
@@ -145,7 +171,6 @@ class CameraTab(QWidget):
         self._status.setWordWrap(True)
         self._box_layout.addWidget(self._status)
         self._reload = button("Reload", self._box, name="cameraReload", on_click=self.reload)
-        self._reload.hide()
         self._box_layout.addWidget(self._reload)
         layout.addWidget(self._box)
 
@@ -167,7 +192,8 @@ class CameraTab(QWidget):
     # -- loading -------------------------------------------------------------
 
     def reload(self) -> None:
-        self._reload.hide()
+        if self._busy:
+            return
         self._status.setText("Loading…")
         self._ctx.call(
             self._ctx.client.get_camera_controls(self._state.path),  # type: ignore[attr-defined]
@@ -193,7 +219,6 @@ class CameraTab(QWidget):
 
     def _load_failed(self, error: Exception) -> None:
         self._status.setText(f"Camera controls are unavailable: {error}")
-        self._reload.show()
 
     # -- writes ----------------------------------------------------------------
 
@@ -215,11 +240,32 @@ class CameraTab(QWidget):
 
     def _applied(self, control_id: str, result: object) -> None:
         assert isinstance(result, CameraControlInfo)
+        self._rows[control_id].apply(result)
+        # Writing one control can enable, disable or change others (auto focus ->
+        # focus), so re-read the whole list and show the daemon's current state.
+        label = result.label
+        self._ctx.call(
+            self._ctx.client.get_camera_controls(self._state.path),  # type: ignore[attr-defined]
+            lambda controls: self._refreshed(label, controls),
+            owner=self,
+            on_error=lambda error: self._refresh_failed(label, error),
+        )
+
+    def _refreshed(self, label: str, result: object) -> None:
+        controls = tuple(result)  # type: ignore[arg-type]
         self._busy = False
-        row = self._rows[control_id]
-        row.apply(result)
-        self._status.setText(f"{result.label} applied.")
+        if [info.id for info in controls] == list(self._rows):
+            for info in controls:
+                self._rows[info.id].apply(info)
+            self._unlock()
+        else:
+            self._loaded(controls)
+        self._status.setText(f"{label} applied.")
+
+    def _refresh_failed(self, label: str, error: Exception) -> None:
+        self._busy = False
         self._unlock()
+        self._status.setText(f"{label} applied, but the other controls could not be refreshed: {error}")
 
     def _write_failed(self, control_id: str, error: Exception) -> None:
         self._busy = False
