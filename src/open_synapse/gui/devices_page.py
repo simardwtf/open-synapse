@@ -9,11 +9,15 @@ from PySide6.QtGui import QPainter, QPaintEvent
 from PySide6.QtWidgets import QButtonGroup, QGridLayout, QLabel, QScrollArea, QStackedWidget, QWidget
 
 from . import art, theme
+from .audio_tab import AudioTab
+from .camera_tab import CameraTab
 from .context import AppContext
 from .customize_tab import CustomizeTab
 from .lighting_tab import LightingTab
 from .performance_tab import PerformanceTab
 from .state import (
+    TAB_AUDIO,
+    TAB_CAMERA,
     TAB_CUSTOMIZE,
     TAB_INFO,
     TAB_LIGHTING,
@@ -211,6 +215,10 @@ class DeviceDetail(QWidget):
     def _create(self, tab: str) -> QWidget:
         if tab == TAB_CUSTOMIZE:
             return CustomizeTab(self._ctx, self.state, self)
+        if tab == TAB_AUDIO:
+            return AudioTab(self._ctx, self.state, self)
+        if tab == TAB_CAMERA:
+            return CameraTab(self._ctx, self.state, self)
         if tab == TAB_LIGHTING:
             return LightingTab(self._ctx, self.state, self)
         if tab == TAB_PERFORMANCE:
@@ -344,6 +352,9 @@ class DevicesPage(QWidget):
         if self._selected in paths:
             entry = self._ctx.device(self._selected)  # type: ignore[arg-type]
             if entry is not None and self.detail is not None:
+                if entry[0].tabs != self.detail.state.tabs:
+                    self.select_device(self._selected)
+                    return
                 self.detail.update_state(entry[0])
             return
         self.select_device(paths[0])

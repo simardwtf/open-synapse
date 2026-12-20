@@ -92,6 +92,10 @@ def draw_device(painter: QPainter, rect: QRectF, kind: str, accent: QColor | Non
         _draw_mouse(painter, rect, accent)
     elif kind == "dock":
         _draw_dock(painter, rect, accent)
+    elif kind == "speaker":
+        _draw_speaker(painter, rect, accent)
+    elif kind == "webcam":
+        _draw_webcam(painter, rect, accent)
     else:
         _draw_generic(painter, rect, accent)
     painter.restore()
@@ -260,6 +264,82 @@ def _draw_dock(painter: QPainter, rect: QRectF, accent: QColor) -> None:
     painter.setPen(_pen("#555555", 1.0))
     painter.setBrush(Qt.BrushStyle.NoBrush)
     painter.drawEllipse(inner)
+
+
+def _draw_speaker(painter: QPainter, rect: QRectF, accent: QColor) -> None:
+    """Front view of a desktop soundbar: grille, two drivers and a light strip."""
+
+    body = _fit(rect, 4.6)
+    glow(painter, QPointF(body.center().x(), body.bottom()), body.width() * 0.5, accent, 80)
+    shade = QLinearGradient(body.topLeft(), body.bottomLeft())
+    shade.setColorAt(0, QColor("#2c2c2c"))
+    shade.setColorAt(1, QColor("#151515"))
+    painter.setBrush(QBrush(shade))
+    painter.setPen(_pen("#454545", 1.0))
+    radius = body.height() * 0.28
+    painter.drawRoundedRect(body, radius, radius)
+    # Perforated grille between the drivers.
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor("#3a3a3a"))
+    driver = body.height() * 0.62
+    left = body.left() + body.height() * 0.2
+    right = body.right() - body.height() * 0.2 - driver
+    columns = 22
+    gap = (right - (left + driver)) / columns
+    dot = max(1.0, body.height() * 0.045)
+    for column in range(1, columns):
+        for row in range(4):
+            painter.drawEllipse(
+                QPointF(left + driver + column * gap, body.top() + body.height() * (0.24 + row * 0.17)),
+                dot,
+                dot,
+            )
+    # Drivers.
+    for x in (left, right):
+        cone = QRectF(x, body.center().y() - driver / 2 - body.height() * 0.04, driver, driver)
+        painter.setPen(_pen("#555555", 1.0))
+        painter.setBrush(QColor("#101010"))
+        painter.drawEllipse(cone)
+        painter.setBrush(QColor("#232323"))
+        painter.drawEllipse(cone.adjusted(driver * 0.2, driver * 0.2, -driver * 0.2, -driver * 0.2))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(accent)
+        painter.drawEllipse(cone.center(), driver * 0.07, driver * 0.07)
+    # Light strip along the bottom edge.
+    strip = QRectF(body.left() + body.height() * 0.45, body.bottom() - body.height() * 0.13, body.width() - body.height() * 0.9, max(2.0, body.height() * 0.05))
+    painter.setBrush(accent)
+    painter.drawRoundedRect(strip, strip.height() / 2, strip.height() / 2)
+
+
+def _draw_webcam(painter: QPainter, rect: QRectF, accent: QColor) -> None:
+    """Monitor-clip webcam: rounded housing, concentric lens and status LED."""
+
+    body = _fit(rect, 1.7)
+    glow(painter, QPointF(body.center().x(), body.bottom()), body.width() * 0.45, accent, 55)
+    clip = QRectF(body.center().x() - body.width() * 0.16, body.bottom() - body.height() * 0.18, body.width() * 0.32, body.height() * 0.18)
+    painter.setPen(_pen("#3e3e3e", 1.0))
+    painter.setBrush(QColor("#161616"))
+    painter.drawRoundedRect(clip, 2, 2)
+    housing = QRectF(body.left(), body.top(), body.width(), body.height() * 0.84)
+    shade = QLinearGradient(housing.topLeft(), housing.bottomLeft())
+    shade.setColorAt(0, QColor("#2e2e2e"))
+    shade.setColorAt(1, QColor("#171717"))
+    painter.setBrush(QBrush(shade))
+    painter.setPen(_pen("#454545", 1.0))
+    painter.drawRoundedRect(housing, housing.height() * 0.3, housing.height() * 0.3)
+    centre = housing.center()
+    lens = housing.height() * 0.36
+    for factor, fill in ((1.0, "#0b0b0b"), (0.74, "#1c1c1c"), (0.5, "#06090d"), (0.2, "#1a2b33")):
+        painter.setPen(_pen("#505050", 1.0) if factor == 1.0 else Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(fill))
+        painter.drawEllipse(centre, lens * factor, lens * factor)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(255, 255, 255, 70))
+    painter.drawEllipse(QPointF(centre.x() - lens * 0.16, centre.y() - lens * 0.18), lens * 0.08, lens * 0.08)
+    led = QPointF(housing.right() - housing.height() * 0.2, housing.top() + housing.height() * 0.22)
+    glow(painter, led, housing.height() * 0.12, accent, 140)
+    painter.setBrush(accent)
+    painter.drawEllipse(led, housing.height() * 0.035, housing.height() * 0.035)
 
 
 def _draw_generic(painter: QPainter, rect: QRectF, accent: QColor) -> None:

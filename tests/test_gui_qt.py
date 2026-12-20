@@ -11,14 +11,27 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QComboBox, QPushButton
+from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QPushButton
 
-from open_synapse.client import BACKEND_PROFILES, DOCK_PATH, KEYBOARD_PATH, MOUSE_PATH, FakeClient
+from open_synapse.audio import LeviathanAudio
+from open_synapse.client import (
+    AUDIO_ONLY_SPEAKER_PATH,
+    BACKEND_PROFILES,
+    CAMERA_PATH,
+    DOCK_PATH,
+    KEYBOARD_PATH,
+    MOUSE_PATH,
+    FakeClient,
+)
 from open_synapse.gui import OpenRazerWindow
+from open_synapse.gui.audio_tab import AudioTab
+from open_synapse.gui.camera_tab import CameraTab
 from open_synapse.gui.customize_tab import CustomizeTab
 from open_synapse.gui.lighting_tab import LightingTab
 from open_synapse.gui.macros_page import MacrosPage
-from open_synapse.gui.widgets import UnavailableState
+from open_synapse.gui.widgets import NeonSlider, ToggleSwitch, UnavailableState
+from peripheral_support import CAMERA_BACKEND_PATH, FakeCamera, FakeRazer, World, busy_error, keyboard
+from test_audio import LEV, FakePactl
 
 
 class _Provider:
@@ -381,6 +394,306 @@ class BackendUnavailableTests(_WindowTest):
         window = self.open(provider=Broken())
         self.assertIn("daemon exploded", window.devices.message_text())
         self.assertEqual(window.top.status.text(), "OFFLINE")
+
+
+def _slider_x(slider: NeonSlider, percent: float) -> int:
+    track_left, track_width = 10, slider.width() - 20
+    return round(track_left + percent * track_width)
+
+
+def _drag(slider: NeonSlider, *fractions: float) -> None:
+    """Press, drag through every fraction and release: many valueChanged, one release."""
+
+    y = slider.height() - 12
+    QTest.mousePress(slider, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(_slider_x(slider, fractions[0]), y))
+    for fraction in fractions[1:]:
+        QTest.mouseMove(slider, QPoint(_slider_x(slider, fraction), y))
+    QTest.mouseRelease(slider, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(_slider_x(slider, fractions[-1]), y))
+
+
+class PeripheralTabsTests(_WindowTest):
+    def tab(self, client: FakeClient, path: str, name: str) -> object:
+        window = self.open(client)
+        return window, self.device_tab(window, path, name)
+
+    def test_speaker_and_webcam_tabs_are_capability_gated(self) -> None:
+        window = self.open(FakeClient(peripherals=True))
+        tabs = {}
+        for path in (AUDIO_ONLY_SPEAKER_PATH, CAMERA_PATH):
+            window.devices.select_device(path)
+            tabs[path] = window.devices.detail.state.tabs
+        self.assertEqual(tabs[AUDIO_ONLY_SPEAKER_PATH], ("AUDIO", "INFO"))
+        self.assertEqual(tabs[CAMERA_PATH], ("CAMERA", "INFO"))
+        self.assertEqual(window.devices.tiles[CAMERA_PATH].kind, "webcam")
+        self.assertEqual(window.devices.tiles[AUDIO_ONLY_SPEAKER_PATH].kind, "speaker")
+        # Existing devices never gain the new tabs.
+        window.devices.select_device(KEYBOARD_PATH)
+        self.assertEqual(window.devices.detail.state.tabs, ("CUSTOMIZE", "LIGHTING", "PERFORMANCE", "INFO"))
+
+    def test_matched_speaker_reuses_the_lighting_tab(self) -> None:
+        client = FakeClient(peripherals=True)
+        path = "/org/razer/device/LEVIATHANV2X0001"
+        client._devices.append(
+            {
+                "path": path, "name": "Razer Leviathan V2 X", "vid": 0x1532, "pid": 0x054A,
+                "serial": "LEV1", "firmware": "v1.0", "kind": "speaker",
+                "capabilities": ["audio_controls", "brightness", "hardware_lighting"],
+            }
+        )
+        client._lighting[path] = dict(client._lighting[DOCK_PATH], device_path=path)
+        window = self.open(client)
+        window.devices.select_device(path)
+        self.assertEqual(window.devices.detail.state.tabs, ("AUDIO", "LIGHTING", "INFO"))
+        lighting = self.device_tab(window, path, "LIGHTING")
+        self.assertIsInstance(lighting, LightingTab)
+        self.wait_for(lambda: lighting._built)
+
+    def test_info_tab_shows_the_device_status(self) -> None:
+        window = self.open(FakeClient(peripherals=True))
+        info = self.device_tab(window, AUDIO_ONLY_SPEAKER_PATH, "INFO")
+        texts = " ".join(label.text() for label in info.findChildren(QLabel))
+        self.assertIn("Lighting is unavailable", texts)
+
+
+class AudioTabTests(_WindowTest):
+    def audio(self, client: FakeClient) -> AudioTab:
+        window = self.open(client)
+        tab = self.device_tab(window, AUDIO_ONLY_SPEAKER_PATH, "AUDIO")
+        assert isinstance(tab, AudioTab)
+        return tab
+
+    def test_drag_sends_exactly_one_write_after_release(self) -> None:
+        client = FakeClient(peripherals=True)
+        tab = self.audio(client)
+        slider = tab.findChild(NeonSlider, "audioVolume")
+        self.wait_for(lambda: slider.isEnabled())
+        self.assertEqual(slider.value(), 55)
+        _drag(slider, 0.55, 0.2, 0.3, 0.6, 0.8)
+        self.wait_for(lambda: self.calls(client, "set_audio_volume") and tab.status_text == "Applied.")
+        self.settle(0.1)
+        expected = slider.value()
+        self.assertEqual(self.calls(client, "set_audio_volume"), [("set_audio_volume", AUDIO_ONLY_SPEAKER_PATH, expected)])
+        self.assertEqual(expected, round(0.8 * 100))
+        self.assertIn(f"{expected}%", tab.findChild(QLabel, "audioCurrent").text())
+
+    def test_mute_switch_sends_one_write_per_click_and_shows_the_confirmed_state(self) -> None:
+        client = FakeClient(peripherals=True)
+        tab = self.audio(client)
+        mute = tab.findChild(ToggleSwitch, "audioMute")
+        self.wait_for(lambda: mute.isEnabled())
+        mute.click()
+        self.wait_for(lambda: tab.status_text == "Applied.")
+        self.assertEqual(self.calls(client, "set_audio_muted"), [("set_audio_muted", AUDIO_ONLY_SPEAKER_PATH, True)])
+        self.assertTrue(mute.isChecked())
+        self.assertIn("Muted", tab.findChild(QLabel, "audioCurrent").text())
+
+    def test_failed_volume_write_shows_the_backend_message_and_restores_the_confirmed_value(self) -> None:
+        client = FakeClient(peripherals=True)
+        client.peripheral_errors["set_audio_volume"] = "Razer Leviathan V2 X: pactl failed (1): sink gone"
+        tab = self.audio(client)
+        slider = tab.findChild(NeonSlider, "audioVolume")
+        self.wait_for(lambda: slider.isEnabled())
+        _drag(slider, 0.55, 0.9)
+        self.wait_for(lambda: tab.status_text.startswith("Not applied"))
+        self.assertIn("sink gone", tab.status_text)
+        self.assertEqual(slider.value(), 55)
+        self.assertEqual(tab.findChild(QLabel, "audioCurrent").text(), "Current  55%")
+        self.assertEqual(len(self.calls(client, "set_audio_volume")), 1)
+        self.assertTrue(slider.isEnabled())
+
+    def test_failed_mute_reverts_the_switch(self) -> None:
+        client = FakeClient(peripherals=True)
+        client.peripheral_errors["set_audio_muted"] = "Razer Leviathan V2 X: pactl timed out"
+        tab = self.audio(client)
+        mute = tab.findChild(ToggleSwitch, "audioMute")
+        self.wait_for(lambda: mute.isEnabled())
+        mute.click()
+        self.wait_for(lambda: tab.status_text.startswith("Not applied"))
+        self.assertIn("pactl timed out", tab.status_text)
+        self.assertFalse(mute.isChecked())
+        self.assertNotIn("Muted", tab.findChild(QLabel, "audioCurrent").text())
+
+    def test_unavailable_speaker_disables_controls_and_can_reload(self) -> None:
+        client = FakeClient(peripherals=True)
+        client.peripheral_errors["get_audio"] = "Razer Leviathan V2 X audio is not connected"
+        tab = self.audio(client)
+        self.wait_for(lambda: tab.status_text.startswith("Sound controls are unavailable"))
+        self.assertIn("not connected", tab.status_text)
+        self.assertFalse(tab.findChild(NeonSlider, "audioVolume").isEnabled())
+        client.peripheral_errors.clear()
+        tab.reload_button.click()
+        self.wait_for(lambda: tab.findChild(NeonSlider, "audioVolume").isEnabled())
+        self.assertEqual(client.calls, [])
+
+    def test_the_tab_says_there_is_no_eq_and_the_default_output_is_untouched(self) -> None:
+        tab = self.audio(FakeClient(peripherals=True))
+        text = " ".join(label.text() for label in tab.findChildren(QLabel))
+        self.assertIn("no hardware equaliser", text)
+        self.assertIn("never changes the default output", text)
+
+
+class CameraTabTests(_WindowTest):
+    def camera(self, client: FakeClient) -> CameraTab:
+        window = self.open(client)
+        tab = self.device_tab(window, CAMERA_PATH, "CAMERA")
+        assert isinstance(tab, CameraTab)
+        self.wait_for(lambda: tab.status_text == "Ready.")
+        return tab
+
+    def test_controls_render_by_type_with_hardware_ranges_and_flags(self) -> None:
+        tab = self.camera(FakeClient(peripherals=True))
+        brightness = tab.findChild(NeonSlider, "camera:brightness")
+        self.assertEqual((brightness.minimum(), brightness.maximum(), brightness.value()), (0, 255, 128))
+        focus = tab.findChild(NeonSlider, "camera:focus_absolute")
+        self.assertFalse(focus.isEnabled())
+        self.assertIn("inactive", tab.row("focus_absolute").source.text())
+        self.assertIsInstance(tab.findChild(ToggleSwitch, "camera:auto_focus"), ToggleSwitch)
+        self.assertTrue(tab.findChild(ToggleSwitch, "camera:auto_focus").isChecked())
+        fov = tab.findChild(QComboBox, "camera:fov")
+        self.assertEqual([fov.itemText(i) for i in range(fov.count())], ["— not set —", "65", "78", "90"])
+        self.assertEqual(tab.row("brightness").source.text(), "Live")
+        self.assertEqual(tab.row("hdr").source.text(), "Unknown until applied")
+        self.assertEqual(tab.row("fov").source.text(), "Unknown until applied")
+
+    def test_each_interaction_commits_exactly_one_write(self) -> None:
+        client = FakeClient(peripherals=True)
+        tab = self.camera(client)
+        slider = tab.findChild(NeonSlider, "camera:brightness")
+        _drag(slider, 0.5, 0.1, 0.2, 0.9)
+        self.wait_for(lambda: tab.status_text == "Brightness applied.")
+        toggle = tab.findChild(ToggleSwitch, "camera:hdr")
+        toggle.click()
+        self.wait_for(lambda: tab.status_text == "HDR applied.")
+        fov = tab.findChild(QComboBox, "camera:fov")
+        fov.setCurrentIndex(fov.findData("90"))
+        fov.activated.emit(fov.currentIndex())
+        self.wait_for(lambda: tab.status_text == "Field of view applied.")
+        self.settle(0.1)
+        calls = self.calls(client, "set_camera_control")
+        self.assertEqual(
+            calls,
+            [
+                ("set_camera_control", CAMERA_PATH, "brightness", round(0.9 * 255)),
+                ("set_camera_control", CAMERA_PATH, "hdr", True),
+                ("set_camera_control", CAMERA_PATH, "fov", "90"),
+            ],
+        )
+        self.assertEqual(tab.row("hdr").source.text(), "Last applied")
+        self.assertEqual(tab.row("fov").source.text(), "Last applied")
+        self.assertEqual(tab.row("brightness").source.text(), "Live")
+
+    def test_choosing_the_placeholder_or_the_current_choice_does_not_write(self) -> None:
+        client = FakeClient(peripherals=True)
+        tab = self.camera(client)
+        fov = tab.findChild(QComboBox, "camera:fov")
+        fov.setCurrentIndex(0)
+        fov.activated.emit(0)
+        self.settle(0.1)
+        self.assertEqual(self.calls(client, "set_camera_control"), [])
+
+    def test_failed_write_shows_the_backend_message_and_does_not_show_the_value_as_applied(self) -> None:
+        client = FakeClient(peripherals=True)
+        client.peripheral_errors["set_camera_control"] = "Razer Kiyo Pro: The camera is in use by another application."
+        tab = self.camera(client)
+        toggle = tab.findChild(ToggleSwitch, "camera:hdr")
+        toggle.click()
+        self.wait_for(lambda: "not applied" in tab.status_text)
+        self.assertIn("in use by another application", tab.status_text)
+        self.assertFalse(toggle.isChecked())
+        self.assertEqual(tab.row("hdr").source.text(), "Unknown until applied")
+        slider = tab.findChild(NeonSlider, "camera:brightness")
+        _drag(slider, 0.5, 0.95)
+        self.wait_for(lambda: "Brightness not applied" in tab.status_text)
+        self.assertEqual(slider.value(), 128)
+        self.assertTrue(slider.isEnabled())
+        self.assertEqual(len(self.calls(client, "set_camera_control")), 2)
+
+    def test_load_failure_is_shown_with_a_reload(self) -> None:
+        client = FakeClient(peripherals=True)
+        client.peripheral_errors["get_camera_controls"] = "Razer Kiyo Pro: permission denied opening the camera"
+        window = self.open(client)
+        tab = self.device_tab(window, CAMERA_PATH, "CAMERA")
+        self.wait_for(lambda: "unavailable" in tab.status_text)
+        self.assertIn("permission denied", tab.status_text)
+        self.assertEqual(client.calls, [])
+
+
+class RealDaemonPathGuiTests(_WindowTest):
+    """The GUI against the real AppClient, hub and strict service validation."""
+
+    def open_world(self, camera: FakeCamera | None = None) -> tuple[object, World]:
+        world = World(FakeRazer(keyboard()), camera or FakeCamera(), LeviathanAudio(FakePactl()))
+        window = self.open(world.client)
+        return window, world
+
+    def path_of(self, window: object, kind: str) -> str:
+        return next(state.path for state, _raw in window.ctx.devices if state.kind == kind)
+
+    def test_devices_and_tabs_come_through_the_strict_snapshot_validation(self) -> None:
+        window, _world = self.open_world()
+        window.devices.select_device(self.path_of(window, "webcam"))
+        self.assertEqual(window.devices.detail.state.tabs, ("CAMERA", "INFO"))
+        window.devices.select_device(self.path_of(window, "speaker"))
+        self.assertEqual(window.devices.detail.state.tabs, ("AUDIO", "INFO"))
+
+    def test_camera_write_goes_through_daemon_validation_to_the_backend(self) -> None:
+        window, world = self.open_world()
+        tab = self.device_tab(window, self.path_of(window, "webcam"), "CAMERA")
+        self.wait_for(lambda: tab.status_text == "Ready.")
+        _drag(tab.findChild(NeonSlider, "camera:brightness"), 0.5, 0.25)
+        self.wait_for(lambda: tab.status_text == "Brightness applied.")
+        tab.findChild(ToggleSwitch, "camera:hdr").click()
+        self.wait_for(lambda: tab.status_text == "Hdr applied.")
+        fov = tab.findChild(QComboBox, "camera:fov")
+        fov.setCurrentIndex(fov.findData("78"))
+        fov.activated.emit(fov.currentIndex())
+        self.wait_for(lambda: tab.status_text == "Fov applied.")
+        self.assertEqual(
+            world.camera.writes,
+            [
+                (CAMERA_BACKEND_PATH, "brightness", round(0.25 * 255)),
+                (CAMERA_BACKEND_PATH, "hdr", True),
+                (CAMERA_BACKEND_PATH, "fov", "78"),
+            ],
+        )
+        self.assertEqual(tab.row("hdr").source.text(), "Last applied")
+
+    def test_busy_camera_shows_the_daemons_device_scoped_message(self) -> None:
+        window, world = self.open_world()
+        tab = self.device_tab(window, self.path_of(window, "webcam"), "CAMERA")
+        self.wait_for(lambda: tab.status_text == "Ready.")
+        world.camera.error = busy_error()
+        tab.findChild(ToggleSwitch, "camera:hdr").click()
+        self.wait_for(lambda: "not applied" in tab.status_text)
+        self.assertIn("Razer Kiyo Pro: The camera is in use by another application", tab.status_text)
+        self.assertFalse(tab.findChild(ToggleSwitch, "camera:hdr").isChecked())
+        self.assertEqual(tab.row("hdr").source.text(), "Unknown until applied")
+
+    def test_speaker_volume_and_mute_reach_only_the_leviathan_sink(self) -> None:
+        window, world = self.open_world()
+        tab = self.device_tab(window, self.path_of(window, "speaker"), "AUDIO")
+        slider = tab.findChild(NeonSlider, "audioVolume")
+        self.wait_for(lambda: slider.isEnabled())
+        self.assertEqual(slider.value(), 45)
+        _drag(slider, 0.45, 0.7, 0.3)
+        self.wait_for(lambda: tab.status_text == "Applied.")
+        tab.findChild(ToggleSwitch, "audioMute").click()
+        self.wait_for(lambda: tab.findChild(ToggleSwitch, "audioMute").isEnabled() and tab.status_text == "Applied.")
+        writes = world.audio._runner.writes
+        self.assertEqual([call[0] for call in writes], ["set-sink-volume", "set-sink-mute"])
+        self.assertEqual({call[1] for call in writes}, {LEV})
+        self.assertEqual(writes[0][2], "30%")
+        self.assertEqual(writes[1][2], "1")
+
+    def test_missing_helper_leaves_other_cards_and_shows_why(self) -> None:
+        camera = FakeCamera()
+        camera.snapshots[0].update(available=False, detail="CameraCtrls helper is not installed; run scripts/install-user.sh")
+        window, _world = self.open_world(camera)
+        webcam = next(state for state, _raw in window.ctx.devices if state.kind == "webcam")
+        self.assertEqual(webcam.tabs, ("INFO",))
+        info = self.device_tab(window, webcam.path, "INFO")
+        self.assertIn("scripts/install-user.sh", " ".join(label.text() for label in info.findChildren(QLabel)))
+        self.assertEqual(len(window.ctx.devices), 3)
 
 
 if __name__ == "__main__":

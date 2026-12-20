@@ -9,12 +9,21 @@ optional runtime dependencies are installed.
 from collections.abc import Callable, Collection, Mapping, Sequence
 import json
 import math
+import re
 from typing import Protocol, runtime_checkable
 
 
 APPLICATION_BUS_NAME = "net.it247.OpenSynapse"
 DEVICE_MANAGER_OBJECT_PATH = "/net/it247/OpenSynapse"
 DEVICE_MANAGER_INTERFACE = "net.it247.OpenSynapse.DeviceManager"
+ERROR_INVALID = f"{DEVICE_MANAGER_INTERFACE}.Error.InvalidArgument"
+ERROR_FAILED = f"{DEVICE_MANAGER_INTERFACE}.Error.Failed"
+CAPABILITY_CAMERA_CONTROLS = "camera_controls"
+CAPABILITY_AUDIO_CONTROLS = "audio_controls"
+DEVICE_KINDS = frozenset({"speaker", "webcam"})
+MAX_CONTROL_VALUE_CHARS = 256
+MAX_CONTROL_TEXT_CHARS = 64
+_CONTROL_ID = re.compile(r"^[A-Za-z0-9_.+-]{1,64}$")
 
 _IDENTITY_FIELDS = frozenset({"path", "name", "vid", "pid", "serial", "firmware"})
 _REQUIRED_FIELDS = _IDENTITY_FIELDS | frozenset({"capabilities"})
@@ -29,8 +38,12 @@ _OPTIONAL_PERFORMANCE_FIELDS = frozenset(
         "supported_poll_rates",
     }
 )
+_OPTIONAL_PERIPHERAL_FIELDS = frozenset({"kind", "status"})
 _SNAPSHOT_FIELDS = (
-    _REQUIRED_FIELDS | _OPTIONAL_BATTERY_FIELDS | _OPTIONAL_PERFORMANCE_FIELDS
+    _REQUIRED_FIELDS
+    | _OPTIONAL_BATTERY_FIELDS
+    | _OPTIONAL_PERFORMANCE_FIELDS
+    | _OPTIONAL_PERIPHERAL_FIELDS
 )
 
 
@@ -40,6 +53,14 @@ class SnapshotValidationError(ValueError):
 
 class DBusDependencyError(RuntimeError):
     """Raised when a caller creates the service without ``dbus-next`` installed."""
+
+
+class PeripheralError(RuntimeError):
+    """A camera or audio request failed; the message names the device and is safe to show."""
+
+
+class PeripheralArgumentError(PeripheralError, ValueError):
+    """A camera or audio request was rejected before reaching a backend."""
 
 
 @runtime_checkable
@@ -58,6 +79,91 @@ class DevicePerformanceWriter(Protocol):
 
     async def set_poll_rate(self, object_path: str, rate: int) -> None:
         """Apply one validated polling rate."""
+
+
+@runtime_checkable
+class PeripheralControls(Protocol):
+    """Validated camera and audio operations owned by the background daemon."""
+
+    async def get_camera_controls(self, path: str) -> Sequence[Mapping[str, object]]:
+        """Return the controls of one issued camera path."""
+
+    async def set_camera_control(
+        self, path: str, control_id: str, value: int | bool | str
+    ) -> Mapping[str, object]:
+        """Write one camera control and return its resulting state."""
+
+    async def get_audio(self, path: str) -> Mapping[str, object]:
+        """Return volume and mute state of one issued speaker path."""
+
+    async def set_audio_volume(self, path: str, percent: int) -> Mapping[str, object]:
+        """Set speaker volume and return the resulting state."""
+
+    async def set_audio_muted(self, path: str, muted: bool) -> Mapping[str, object]:
+        """Set speaker mute and return the resulting state."""
+
+
+def encode_json(payload: object) -> str:
+    """Encode a peripheral reply as canonical JSON."""
+
+    return json.dumps(
+        payload,
+        allow_nan=False,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    )
+
+
+def validate_peripheral_path(path: object) -> str:
+    """Accept only well-formed device identifiers; issuance is checked by the daemon."""
+
+    try:
+        return _required_path(path, "device path")
+    except SnapshotValidationError as error:
+        raise PeripheralArgumentError("device path is not a valid device identifier") from error
+
+
+def validate_control_id(control_id: object) -> str:
+    if not isinstance(control_id, str) or _CONTROL_ID.fullmatch(control_id) is None:
+        raise PeripheralArgumentError("control id is not valid")
+    return control_id
+
+
+def _reject_constant(name: str) -> object:
+    raise ValueError(name)
+
+
+def decode_control_value(value_json: object) -> int | bool | str:
+    """Decode one control value; only booleans, whole numbers and short text pass."""
+
+    if not isinstance(value_json, str) or len(value_json) > MAX_CONTROL_VALUE_CHARS:
+        raise PeripheralArgumentError("control value is not valid JSON")
+    try:
+        value = json.loads(value_json, parse_constant=_reject_constant)
+    except ValueError as error:
+        raise PeripheralArgumentError("control value is not valid JSON") from error
+    if isinstance(value, bool) or (
+        isinstance(value, str)
+        and len(value) <= MAX_CONTROL_TEXT_CHARS
+        and "\x00" not in value
+    ):
+        return value
+    if isinstance(value, int):
+        return value
+    raise PeripheralArgumentError("control value must be a boolean, whole number or text")
+
+
+def validate_percent(percent: object) -> int:
+    if isinstance(percent, bool) or not isinstance(percent, int) or not 0 <= percent <= 100:
+        raise PeripheralArgumentError("volume must be a whole number from 0 through 100")
+    return percent
+
+
+def validate_muted(muted: object) -> bool:
+    if not isinstance(muted, bool):
+        raise PeripheralArgumentError("muted must be true or false")
+    return muted
 
 
 def encode_device_snapshots(snapshots: Sequence[Mapping[str, object]]) -> str:
@@ -134,11 +240,24 @@ class DeviceManagerState:
 
 
 def create_device_manager_interface(
-    state: DeviceManagerState, performance: DevicePerformanceWriter | None = None
+    state: DeviceManagerState,
+    performance: DevicePerformanceWriter | None = None,
+    peripherals: PeripheralControls | None = None,
 ) -> object:
     """Create the lazily imported ``dbus-next`` service interface for ``state``."""
 
     ServiceInterface, method, signal = _load_dbus_next()
+    from dbus_next.errors import DBusError
+
+    async def guarded(operation):  # type: ignore[no-untyped-def]
+        if peripherals is None:
+            raise DBusError(ERROR_FAILED, "Camera and audio controls are unavailable")
+        try:
+            return await operation()
+        except PeripheralArgumentError as error:
+            raise DBusError(ERROR_INVALID, str(error)) from error
+        except PeripheralError as error:
+            raise DBusError(ERROR_FAILED, str(error)) from error
 
     class DeviceManagerInterface(ServiceInterface):
         def __init__(self, manager_state: DeviceManagerState) -> None:
@@ -164,6 +283,50 @@ def create_device_manager_interface(
             await performance.set_poll_rate(object_path, rate)
             await self._manager_state.refresh()
 
+        @method()
+        async def GetCameraControls(self, path: "s") -> "s":
+            async def run() -> str:
+                return encode_json(
+                    list(await peripherals.get_camera_controls(validate_peripheral_path(path)))
+                )
+
+            return await guarded(run)
+
+        @method()
+        async def SetCameraControl(self, path: "s", control_id: "s", value_json: "s") -> "s":
+            async def run() -> str:
+                checked = (
+                    validate_peripheral_path(path),
+                    validate_control_id(control_id),
+                    decode_control_value(value_json),
+                )
+                return encode_json(await peripherals.set_camera_control(*checked))
+
+            return await guarded(run)
+
+        @method()
+        async def GetAudio(self, path: "s") -> "s":
+            async def run() -> str:
+                return encode_json(await peripherals.get_audio(validate_peripheral_path(path)))
+
+            return await guarded(run)
+
+        @method()
+        async def SetAudioVolume(self, path: "s", percent: "u") -> "s":
+            async def run() -> str:
+                checked = (validate_peripheral_path(path), validate_percent(percent))
+                return encode_json(await peripherals.set_audio_volume(*checked))
+
+            return await guarded(run)
+
+        @method()
+        async def SetAudioMuted(self, path: "s", muted: "b") -> "s":
+            async def run() -> str:
+                checked = (validate_peripheral_path(path), validate_muted(muted))
+                return encode_json(await peripherals.set_audio_muted(*checked))
+
+            return await guarded(run)
+
         @signal()
         def DevicesChanged(self, payload: "s") -> "s":
             return payload
@@ -172,11 +335,14 @@ def create_device_manager_interface(
 
 
 async def export_device_manager(
-    bus: object, state: DeviceManagerState, performance: DevicePerformanceWriter | None = None
+    bus: object,
+    state: DeviceManagerState,
+    performance: DevicePerformanceWriter | None = None,
+    peripherals: PeripheralControls | None = None,
 ) -> object:
     """Export the application interface and acquire its well-known bus name."""
 
-    interface = create_device_manager_interface(state, performance)
+    interface = create_device_manager_interface(state, performance, peripherals)
     bus.export(DEVICE_MANAGER_OBJECT_PATH, interface)  # type: ignore[attr-defined]
     await bus.request_name(APPLICATION_BUS_NAME)  # type: ignore[attr-defined]
     return interface
@@ -214,7 +380,22 @@ def _validate_snapshot(snapshot: Mapping[str, object], index: int) -> dict[str, 
         ),
         **_battery_fields(snapshot, index),
         **_performance_fields(snapshot, index),
+        **_peripheral_fields(snapshot, index),
     }
+
+
+def _peripheral_fields(snapshot: Mapping[str, object], index: int) -> dict[str, object]:
+    fields: dict[str, object] = {}
+    if "kind" in snapshot:
+        kind = snapshot["kind"]
+        if not isinstance(kind, str) or kind not in DEVICE_KINDS:
+            raise SnapshotValidationError(
+                f"snapshot[{index}].kind must be one of: {', '.join(sorted(DEVICE_KINDS))}"
+            )
+        fields["kind"] = kind
+    if "status" in snapshot:
+        fields["status"] = _required_text(snapshot["status"], f"snapshot[{index}].status")
+    return fields
 
 
 def _required_path(value: object, field: str) -> str:

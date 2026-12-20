@@ -22,7 +22,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
-from .ipc import APPLICATION_BUS_NAME, DEVICE_MANAGER_OBJECT_PATH
+from .ipc import APPLICATION_BUS_NAME, DEVICE_MANAGER_INTERFACE, DEVICE_MANAGER_OBJECT_PATH
 
 
 LIGHTING_INTERFACE = "net.it247.OpenSynapse.Lighting"
@@ -181,6 +181,36 @@ class EngineStatus:
     failsafe_chord: tuple[str, ...]
     failsafe_hold_seconds: float
     error: str | None
+
+
+CONTROL_TYPES = ("integer", "boolean", "menu")
+VALUE_SOURCES = ("live", "last_applied", "unknown")
+
+
+@dataclass(frozen=True, slots=True)
+class CameraControlInfo:
+    """One camera control as reported by the daemon."""
+
+    id: str
+    label: str
+    type: str
+    value: int | bool | str | None
+    default: int | bool | str | None
+    min: int | None
+    max: int | None
+    step: int | None
+    choices: tuple[str, ...]
+    read_only: bool
+    inactive: bool
+    value_source: str
+
+
+@dataclass(frozen=True, slots=True)
+class AudioInfo:
+    """Speaker volume (0-100) and mute state."""
+
+    percent: int
+    muted: bool
 
 
 # --------------------------------------------------------------------------
@@ -371,6 +401,79 @@ def parse_events(payload: str) -> tuple[dict[str, object], ...]:
     )
 
 
+def _control_value(value: object, control_type: str, what: str) -> int | bool | str | None:
+    if value is None:
+        return None
+    if control_type == "boolean" and isinstance(value, bool):
+        return value
+    if control_type == "integer" and isinstance(value, int) and not isinstance(value, bool):
+        return value
+    if control_type == "menu" and isinstance(value, str):
+        return value
+    raise ClientError(f"open-synapse daemon returned invalid {what}.")
+
+
+def _parse_camera_control(value: object) -> CameraControlInfo:
+    item = _mapping(value, "camera control")
+    control_type = _str(item.get("type"), "camera control type")
+    if control_type not in CONTROL_TYPES:
+        raise ClientError("open-synapse daemon returned invalid camera control type.")
+    source = _str(item.get("value_source"), "camera value source")
+    if source not in VALUE_SOURCES:
+        raise ClientError("open-synapse daemon returned invalid camera value source.")
+    choices = tuple(_str(choice, "camera choice") for choice in _list(item.get("choices"), "camera choices"))
+    minimum = _optional_int(item.get("min"), "camera minimum")
+    maximum = _optional_int(item.get("max"), "camera maximum")
+    step = _optional_int(item.get("step"), "camera step")
+    if control_type == "integer":
+        if minimum is None or maximum is None or minimum > maximum or (step is not None and step < 1):
+            raise ClientError("open-synapse daemon returned invalid camera range.")
+    elif control_type == "menu" and not choices:
+        raise ClientError("open-synapse daemon returned a camera menu without choices.")
+    current = _control_value(item.get("value"), control_type, "camera value")
+    default = _control_value(item.get("default"), control_type, "camera default")
+    if control_type == "menu" and any(
+        entry is not None and entry not in choices for entry in (current, default)
+    ):
+        raise ClientError("open-synapse daemon returned a camera value outside its choices.")
+    return CameraControlInfo(
+        id=_str(item.get("id"), "camera control id"),
+        label=_str(item.get("label"), "camera control label"),
+        type=control_type,
+        value=current,
+        default=default,
+        min=minimum,
+        max=maximum,
+        step=step,
+        choices=choices,
+        read_only=_bool(item.get("read_only"), "camera read-only flag"),
+        inactive=_bool(item.get("inactive"), "camera inactive flag"),
+        value_source=source,
+    )
+
+
+def parse_camera_controls(payload: str) -> tuple[CameraControlInfo, ...]:
+    """Parse a ``GetCameraControls`` reply."""
+
+    return tuple(_parse_camera_control(item) for item in _list(_decode(payload, "camera controls"), "camera controls"))
+
+
+def parse_camera_control(payload: str) -> CameraControlInfo:
+    """Parse a ``SetCameraControl`` reply."""
+
+    return _parse_camera_control(_decode(payload, "camera control"))
+
+
+def parse_audio(payload: str) -> AudioInfo:
+    """Parse a ``GetAudio``/``SetAudio*`` reply."""
+
+    data = _mapping(_decode(payload, "audio state"), "audio state")
+    percent = data.get("percent")
+    if isinstance(percent, bool) or not isinstance(percent, int) or not 0 <= percent <= 100:
+        raise ClientError("open-synapse daemon returned invalid volume.")
+    return AudioInfo(percent=percent, muted=_bool(data.get("muted"), "mute flag"))
+
+
 # --------------------------------------------------------------------------
 # Shared listener plumbing
 # --------------------------------------------------------------------------
@@ -425,6 +528,7 @@ class AppClient(_Listeners):
         self._bus: object | None = None
         self._interfaces: dict[str, object] = {}
         self._connect_error: str | None = None
+        self._manager: object | None = None
 
     # -- connection -------------------------------------------------------
 
@@ -491,6 +595,11 @@ class AppClient(_Listeners):
                 interfaces[backend] = proxy.get_interface(name)
         self._bus = bus
         self._interfaces = interfaces
+        self._manager = (
+            proxy.get_interface(DEVICE_MANAGER_INTERFACE)
+            if DEVICE_MANAGER_INTERFACE in exported
+            else None
+        )
         self._connect_error = None
         if BACKEND_LIGHTING in interfaces:
             interfaces[BACKEND_LIGHTING].on_lighting_changed(
@@ -507,6 +616,7 @@ class AppClient(_Listeners):
         bus = self._bus
         self._bus = None
         self._interfaces = {}
+        self._manager = None
         if bus is not None:
             bus.disconnect()
 
@@ -560,6 +670,41 @@ class AppClient(_Listeners):
 
     async def apply_all(self) -> None:
         await self._call(BACKEND_LIGHTING, "apply_all")
+
+    # -- camera and audio ----------------------------------------------------
+
+    async def _call_manager(self, method: str, *args: object) -> object:
+        call = getattr(self._manager, f"call_{method}", None) if self._manager is not None else None
+        if call is None:
+            raise BackendUnavailableError(
+                "Camera and sound controls are not available in the running daemon. "
+                "Update and restart open-synapse.service."
+            )
+        from dbus_next.errors import DBusError
+
+        try:
+            return await call(*args)
+        except DBusError as error:
+            raise ClientError(error.text or error.type) from error
+
+    async def get_camera_controls(self, path: str) -> tuple[CameraControlInfo, ...]:
+        return parse_camera_controls(await self._call_manager("get_camera_controls", path))
+
+    async def set_camera_control(self, path: str, control_id: str, value: int | bool | str) -> CameraControlInfo:
+        if not isinstance(value, (bool, int, str)):
+            raise ClientError("A camera control value must be a boolean, whole number or text.")
+        return parse_camera_control(
+            await self._call_manager("set_camera_control", path, control_id, json.dumps(value))
+        )
+
+    async def get_audio(self, path: str) -> AudioInfo:
+        return parse_audio(await self._call_manager("get_audio", path))
+
+    async def set_audio_volume(self, path: str, percent: int) -> AudioInfo:
+        return parse_audio(await self._call_manager("set_audio_volume", path, int(percent)))
+
+    async def set_audio_muted(self, path: str, muted: bool) -> AudioInfo:
+        return parse_audio(await self._call_manager("set_audio_muted", path, bool(muted)))
 
     # -- profiles ---------------------------------------------------------
 
@@ -633,6 +778,17 @@ class AppClient(_Listeners):
 KEYBOARD_PATH = "/org/razer/device/PM2318H12345678"
 MOUSE_PATH = "/org/razer/device/PM2318H23456789"
 DOCK_PATH = "/org/razer/device/PM2318H34567890"
+AUDIO_ONLY_SPEAKER_PATH = "/net/it247/OpenSynapse/audio/0123456789abcdef"
+CAMERA_PATH = "/net/it247/OpenSynapse/camera/fedcba9876543210"
+
+_FAKE_CAMERA_CONTROLS: tuple[dict[str, object], ...] = (
+    {"id": "brightness", "label": "Brightness", "type": "integer", "value": 128, "default": 128, "min": 0, "max": 255, "step": 1, "choices": [], "read_only": False, "inactive": False, "value_source": "live"},
+    {"id": "contrast", "label": "Contrast", "type": "integer", "value": 32, "default": 32, "min": 0, "max": 64, "step": 1, "choices": [], "read_only": False, "inactive": False, "value_source": "live"},
+    {"id": "auto_focus", "label": "Auto focus", "type": "boolean", "value": True, "default": True, "min": None, "max": None, "step": None, "choices": [], "read_only": False, "inactive": False, "value_source": "live"},
+    {"id": "focus_absolute", "label": "Focus", "type": "integer", "value": 0, "default": 0, "min": 0, "max": 255, "step": 5, "choices": [], "read_only": False, "inactive": True, "value_source": "live"},
+    {"id": "hdr", "label": "HDR", "type": "boolean", "value": None, "default": None, "min": None, "max": None, "step": None, "choices": [], "read_only": False, "inactive": False, "value_source": "unknown"},
+    {"id": "fov", "label": "Field of view", "type": "menu", "value": None, "default": None, "min": None, "max": None, "step": None, "choices": ["65", "78", "90"], "read_only": False, "inactive": False, "value_source": "unknown"},
+)
 
 _ALL_EFFECTS: dict[str, tuple[str, int, bool, bool]] = {
     "none": ("Off", 0, False, False),
@@ -721,8 +877,12 @@ class FakeClient(_Listeners):
         *,
         available: frozenset[str] | set[str] = ALL_BACKENDS,
         latency: float = 0.0,
+        peripherals: bool = False,
     ) -> None:
         super().__init__()
+        self.peripheral_errors: dict[str, str] = {}
+        self._audio = {"percent": 55, "muted": False}
+        self._camera_controls = copy.deepcopy(list(_FAKE_CAMERA_CONTROLS))
         self._available = frozenset(available)
         self._latency = latency
         self.calls: list[tuple[object, ...]] = []
@@ -787,6 +947,32 @@ class FakeClient(_Listeners):
                 "capabilities": ["brightness", "hardware_lighting"],
             },
         ]
+        if peripherals:
+            self._devices.append(
+                {
+                    "path": AUDIO_ONLY_SPEAKER_PATH,
+                    "name": "Razer Leviathan V2 X",
+                    "vid": 0x1532,
+                    "pid": 0x054A,
+                    "serial": "Not reported",
+                    "firmware": "Not reported",
+                    "capabilities": ["audio_controls"],
+                    "kind": "speaker",
+                    "status": "Lighting is unavailable: OpenRazer does not list this speaker yet. Volume and mute work.",
+                }
+            )
+            self._devices.append(
+                {
+                    "path": CAMERA_PATH,
+                    "name": "Razer Kiyo Pro",
+                    "vid": 0x1532,
+                    "pid": 0x0E05,
+                    "serial": "Not reported",
+                    "firmware": "Not reported",
+                    "capabilities": ["camera_controls"],
+                    "kind": "webcam",
+                }
+            )
         self._lighting: dict[str, dict[str, object]] = {
             KEYBOARD_PATH: {
                 "device_path": KEYBOARD_PATH,
@@ -1019,6 +1205,53 @@ class FakeClient(_Listeners):
         await self._tick()
         self._require(BACKEND_LIGHTING)
         self.calls.append(("apply_all",))
+
+    # -- camera and audio ----------------------------------------------------
+
+    def _peripheral(self, method: str, path: str, capability: str) -> None:
+        if method in self.peripheral_errors:
+            raise ClientError(self.peripheral_errors[method])
+        device = self._device(path)
+        if capability not in device["capabilities"]:  # type: ignore[operator]
+            raise ClientError(f"Device {path} has no {capability.replace('_', ' ')}.")
+
+    async def get_camera_controls(self, path: str) -> tuple[CameraControlInfo, ...]:
+        await self._tick()
+        self._peripheral("get_camera_controls", path, "camera_controls")
+        return parse_camera_controls(json.dumps(self._camera_controls))
+
+    async def set_camera_control(self, path: str, control_id: str, value: int | bool | str) -> CameraControlInfo:
+        await self._tick()
+        self.calls.append(("set_camera_control", path, control_id, value))
+        self._peripheral("set_camera_control", path, "camera_controls")
+        control = next((item for item in self._camera_controls if item["id"] == control_id), None)
+        if control is None:
+            raise ClientError(f"The camera has no control {control_id!r}.")
+        if control["read_only"] or control["inactive"]:
+            raise ClientError(f"{control['label']} cannot be changed right now.")
+        control["value"] = value
+        if control["value_source"] == "unknown":
+            control["value_source"] = "last_applied"
+        return parse_camera_control(json.dumps(control))
+
+    async def get_audio(self, path: str) -> AudioInfo:
+        await self._tick()
+        self._peripheral("get_audio", path, "audio_controls")
+        return parse_audio(json.dumps(self._audio))
+
+    async def set_audio_volume(self, path: str, percent: int) -> AudioInfo:
+        await self._tick()
+        self.calls.append(("set_audio_volume", path, int(percent)))
+        self._peripheral("set_audio_volume", path, "audio_controls")
+        self._audio["percent"] = int(percent)
+        return parse_audio(json.dumps(self._audio))
+
+    async def set_audio_muted(self, path: str, muted: bool) -> AudioInfo:
+        await self._tick()
+        self.calls.append(("set_audio_muted", path, bool(muted)))
+        self._peripheral("set_audio_muted", path, "audio_controls")
+        self._audio["muted"] = bool(muted)
+        return parse_audio(json.dumps(self._audio))
 
     # -- profiles ---------------------------------------------------------
 
@@ -1288,13 +1521,17 @@ class FakeClient(_Listeners):
 __all__ = [
     "ALL_BACKENDS",
     "AppClient",
+    "AudioInfo",
     "BACKEND_INPUT",
     "BACKEND_LIGHTING",
     "BACKEND_PROFILES",
     "BackendUnavailableError",
     "Binding",
+    "CameraControlInfo",
     "ClientError",
     "DeviceProvider",
+    "AUDIO_ONLY_SPEAKER_PATH",
+    "CAMERA_PATH",
     "DOCK_PATH",
     "EVENT_LIGHTING_CHANGED",
     "EVENT_PROFILE_CHANGED",
@@ -1314,6 +1551,9 @@ __all__ = [
     "ProfileState",
     "ProfileSummary",
     "backend_label",
+    "parse_audio",
+    "parse_camera_control",
+    "parse_camera_controls",
     "parse_engine_status",
     "parse_events",
     "parse_input_devices",

@@ -16,6 +16,8 @@ CAPABILITY_BRIGHTNESS = "brightness"
 CAPABILITY_KEYBOARD_TOGGLES = "keyboard_toggles"
 CAPABILITY_MACRO_DEVICE_CONTROLS = "macro_device_controls"
 CAPABILITY_DEDICATED_MACRO_KEYS = "dedicated_macro_keys"
+CAPABILITY_CAMERA_CONTROLS = "camera_controls"
+CAPABILITY_AUDIO_CONTROLS = "audio_controls"
 
 _KEYBOARD_CATEGORY_CAPABILITIES = frozenset(
     {
@@ -134,6 +136,18 @@ class DevicePageState:
         )
 
     @property
+    def has_audio(self) -> bool:
+        """Whether the device advertises volume and mute control."""
+
+        return CAPABILITY_AUDIO_CONTROLS in self.capabilities
+
+    @property
+    def has_camera(self) -> bool:
+        """Whether the device advertises camera controls."""
+
+        return CAPABILITY_CAMERA_CONTROLS in self.capabilities
+
+    @property
     def usb_id(self) -> str | None:
         """Lowercase ``vid:pid`` text as used by input triggers."""
 
@@ -148,6 +162,10 @@ class DevicePageState:
         tabs: list[str] = []
         if self.kind in (KIND_KEYBOARD, KIND_MOUSE):
             tabs.append(TAB_CUSTOMIZE)
+        if self.has_audio:
+            tabs.append(TAB_AUDIO)
+        if self.has_camera:
+            tabs.append(TAB_CAMERA)
         if self.has_lighting:
             tabs.append(TAB_LIGHTING)
         if self.performance is not None:
@@ -217,15 +235,29 @@ _SECTION_RULES: tuple[tuple[str, frozenset[str], str], ...] = (
         ),
         "Macro controls are available.",
     ),
+    (
+        "Audio",
+        frozenset({CAPABILITY_AUDIO_CONTROLS}),
+        "Volume and mute are available.",
+    ),
+    (
+        "Camera",
+        frozenset({CAPABILITY_CAMERA_CONTROLS}),
+        "Camera controls are available.",
+    ),
 )
 
 
 KIND_KEYBOARD = "keyboard"
 KIND_MOUSE = "mouse"
 KIND_DOCK = "dock"
+KIND_SPEAKER = "speaker"
+KIND_WEBCAM = "webcam"
 KIND_GENERIC = "generic"
 
 TAB_CUSTOMIZE = "CUSTOMIZE"
+TAB_AUDIO = "AUDIO"
+TAB_CAMERA = "CAMERA"
 TAB_LIGHTING = "LIGHTING"
 TAB_PERFORMANCE = "PERFORMANCE"
 TAB_POWER = "POWER"
@@ -235,6 +267,8 @@ _KIND_NAME_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
     # Model names first: "Naga V2 Pro (Docked)" is a mouse, "Mouse Dock Pro" a dock.
     (KIND_MOUSE, ("naga", "deathadder", "basilisk", "viper", "orochi", "mamba", "cobra", "lancehead")),
     (KIND_KEYBOARD, ("blackwidow", "huntsman", "ornata", "cynosa", "deathstalker")),
+    (KIND_SPEAKER, ("leviathan",)),
+    (KIND_WEBCAM, ("kiyo", "webcam")),
     (KIND_DOCK, ("dock", "charging pad", "base station")),
     (KIND_KEYBOARD, ("keyboard",)),
     (KIND_MOUSE, ("mouse",)),
@@ -246,7 +280,7 @@ def device_kind(device: Mapping[str, object], capabilities: Sequence[str] = ()) 
 
     for key in ("category", "device_type", "kind"):
         category = _text(device.get(key), "").lower()
-        if category in (KIND_KEYBOARD, KIND_MOUSE, KIND_DOCK):
+        if category in (KIND_KEYBOARD, KIND_MOUSE, KIND_DOCK, KIND_SPEAKER, KIND_WEBCAM):
             return category
     name = _text(device.get("name"), "").lower()
     for kind, hints in _KIND_NAME_HINTS:
@@ -254,6 +288,10 @@ def device_kind(device: Mapping[str, object], capabilities: Sequence[str] = ()) 
             return kind
     if any(capability in _KEYBOARD_CATEGORY_CAPABILITIES for capability in capabilities):
         return KIND_KEYBOARD
+    if CAPABILITY_AUDIO_CONTROLS in capabilities:
+        return KIND_SPEAKER
+    if CAPABILITY_CAMERA_CONTROLS in capabilities:
+        return KIND_WEBCAM
     if CAPABILITY_DPI in capabilities:
         return KIND_MOUSE
     return KIND_GENERIC
@@ -290,6 +328,11 @@ def device_page_state(device: Mapping[str, object]) -> DevicePageState:
             Detail("Firmware", firmware),
             Detail("Serial", serial),
             Detail("Device path", path),
+            *(
+                (Detail("Status", _text(device.get("status"), "")),)
+                if _text(device.get("status"), "")
+                else ()
+            ),
         ),
         capabilities=capabilities,
         battery=battery,
@@ -338,6 +381,9 @@ def _device_category(
         category = _text(device.get(key), "")
         if category:
             return category.replace("_", " ").title()
+    kind = _text(device.get("kind"), "")
+    if kind in (KIND_SPEAKER, KIND_WEBCAM):
+        return kind.title()
     if any(
         capability in _KEYBOARD_CATEGORY_CAPABILITIES
         for capability in capabilities

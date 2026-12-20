@@ -33,8 +33,9 @@ The current upstream OpenRazer daemon publishes:
   native lighting capabilities.
 - Razer Goliathus Chroma 3XL: native lighting capabilities.
 
-The connected Leviathan V2 X and Kiyo Pro were not published by the installed
-upstream daemon, so this app does not expose controls for them.
+The Razer Leviathan V2 X speaker and Kiyo Pro webcam are not OpenRazer devices
+today. open-synapse adds them from the desktop sound server and the V4L2/UVC
+interface instead; see **Speaker and camera** below.
 
 ## Development install
 
@@ -82,6 +83,37 @@ OpenRazer daemon advertises.
 
 The Naga DPI-preset apply/readback path has been verified against physical
 hardware. All controls require an explicit Apply action.
+
+## Speaker and camera
+
+Two extra device pages are shown only when their device is found.
+
+- **Audio** (Razer Leviathan V2 X, USB `1532:054a`): a 0-100 % volume slider and a
+  mute switch for that speaker's PipeWire/PulseAudio output. The slider writes
+  once when you release it. Volume and mute follow your desktop sound settings;
+  the app only changes this speaker's sink and never changes the default output
+  device. There is no hardware equaliser, so there are no EQ controls.
+- **Speaker lighting** needs the separately staged OpenRazer driver for the
+  Leviathan. Until OpenRazer lists the speaker, the card shows Audio and Info
+  only, with a note that lighting is unavailable. Once OpenRazer publishes it,
+  the same card gains the existing Lighting tab (never a second card). If more
+  than one speaker or sound output matches, they are listed separately and the
+  card says so; writes are never routed between them.
+- **Camera** (Razer Kiyo Pro, USB `1532:0e05`): the camera's brightness, contrast
+  and other standard controls with the hardware's own ranges, plus the Kiyo's HDR,
+  field-of-view and autofocus-mode settings. Standard controls are read back
+  after each change. Vendor settings cannot be read from the camera, so they show
+  **unknown** until you apply them and **last applied** afterwards. Nothing is
+  saved to the camera. A control that is read-only or inactive in the current
+  camera mode is shown disabled.
+- Camera control uses the pinned [CameraCtrls](https://github.com/soyersoyer/cameractrls)
+  helper (`v0.6.10`, commit `d2770572513ed38b52e9eb72c8d0466aa53045a3`).
+  `scripts/install-user.sh` clones it to
+  `~/.local/share/open-synapse/cameractrls`, checks out the tag, and refuses to
+  continue unless the commit matches. The app never downloads it. Without the
+  helper the camera card shows Info only, with the reason.
+
+A missing, busy or unplugged speaker or camera only affects its own card.
 
 ## Lighting, remapping, macros and profiles
 

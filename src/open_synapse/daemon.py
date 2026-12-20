@@ -12,6 +12,8 @@ import logging
 from collections.abc import Mapping, Sequence
 from typing import Protocol, cast, runtime_checkable
 
+from .audio import LeviathanAudio
+from .camera import CameraController
 from .ipc import DeviceManagerState, export_device_manager
 from .config_service import ConfigService
 from .input_engine import InputEngine
@@ -21,6 +23,7 @@ from .lighting_ipc import export_lighting
 from .profiles_ipc import export_profiles
 from .openrazer import DBusNextTransport, DeviceWatcher, DiscoveredDevice
 from .performance import LivePerformance, PerformanceController, PerformanceTransport
+from .peripherals import PeripheralHub
 
 LOG = logging.getLogger(__name__)
 
@@ -151,7 +154,8 @@ async def serve(*, poll_interval: float = 1.0) -> None:
     transport = await DBusNextTransport.connect()
     watcher = DeviceWatcher(transport, poll_interval=poll_interval)
     provider = OpenRazerDeviceProvider(watcher, transport)
-    state = DeviceManagerState(provider)
+    peripherals = PeripheralHub(provider, CameraController(), LeviathanAudio())
+    state = DeviceManagerState(peripherals)
 
     config_service = ConfigService()
     await config_service.start()
@@ -169,8 +173,8 @@ async def serve(*, poll_interval: float = 1.0) -> None:
         await export_profiles(transport.bus, config_service)
         await export_lighting(transport.bus, lighting)
         await export_input(transport.bus, engine)
-        await export_device_manager(transport.bus, state, provider)
-        LOG.info("serving OpenRazer device snapshots, lighting, profiles and input")
+        await export_device_manager(transport.bus, state, provider, peripherals)
+        LOG.info("serving OpenRazer, camera and audio devices, lighting, profiles and input")
         while True:
             await asyncio.sleep(poll_interval)
             await state.refresh()
