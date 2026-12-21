@@ -160,7 +160,7 @@ class DevicePageState:
         """Synapse-style device tabs, gated by device kind and capabilities."""
 
         tabs: list[str] = []
-        if self.kind in (KIND_KEYBOARD, KIND_MOUSE):
+        if self.kind in (KIND_KEYBOARD, KIND_MOUSE, KIND_KEYPAD):
             tabs.append(TAB_CUSTOMIZE)
         if self.has_audio:
             tabs.append(TAB_AUDIO)
@@ -253,6 +253,10 @@ KIND_MOUSE = "mouse"
 KIND_DOCK = "dock"
 KIND_SPEAKER = "speaker"
 KIND_WEBCAM = "webcam"
+KIND_KEYPAD = "keypad"
+KIND_HEADSET = "headset"
+KIND_MOUSEMAT = "mousemat"
+KIND_ACCESSORY = "accessory"
 KIND_GENERIC = "generic"
 
 TAB_CUSTOMIZE = "CUSTOMIZE"
@@ -275,9 +279,30 @@ _KIND_NAME_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
+_OPENRAZER_TYPE_KINDS = {
+    "keyboard": KIND_KEYBOARD,
+    "mouse": KIND_MOUSE,
+    "keypad": KIND_KEYPAD,
+    "headset": KIND_HEADSET,
+    "mousemat": KIND_MOUSEMAT,
+}
+# OpenRazer files docks, speakers and webcams under "accessory"; their names
+# say what they really are, so those hints still win for that type.
+_ACCESSORY_HINT_KINDS = frozenset({KIND_SPEAKER, KIND_WEBCAM, KIND_DOCK})
+
+
 def device_kind(device: Mapping[str, object], capabilities: Sequence[str] = ()) -> str:
     """Classify a snapshot as keyboard, mouse, dock or generic for artwork and tabs."""
 
+    razer_type = _text(device.get("device_type"), "").lower()
+    if razer_type in _OPENRAZER_TYPE_KINDS:
+        return _OPENRAZER_TYPE_KINDS[razer_type]
+    if razer_type == "accessory":
+        name = _text(device.get("name"), "").lower()
+        for kind, hints in _KIND_NAME_HINTS:
+            if kind in _ACCESSORY_HINT_KINDS and any(hint in name for hint in hints):
+                return kind
+        return KIND_ACCESSORY
     for key in ("category", "device_type", "kind"):
         category = _text(device.get(key), "").lower()
         if category in (KIND_KEYBOARD, KIND_MOUSE, KIND_DOCK, KIND_SPEAKER, KIND_WEBCAM):
@@ -380,6 +405,8 @@ def _device_category(
     for key in ("category", "device_type"):
         category = _text(device.get(key), "")
         if category:
+            if category.strip().lower() == KIND_MOUSEMAT:
+                return "Mouse Mat"
             return category.replace("_", " ").title()
     kind = _text(device.get("kind"), "")
     if kind in (KIND_SPEAKER, KIND_WEBCAM):

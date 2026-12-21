@@ -39,7 +39,7 @@ _OPTIONAL_PERFORMANCE_FIELDS = frozenset(
         "supported_poll_rates",
     }
 )
-_OPTIONAL_PERIPHERAL_FIELDS = frozenset({"kind", "status"})
+_OPTIONAL_PERIPHERAL_FIELDS = frozenset({"kind", "status", "device_type"})
 _SNAPSHOT_FIELDS = (
     _REQUIRED_FIELDS
     | _OPTIONAL_BATTERY_FIELDS
@@ -402,6 +402,10 @@ def _peripheral_fields(snapshot: Mapping[str, object], index: int) -> dict[str, 
                 f"snapshot[{index}].kind must be one of: {', '.join(sorted(DEVICE_KINDS))}"
             )
         fields["kind"] = kind
+    if "device_type" in snapshot:
+        fields["device_type"] = _required_text(
+            snapshot["device_type"], f"snapshot[{index}].device_type"
+        )
     if "status" in snapshot:
         fields["status"] = _required_text(snapshot["status"], f"snapshot[{index}].status")
     return fields

@@ -27,6 +27,39 @@ from open_synapse.gui.lighting_model import (
 )
 
 
+class DeviceTypeKindTests(unittest.TestCase):
+    def _kind(self, name: str, device_type: object = None) -> str:
+        from open_synapse.gui.state import device_kind
+
+        device: dict[str, object] = {"name": name}
+        if device_type is not None:
+            device["device_type"] = device_type
+        return device_kind(device, ())
+
+    def test_device_type_is_normalised_and_wins_over_unhinted_name(self) -> None:
+        self.assertEqual(self._kind("Razer Blade 15", " Keyboard "), "keyboard")
+        self.assertEqual(self._kind("Razer Tartarus", "keypad"), "keypad")
+        self.assertEqual(self._kind("Razer Firefly", "mousemat"), "mousemat")
+        self.assertEqual(self._kind("Razer Kraken", "headset"), "headset")
+        self.assertEqual(self._kind("Razer Base", "accessory"), "accessory")
+
+    def test_unknown_type_falls_back_to_name_hints(self) -> None:
+        self.assertEqual(self._kind("Razer Naga V2 Pro", "gizmo"), "mouse")
+        self.assertEqual(self._kind("Razer Naga V2 Pro", "  "), "mouse")
+
+    def test_owned_devices_keep_their_kind_with_openrazer_types(self) -> None:
+        cases = {
+            "Razer BlackWidow V4 Pro": ("keyboard", "keyboard"),
+            "Razer Naga V2 Pro (Docked)": ("mouse", "mouse"),
+            "Razer Mouse Dock Pro": ("accessory", "dock"),
+            "Razer Leviathan V2 X": ("accessory", "speaker"),
+            "Razer Kiyo Pro": ("accessory", "webcam"),
+        }
+        for name, (device_type, kind) in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(self._kind(name, device_type), kind)
+
+
 class KeyboardLayoutTests(unittest.TestCase):
     def test_matrix_cells_follow_openrazer_key_mapping(self) -> None:
         cells = {key.code: key.matrix for key in KEYBOARD_KEYS if key.code}

@@ -67,6 +67,24 @@ class DeviceSnapshotEncodingTests(unittest.TestCase):
                 encode_device_snapshots((_device("/org/razer/device/a", vid=True),))
 
 
+class DeviceTypeSnapshotTests(unittest.TestCase):
+    def test_device_type_is_optional_and_preserved(self) -> None:
+        import json
+
+        with_type = json.loads(
+            encode_device_snapshots((_device("/org/razer/device/a", device_type="keyboard"),))
+        )
+        self.assertEqual(with_type[0]["device_type"], "keyboard")
+        without = json.loads(encode_device_snapshots((_device("/org/razer/device/a"),)))
+        self.assertNotIn("device_type", without[0])
+
+    def test_empty_or_non_text_device_type_is_rejected(self) -> None:
+        for bad in ("", "   ", 3, None, True):
+            with self.subTest(value=bad):
+                with self.assertRaises(SnapshotValidationError):
+                    encode_device_snapshots((_device("/org/razer/device/a", device_type=bad),))
+
+
 class DeviceManagerStateTests(unittest.IsolatedAsyncioTestCase):
     async def test_initial_refresh_emits_canonical_payload(self) -> None:
         provider = _SnapshotProvider([[_device("/org/razer/device/a")]])

@@ -40,6 +40,7 @@ def _mapping(entry: dict) -> dict:
         "vid": entry["vid"],
         "pid": entry["pid"],
         "capabilities": capabilities,
+        "device_type": entry["device_type"],
     }
 
 
@@ -67,7 +68,6 @@ class DeviceCoverageTests(unittest.TestCase):
             with self.subTest(device=entry["name"], pid=entry["pid"]):
                 self.assertIn(TAB_INFO, _tabs(entry))
 
-    @unittest.expectedFailure
     def test_blade_15_2018_is_keyboard(self) -> None:
         entry = next(e for e in DEVICES if e["name"] == "Razer Blade 15 (2018)")
         self.assertEqual(_kind(entry), "keyboard")
@@ -96,7 +96,6 @@ class DeviceCoverageTests(unittest.TestCase):
                 self.assertNotIn(TAB_CUSTOMIZE, _tabs(entry))
                 self.assertIn(TAB_INFO, _tabs(entry))
 
-    @unittest.expectedFailure
     def test_laptop_keyboards_are_keyboards(self) -> None:
         laptops = [e for e in self._of_type("keyboard") if _is_laptop(e)]
         self.assertEqual(len(laptops), 49)
@@ -105,7 +104,6 @@ class DeviceCoverageTests(unittest.TestCase):
                 self.assertEqual(_kind(entry), "keyboard")
                 self.assertIn(TAB_CUSTOMIZE, _tabs(entry))
 
-    @unittest.expectedFailure
     def test_name_hint_outliers_classify_by_device_type(self) -> None:
         outliers = [e for e in DEVICES if _is_outlier(e)]
         self.assertEqual(len(outliers), 3)
