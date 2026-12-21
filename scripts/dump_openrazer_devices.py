@@ -64,18 +64,32 @@ def device_interfaces(cls, methods) -> list[str]:
     return sorted(found)
 
 
+BACKLIGHT_INTERFACE = "razer.device.lighting.backlight"
+
+
+def backlight_methods(cls, methods) -> list[str]:
+    found = set()
+    for name in cls.METHODS:
+        fn = getattr(methods, name, None)
+        if fn is not None and getattr(fn, "interface", None) == BACKLIGHT_INTERFACE:
+            found.add(fn.name)
+    return sorted(found)
+
+
 def build() -> list[dict[str, object]]:
     hardware, methods = _load()
-    entries = [
-        {
+    entries = []
+    for cls in device_classes(hardware):
+        entry = {
             "name": device_name(cls),
             "device_type": device_type(cls),
             "vid": cls.USB_VID,
             "pid": cls.USB_PID,
             "interfaces": device_interfaces(cls, methods),
         }
-        for cls in device_classes(hardware)
-    ]
+        if BACKLIGHT_INTERFACE in entry["interfaces"]:
+            entry["backlight_methods"] = backlight_methods(cls, methods)
+        entries.append(entry)
     entries.sort(key=lambda e: (e["name"], e["vid"], e["pid"]))
     return entries
 

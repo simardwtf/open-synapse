@@ -18,12 +18,14 @@ DEVICE_MANAGER_INTERFACE = "razer.devices"
 LIGHTING_CHROMA_INTERFACE = "razer.device.lighting.chroma"
 LIGHTING_BRIGHTNESS_INTERFACE = "razer.device.lighting.brightness"
 LIGHTING_CUSTOM_INTERFACE = "razer.device.lighting.custom"
+BACKLIGHT_INTERFACE = "razer.device.lighting.backlight"
+BACKLIGHT_STATIC_METHOD = "setBacklightStatic"
 LIGHTING_ZONE_INTERFACES = (
     ("razer.device.lighting.logo", "Logo"),
     ("razer.device.lighting.scroll", "Scroll"),
     ("razer.device.lighting.left", "Left"),
     ("razer.device.lighting.right", "Right"),
-    ("razer.device.lighting.backlight", "Backlight"),
+    (BACKLIGHT_INTERFACE, "Backlight"),
 )
 _LIGHTING_INTERFACES = frozenset(
     {LIGHTING_CHROMA_INTERFACE, LIGHTING_BRIGHTNESS_INTERFACE, LIGHTING_CUSTOM_INTERFACE}
@@ -56,7 +58,6 @@ _CAPABILITIES_BY_INTERFACE = {
     "razer.device.lighting.brightness": frozenset(
         {CAPABILITY_HARDWARE_LIGHTING, CAPABILITY_BRIGHTNESS}
     ),
-    "razer.device.lighting.backlight": frozenset({CAPABILITY_HARDWARE_LIGHTING}),
     "razer.device.lighting.channel": frozenset(
         {CAPABILITY_HARDWARE_LIGHTING, CAPABILITY_BRIGHTNESS}
     ),
@@ -206,6 +207,10 @@ async def _discover_device(
         return None
 
     capabilities = set(infer_capabilities(interface_names))
+    if BACKLIGHT_INTERFACE in interface_names and await _has_backlight_static(
+        transport, object_path
+    ):
+        capabilities.add(CAPABILITY_HARDWARE_LIGHTING)
     if MISC_INTERFACE not in interface_names:
         return DiscoveredDevice(
             object_path=object_path,
@@ -255,6 +260,19 @@ async def _discover_device(
         matrix_dimensions=matrix_dimensions,
         capabilities=frozenset(capabilities),
     )
+
+
+async def _has_backlight_static(transport: object, object_path: str) -> bool:
+    """Backlight lighting needs ``setBacklightStatic``; some models only toggle it."""
+
+    get_methods = getattr(transport, "get_interface_methods", None)
+    if get_methods is None:
+        return False
+    try:
+        methods = await get_methods(object_path)
+    except Exception:
+        return False
+    return BACKLIGHT_STATIC_METHOD in methods.get(BACKLIGHT_INTERFACE, ())
 
 
 async def _read_interface_names(

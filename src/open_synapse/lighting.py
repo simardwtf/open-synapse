@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 from .openrazer import (
+    BACKLIGHT_INTERFACE,
+    BACKLIGHT_STATIC_METHOD,
     LIGHTING_BRIGHTNESS_INTERFACE,
     LIGHTING_CHROMA_INTERFACE,
     LIGHTING_CUSTOM_INTERFACE,
@@ -204,6 +206,8 @@ def derive_capabilities(
         targets.append(LightingTarget(LIGHTING_CHROMA_INTERFACE, "", chroma))
     for interface_name, zone in LIGHTING_ZONE_INTERFACES:
         zone_methods = frozenset(methods.get(interface_name, ()))
+        if interface_name == BACKLIGHT_INTERFACE and BACKLIGHT_STATIC_METHOD not in zone_methods:
+            continue
         if zone_methods:
             targets.append(LightingTarget(interface_name, zone, zone_methods))
     targets = [

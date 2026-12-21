@@ -134,6 +134,31 @@ def _device(
 
 
 class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
+    async def test_backlight_lighting_requires_static_method(self) -> None:
+        backlight = "razer.device.lighting.backlight"
+        methods = {
+            f"{DEVICE_ROOT}/full": frozenset({"setBacklightStatic", "setBacklightNone"}),
+            f"{DEVICE_ROOT}/toggle": frozenset({"setBacklightNone", "setBacklightOn"}),
+        }
+
+        class Transport(_FakeTransport):
+            async def get_interface_methods(self, object_path: str) -> dict[str, frozenset[str]]:
+                return {backlight: methods[object_path]}
+
+        transport = Transport(
+            [
+                {
+                    path: _device(
+                        name=path, interface_names=frozenset({MISC_INTERFACE, backlight})
+                    )
+                    for path in methods
+                }
+            ]
+        )
+        by_path = {d.object_path: d for d in await discover_devices(transport)}
+        self.assertIn(CAPABILITY_HARDWARE_LIGHTING, by_path[f"{DEVICE_ROOT}/full"].capabilities)
+        self.assertNotIn(CAPABILITY_HARDWARE_LIGHTING, by_path[f"{DEVICE_ROOT}/toggle"].capabilities)
+
     async def test_discovers_metadata_and_interface_capabilities(self) -> None:
         path = f"{DEVICE_ROOT}/naga"
         transport = _FakeTransport(

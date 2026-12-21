@@ -335,6 +335,12 @@ class FrameAndCallTests(unittest.TestCase):
         self.assertEqual(effect_call(hardware("none"), backlight), (BACKLIGHT, "setBacklightNone", ()))
         self.assertIsNone(effect_call(hardware("wave", direction="right"), backlight))
 
+    def test_backlight_without_static_is_not_a_zone(self) -> None:
+        for methods in ({"setBacklightNone", "setBacklightOn"}, {"setBacklightBrightness"}):
+            capabilities = derive_capabilities({BACKLIGHT: frozenset(methods)}, None)
+            self.assertIsNone(capabilities.primary)
+            self.assertEqual(capabilities.effects, ())
+
     def test_power_interface_is_not_a_lighting_zone(self) -> None:
         power = {"razer.device.lighting.power": frozenset({"setChargeEffect", "setChargeColour"})}
         self.assertEqual(derive_capabilities({**NAGA_METHODS, **power}, (1, 3)).zones[0].zone, "Logo")

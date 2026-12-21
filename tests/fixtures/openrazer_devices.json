@@ -2068,6 +2068,18 @@
    "razer.device.lighting.backlight",
    "razer.device.lighting.chroma",
    "razer.device.misc"
+  ],
+  "backlight_methods": [
+   "getBacklightBrightness",
+   "setBacklightBreathDual",
+   "setBacklightBreathRandom",
+   "setBacklightBreathSingle",
+   "setBacklightBrightness",
+   "setBacklightNone",
+   "setBacklightReactive",
+   "setBacklightSpectrum",
+   "setBacklightStatic",
+   "setBacklightWave"
   ]
  },
  {
@@ -2586,6 +2598,16 @@
    "razer.device.lighting.chroma",
    "razer.device.misc",
    "razer.device.power"
+  ],
+  "backlight_methods": [
+   "setBacklightBreathDual",
+   "setBacklightBreathRandom",
+   "setBacklightBreathSingle",
+   "setBacklightNone",
+   "setBacklightReactive",
+   "setBacklightSpectrum",
+   "setBacklightStatic",
+   "setBacklightWave"
   ]
  },
  {
@@ -2600,6 +2622,16 @@
    "razer.device.lighting.power",
    "razer.device.misc",
    "razer.device.power"
+  ],
+  "backlight_methods": [
+   "setBacklightBreathDual",
+   "setBacklightBreathRandom",
+   "setBacklightBreathSingle",
+   "setBacklightNone",
+   "setBacklightReactive",
+   "setBacklightSpectrum",
+   "setBacklightStatic",
+   "setBacklightWave"
   ]
  },
  {
@@ -2627,6 +2659,18 @@
    "razer.device.lighting.backlight",
    "razer.device.lighting.chroma",
    "razer.device.misc"
+  ],
+  "backlight_methods": [
+   "getBacklightBrightness",
+   "setBacklightBreathDual",
+   "setBacklightBreathRandom",
+   "setBacklightBreathSingle",
+   "setBacklightBrightness",
+   "setBacklightNone",
+   "setBacklightReactive",
+   "setBacklightSpectrum",
+   "setBacklightStatic",
+   "setBacklightWave"
   ]
  },
  {
@@ -2712,6 +2756,10 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
+  ],
+  "backlight_methods": [
+   "setBacklightNone",
+   "setBacklightOn"
   ]
  },
  {
@@ -2725,6 +2773,10 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
+  ],
+  "backlight_methods": [
+   "setBacklightNone",
+   "setBacklightOn"
   ]
  },
  {
@@ -2738,6 +2790,10 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
+  ],
+  "backlight_methods": [
+   "setBacklightNone",
+   "setBacklightOn"
   ]
  },
  {
@@ -2752,6 +2808,17 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
+  ],
+  "backlight_methods": [
+   "getBacklightBrightness",
+   "setBacklightBreathDual",
+   "setBacklightBreathRandom",
+   "setBacklightBreathSingle",
+   "setBacklightBrightness",
+   "setBacklightNone",
+   "setBacklightReactive",
+   "setBacklightSpectrum",
+   "setBacklightStatic"
   ]
  },
  {
@@ -2777,6 +2844,14 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
+  ],
+  "backlight_methods": [
+   "getBacklightBrightness",
+   "setBacklightBreathSingle",
+   "setBacklightBrightness",
+   "setBacklightNone",
+   "setBacklightSpectrum",
+   "setBacklightStatic"
   ]
  },
  {
@@ -2790,6 +2865,14 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
+  ],
+  "backlight_methods": [
+   "getBacklightBrightness",
+   "setBacklightBreathSingle",
+   "setBacklightBrightness",
+   "setBacklightNone",
+   "setBacklightSpectrum",
+   "setBacklightStatic"
   ]
  },
  {
@@ -2828,6 +2911,17 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
+  ],
+  "backlight_methods": [
+   "getBacklightBrightness",
+   "setBacklightBreathDual",
+   "setBacklightBreathRandom",
+   "setBacklightBreathSingle",
+   "setBacklightBrightness",
+   "setBacklightNone",
+   "setBacklightReactive",
+   "setBacklightSpectrum",
+   "setBacklightStatic"
   ]
  },
  {
@@ -3115,6 +3209,15 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
+  ],
+  "backlight_methods": [
+   "setBacklightBreathDual",
+   "setBacklightBreathRandom",
+   "setBacklightBreathSingle",
+   "setBacklightNone",
+   "setBacklightReactive",
+   "setBacklightSpectrum",
+   "setBacklightStatic"
   ]
  },
  {
