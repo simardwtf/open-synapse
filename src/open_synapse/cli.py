@@ -96,6 +96,7 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser("daemon", help="run the background service in the foreground")
     commands.add_parser("gui", help="launch the device overview")
     commands.add_parser("devices", help="print the daemon's device snapshot as JSON")
+    commands.add_parser("speaker-keepalive", help="keep the Leviathan speaker awake with an inaudible tone")
     return parser
 
 
@@ -111,6 +112,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from .gui import main as gui_main
 
         return gui_main(provider=ApplicationDBusDeviceProvider())
+    if arguments.command == "speaker-keepalive":
+        from .keepalive import main as keepalive_main
+
+        return keepalive_main()
 
     try:
         snapshots = asyncio.run(ApplicationDBusDeviceProvider().list_devices())

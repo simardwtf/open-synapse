@@ -13,7 +13,21 @@ mkdir -p "$data/applications" "$data/icons/hicolor/scalable/apps" "$conf/systemd
 
 install -m 644 "$root/data/icons/open-synapse.svg" "$data/icons/hicolor/scalable/apps/open-synapse.svg"
 sed "s|@BIN@|$bin|g" "$root/data/applications/open-synapse.desktop.in" > "$data/applications/open-synapse.desktop"
+
 sed "s|@BIN@|$bin|g" "$root/data/systemd/open-synapse.service" > "$conf/systemd/user/open-synapse.service"
+
+# Inaudible tone that stops the Leviathan speaker powering itself off when idle.
+# On by default when PipeWire's pw-cat and pactl exist; set OPEN_SYNAPSE_NO_KEEPALIVE=1
+# to opt out (the installer then removes the unit).
+keepalive_unit=open-synapse-speaker-keepalive.service
+if [ -z "${OPEN_SYNAPSE_NO_KEEPALIVE:-}" ] && command -v pw-cat >/dev/null && command -v pactl >/dev/null; then
+    want_keepalive=1
+    sed "s|@BIN@|$bin|g" "$root/data/systemd/$keepalive_unit" > "$conf/systemd/user/$keepalive_unit"
+else
+    want_keepalive=
+    systemctl --user disable --now "$keepalive_unit" 2>/dev/null || true
+    rm -f "$conf/systemd/user/$keepalive_unit"
+fi
 
 # Optional OpenRGB server for the Leviathan speaker lighting. Only installed when
 # openrgb is already present; never the packaged openrgb.service.
@@ -32,6 +46,9 @@ command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t "$dat
 systemctl --user daemon-reload
 systemctl --user disable open-synapse.service 2>/dev/null || true
 systemctl --user enable open-synapse.service openrazer-daemon.service
+if [ -n "$want_keepalive" ]; then
+    systemctl --user enable "$keepalive_unit"
+fi
 if [ -n "$openrgb_bin" ]; then
     systemctl --user enable open-synapse-openrgb.service
     if [ ! -e /etc/udev/rules.d/60-openrgb.rules ]; then

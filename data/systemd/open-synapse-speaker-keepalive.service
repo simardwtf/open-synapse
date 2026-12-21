@@ -1,0 +1,17 @@
+[Unit]
+Description=Keep the Razer Leviathan V2 X awake with an inaudible tone (open-synapse)
+After=graphical-session-pre.target pipewire.service wireplumber.service
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+# Plays a 20 Hz tone at about -54 dBFS to the speaker's own sink while it is
+# connected, and does nothing while it is not. Never touches volume or the
+# default output. The speaker powers itself off after a fixed idle time otherwise.
+ExecStart=@BIN@ speaker-keepalive
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=graphical-session.target

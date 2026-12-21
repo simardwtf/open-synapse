@@ -124,6 +124,20 @@ Two extra device pages are shown only when their device is found.
 
 A missing, busy or unplugged speaker or camera only affects its own card.
 
+### Keeping the speaker awake
+
+The Leviathan V2 X powers itself off after a fixed idle time (about 46 minutes on
+the author's unit), however it is used. `scripts/install-user.sh` therefore
+installs and enables `open-synapse-speaker-keepalive.service` (template in
+`data/systemd/`; run by `open-synapse speaker-keepalive`). While the speaker's
+sound output exists it plays a 20 Hz sine at about -54 dBFS to that sink only,
+through `pw-cat`; while it does not exist the service just waits. It never
+changes volume, mute or the default output. On some desks the tone can be a faint
+hum at high volume. It needs PipeWire's `pw-cat` and `pactl`, otherwise the
+installer skips it. To turn it off: `systemctl --user disable --now
+open-synapse-speaker-keepalive`, and run the installer with
+`OPEN_SYNAPSE_NO_KEEPALIVE=1` so it does not enable it again.
+
 ### Speaker lighting through OpenRGB
 
 The Leviathan's lighting is driven through an OpenRGB SDK server that
