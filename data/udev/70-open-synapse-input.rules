@@ -1,3 +1,19 @@
-# open-synapse: let the active desktop user read/grab Razer input event nodes (for remapping and macros)
+# open-synapse: input access for key remapping and macros.
+#
+# Install as /etc/udev/rules.d/70-open-synapse-input.rules, then run
+# `sudo udevadm control --reload-rules` and replug the devices.
+#
+# `uaccess` grants the active, logged-in desktop user read and write access to the
+# nodes below. That means any process running as that user can read the keystrokes
+# and button presses of every Razer input device, and can create virtual input
+# devices. open-synapse needs exactly that to grab a device and re-emit remapped
+# events; the rule is therefore not suitable for shared or untrusted sessions.
+
+# Event nodes of every Razer (vendor 1532) input device: read to capture events,
+# grab so the original key is not also delivered.
 SUBSYSTEM=="input", KERNEL=="event*", ATTRS{id/vendor}=="1532", TAG+="uaccess"
+
+# /dev/uinput: lets the daemon create the virtual keyboard and mouse that emits the
+# remapped keys, macros and text. static_node makes the node exist before the
+# uinput module is loaded, so the rule applies at boot.
 KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"

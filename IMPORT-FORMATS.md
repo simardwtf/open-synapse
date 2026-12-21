@@ -2,7 +2,7 @@
 
 ## Scope and safety
 
-The mounted Windows NTFS volume was inspected read-only. No Razer source file was
+These findings come from a read-only inspection of a Windows Synapse installation. No Razer source file was
 modified, copied, executed, decrypted, or deserialized with unsafe mechanisms.
 The candidate data below came from Synapse's RazerAppEngine Chromium profile.
 Imports will cap source and decompressed sizes, parse only recognized formats,
@@ -30,15 +30,13 @@ source directory.
 
 ## Integrated source selection
 
-The desktop app's Import settings action is being added as a **source selector**:
+The desktop app's **Import settings…** action is a **source selector**:
 users choose export files or local-data folders themselves. Selection is
 read-only and does not constitute import. Once parser support exists, the
 selected sources will be analyzed in a dry run and presented for review before
 canonical configuration is written.
 
-## Next confirmation gate
+## Status
 
-Approve the LevelDB macro-only first import target, or add explicit Synapse
-export files through the app's source selector. The importer architecture and
-parser code wait for this confirmation so unsupported profile/binding data is
-not guessed.
+Only source selection exists. The LevelDB macro importer is not implemented yet,
+and unsupported profile and binding data is deliberately not guessed.

@@ -1,48 +1,73 @@
 # open-synapse
 
-`open-synapse` is a Linux desktop configuration application built on the
-upstream [OpenRazer](https://openrazer.github.io/) kernel driver and daemon. It
-is a separate application, not a fork or replacement for the upstream driver.
+`open-synapse` is a Linux desktop app for configuring Razer devices: lighting, key
+and button remapping, macros, profiles, DPI and polling rate, plus volume and
+lighting for the Leviathan V2 X speaker and image controls for the Kiyo Pro webcam.
+It is built on the upstream [OpenRazer](https://openrazer.github.io/) kernel driver
+and daemon, and is a separate application, not a fork or replacement for them.
+
+> **Not affiliated with Razer.** open-synapse is an independent community project.
+> "Razer", "Razer Synapse", "Chroma" and the product names are trademarks of
+> Razer Inc., used here only to say which hardware the software works with.
+
+This is version 0.1.0: early, but working. It has been developed and tested on one
+machine (Pop!_OS 26.04, COSMIC on Wayland, Python 3.14) with the five devices in
+the table below.
 
 ## Current status
 
-This repository is an early working foundation, not a complete Synapse
-replacement.
-
 | Available now | Not implemented yet |
 |---|---|
-| OpenRazer D-Bus device discovery and reconnect polling | Full macro recording, playback, and input remapping |
-| Capability-gated desktop device view | Native lighting controls |
-| Firmware, serial, battery and charging visibility when upstream exposes them | Named profiles, `.osprofile` import/export, and app switching |
-| Naga DPI presets and explicit X/Y DPI control | Synapse data conversion and dry-run import |
-| Advertised polling-rate selection | Profile synchronization |
-| In-app **Import settings…** source browser | Official Windows-updater VM workflow |
-| Versioned canonical JSON config schema and atomic backup storage | Packaging, permissions installer, and production service installation |
+| Device discovery with reconnect handling; only controls a device really supports are shown | Importing Synapse data: only a read-only source browser exists (see `IMPORT-FORMATS.md`) |
+| Lighting: native effects, brightness and a per-key editor, saved per profile and re-applied after reconnects and reboots | Automatic per-application profile switching: rules are stored, nothing switches yet |
+| Key and button remapping, a Hypershift layer, macro recording and playback | Syncing profiles between machines |
+| Named profiles with `.osprofile` import and export | Packaging: there is no PyPI, deb or Flatpak release, only the development install |
+| DPI stages and X/Y DPI, polling rate, battery and charging | |
+| Leviathan speaker volume, mute and lighting; Kiyo camera controls | |
 
-Only upstream OpenRazer D-Bus interfaces are used for supported hardware
-controls. The application does not write firmware, reverse engineer flashing
-protocols, bypass encryption, or modify source import files.
+Controls for OpenRazer devices go through the OpenRazer D-Bus API. The speaker's
+lighting goes through OpenRGB and the camera through the pinned CameraCtrls helper.
+open-synapse does not write firmware, reverse engineer flashing protocols, bypass
+encryption, or modify source import files.
 
-## Supported hardware observed during development
+## Supported hardware
 
-The current upstream OpenRazer daemon publishes:
+| Device | USB ID | Backend | Controls | Checked on hardware |
+|---|---|---|---|---|
+| BlackWidow V4 Pro | `1532:028d` | OpenRazer | Lighting (effects, per-key editor), brightness, polling rate, keyboard toggles, key remapping, M1-M5 macro keys, macros | Yes |
+| Naga V2 Pro (wireless, on the dock) | via `1532:00a4` | OpenRazer, dock-capable build | Battery and charging, DPI stages and X/Y, polling rate, idle sleep, lighting, brightness, button remapping including the thumb grid | Yes. Remapping of side buttons 1-4 was seen working; 5-12 were not confirmed |
+| Mouse Dock Pro | `1532:00a4` | OpenRazer, dock-capable build | Lighting, brightness | Yes |
+| Leviathan V2 X (speaker) | `1532:054a` | PipeWire/PulseAudio, OpenRGB | Volume, mute, lighting (static, breathing, spectrum, wave, off, brightness), keep-awake tone | Yes |
+| Kiyo Pro (webcam) | `1532:0e05` | V4L2 through CameraCtrls | Standard image controls, HDR, field of view, autofocus mode | Standard controls yes; HDR, field of view and autofocus mode cannot be read back, so they are unconfirmed |
 
-- Razer Naga V2 Pro (Wireless): battery/charging, DPI, polling rate, and native
-  lighting capabilities.
-- Razer BlackWidow V4 Pro: polling rate, keyboard/macro-device controls, and
-  native lighting capabilities.
-- Razer Goliathus Chroma 3XL: native lighting capabilities.
+Any other Razer device that your OpenRazer daemon lists appears automatically, with
+whichever lighting, brightness, DPI, polling-rate and battery controls the daemon
+advertises for it. That path is covered by tests with simulated devices (including
+a mouse mat), but only the devices in the table have been tried on real hardware.
+Razer devices that OpenRazer does not support, and are not in the table, are not
+shown.
 
-The Razer Leviathan V2 X speaker and Kiyo Pro webcam are not OpenRazer devices
-today. open-synapse adds them from the desktop sound server and the V4L2/UVC
-interface instead; see **Speaker and camera** below.
+The Mouse Dock Pro, and the Naga docked on it, need an OpenRazer build with dock
+support. When this was written that was the open upstream pull request
+[openrazer#2817](https://github.com/openrazer/openrazer/pull/2817); the author runs
+OpenRazer 3.12.1 with it.
 
 ## Development install
 
-Requirements: Python 3.12 or later, a running OpenRazer daemon on the user
-D-Bus, and a graphical session for the Qt interface. The speaker tab needs
-`pactl` (`pulseaudio-utils`, which works with `pipewire-pulse`); the camera tab
-needs `git` once at install time to fetch its helper.
+Requirements:
+
+- Linux with systemd and a graphical session, and Python 3.14 or newer (the only
+  version the test suite has been run on).
+- The OpenRazer driver and daemon running on your user D-Bus, and your user in the
+  `plugdev` group. The Mouse Dock Pro needs a dock-capable build (see above).
+- For the speaker tab, `pactl` (`pulseaudio-utils`, which also works with
+  `pipewire-pulse`). For the keep-awake tone, PipeWire's `pw-cat`. Speaker
+  lighting also needs OpenRGB (optional, see below).
+- For the camera tab, `git` once at install time to fetch its helper. The
+  installer contacts github.com for that; the app itself makes no network
+  connections.
+- The install hints below use `apt`; the project was developed on Pop!_OS and
+  has not been tried on other distributions.
 
 ```bash
 python3 -m venv .venv
@@ -64,14 +89,29 @@ Then use another terminal for either the GUI or a device snapshot:
 
 To get an app-menu entry and start the daemon automatically at login, run
 `scripts/install-user.sh` (no root). It installs the icon,
-`~/.local/share/applications/open-synapse.desktop`, and the user service
+`~/.local/share/applications/open-synapse.desktop` and the user service
 `open-synapse.service` (templates in `data/`), and enables it together with
-`openrazer-daemon.service`. The service is tied to the graphical session: it
-starts at login and stops at logout. The OpenRazer daemon needs your user in the
-`plugdev` group. With systemd lingering enabled the user manager survives
-logout, so a re-login is not enough: reboot after adding the group. Remove with
-`systemctl --user disable --now open-synapse.service` and delete the installed
-files.
+`openrazer-daemon.service`. It also installs the speaker keep-awake and OpenRGB
+services described below when their requirements are present. The services are
+tied to the graphical session: they start at login and stop at logout. The
+installed units and desktop entry contain the absolute path of this clone's
+`.venv`, so moving the clone breaks them; re-run the installer afterwards. With
+systemd lingering enabled the user manager survives logout, so after adding
+yourself to `plugdev` a re-login is not enough: reboot.
+
+To remove it, run
+`systemctl --user disable --now open-synapse.service open-synapse-speaker-keepalive.service open-synapse-openrgb.service`
+and delete:
+
+- `~/.config/systemd/user/open-synapse*.service`,
+- `~/.local/share/applications/open-synapse.desktop` and
+  `~/.local/share/icons/hicolor/scalable/apps/open-synapse.svg`,
+- `~/.local/share/open-synapse/` (the camera helper) and
+  `~/.local/state/open-synapse/` (OpenRGB settings and logs),
+- `~/.config/open-synapse/` if you also want your settings gone,
+- and, if you installed them, the root-owned
+  `/etc/udev/rules.d/70-open-synapse-input.rules` and
+  `/etc/udev/rules.d/60-openrgb.rules`.
 
 ## Device controls
 
@@ -184,7 +224,7 @@ The GUI follows the Synapse 3 layout: **Devices**, **Profiles**, **Macros** and 
 - **Macros:** record from the Razer input devices, edit the event list, and play or assign them with once, repeat-while-held or toggle modes.
 - **Profiles:** create, duplicate, rename, delete and switch profiles; export and import `.osprofile` files.
 
-Permissions: copy `data/udev/70-open-synapse-input.rules` to `/etc/udev/rules.d/`, run `sudo udevadm control --reload-rules`, and replug the devices (or `sudo udevadm trigger`). It gives the active desktop user read access to Razer input nodes and `/dev/uinput`. Text actions assume a US keyboard layout.
+Permissions: copy `data/udev/70-open-synapse-input.rules` to `/etc/udev/rules.d/`, run `sudo udevadm control --reload-rules`, and replug the devices (or `sudo udevadm trigger`). It gives the active desktop user read and write access to Razer input nodes and `/dev/uinput`; read **Security and permissions** below first. Text actions assume a US keyboard layout.
 
 `OPEN_SYNAPSE_DEMO=1 open-synapse gui` starts the GUI with built-in sample data and no daemon.
 
@@ -206,9 +246,12 @@ be bypassed.
 Stable identifiers:
 
 - Python package: `open_synapse`
-- Configuration: `~/.config/open-synapse/`
-- Application data: `~/.local/share/open-synapse/`
-- User service: `open-synapse.service`
+- Configuration: `~/.config/open-synapse/` (a fixed path; the daemon does not
+  honour `XDG_CONFIG_HOME`, although the installer does for the unit files)
+- Application data: `$XDG_DATA_HOME/open-synapse/` (default `~/.local/share/open-synapse/`)
+- OpenRGB settings and logs: `$XDG_STATE_HOME/open-synapse/` (default `~/.local/state/open-synapse/`)
+- User services: `open-synapse.service`, `open-synapse-openrgb.service`,
+  `open-synapse-speaker-keepalive.service`
 - Application D-Bus name: `net.it247.OpenSynapse`
 - Profile export extension: `.osprofile`
 
@@ -216,29 +259,55 @@ The canonical schema is versioned JSON, validated strictly, migrated by exact
 schema version, and written atomically with backups. Future schema versions
 fail closed rather than being silently discarded.
 
+## Security and permissions
+
+open-synapse runs as your own user and needs no root, but the pieces it relies on
+widen what your session can do. Read this before installing.
+
+- **Input rule.** `data/udev/70-open-synapse-input.rules` gives the logged-in
+  desktop user read and write access to every Razer input event node and to
+  `/dev/uinput`. Any process running as you can then read the keystrokes and
+  button presses of those devices and create virtual input devices. Remapping
+  cannot work without that, and the rule is unsuitable for shared or untrusted
+  sessions.
+- **Launch-program actions.** A binding can run any command as your user. Bindings
+  come from your configuration and from whichever process on your session D-Bus
+  talks to the daemon, and profile import can add them too. Only import
+  `.osprofile` files you trust.
+- **OpenRGB.** The speaker-lighting server listens on `127.0.0.1:16742` only, but
+  the OpenRGB SDK has no authentication, so any local process can use it.
+- **Camera helper.** CameraCtrls is pinned to a tag and commit and verified by
+  SHA-256 before every run, with a scrubbed environment. The app never downloads it.
+- **No firmware writes, no network.** The app makes no network connections of its
+  own. The installer fetches the camera helper from GitHub once.
+
 ## Verification
 
-Run the complete current test suite:
+Run the complete test suite:
 
 ```bash
 env QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v
 ```
 
-The suite covers schema migration/storage, OpenRazer discovery/event handling,
-D-Bus snapshot validation, performance bounds, DPI preset application, and
-import-source UI state.
+It has more than 450 tests: schema migration and storage, OpenRazer discovery and
+events, the daemon's D-Bus interfaces, lighting, the input engine against
+simulated devices, macros and profiles, the OpenRGB client against a fake server and
+a captured speaker response, audio, camera, the keep-awake tone and the Qt
+interface rendered offscreen. One test group needs `dbus-daemon` and is skipped
+without it, so a run on a machine without it is not full coverage. No test touches
+real hardware; behaviour on the devices above was checked by hand.
 
-## Continuing development
+## Roadmap
 
-1. Finish the LevelDB macro-only importer with dry-run reports and no source
-   modification.
-2. Build macro recording/remapping through `evdev` and `uinput`, including the
-   mandatory failsafe release chord.
-3. Add native lighting and remaining performance controls only where upstream
-   OpenRazer exposes them.
-4. Add portable profiles, application switching, official-updater VM guidance,
-   synchronization, permissions setup, packaging, and complete user
-   documentation.
+1. Finish the LevelDB macro importer for Synapse data, with dry-run reports and
+   no modification of the source.
+2. Switch profiles automatically per application.
+3. Package it so a development install is no longer needed.
+4. Check it on more hardware. Reports and patches for other Razer devices are welcome.
 
-See `PLAN.md` for the staged design and `IMPORT-FORMATS.md` for the current
-import-research results.
+## Licence
+
+open-synapse is licensed under the GNU General Public License, version 3 or (at
+your option) any later version; see `LICENSE`. It talks to OpenRazer, OpenRGB and
+the pinned CameraCtrls helper but does not include them, and they keep their own
+licences. PySide6 is used under its LGPL terms.
