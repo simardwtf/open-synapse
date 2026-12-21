@@ -1,9 +1,11 @@
 """Keep the Razer Leviathan V2 X awake with an inaudible tone.
 
-The speaker powers itself off after a fixed idle time (it dropped off USB 46
-minutes after each reappearance on the author's PC, whatever its lighting did).
-A continuous 20 Hz sine at about -54 dBFS stops that timer: the speaker sees a
-live stream instead of digital silence. This runs as its own user service
+The speaker powers itself off when idle: on the author's PC it dropped off USB
+46 minutes after each reappearance, whatever its lighting did. A continuous 20 Hz
+sine at about -54 dBFS gives it a live stream instead of digital silence and
+keeps it on much longer, but not indefinitely: in one run it stayed on for 2 h
+34 min and then still dropped off USB while the tone was playing. This runs as
+its own user service
 (``open-synapse speaker-keepalive``); the daemon never plays audio.
 
 The tone goes only to the Leviathan's sink, by USB identity, through ``pw-cat``.
