@@ -58,6 +58,28 @@ class DaemonDeviceProviderTests(unittest.IsolatedAsyncioTestCase):
             ),
         )
 
+    async def _exported(self, device_type: str | None) -> dict[str, object]:
+        device = DiscoveredDevice(
+            object_path="/org/razer/device/mouse",
+            name="Razer Naga V2 Pro",
+            usb_vid=0x1532,
+            usb_pid=0x00A8,
+            serial="serial",
+            firmware="v1.2.3",
+            device_type=device_type,
+        )
+        snapshots = await OpenRazerDeviceProvider(_Watcher((device,)), object()).list_devices()
+        return dict(snapshots[0])
+
+    async def test_exports_device_type_when_present(self) -> None:
+        self.assertEqual((await self._exported("mouse"))["device_type"], "mouse")
+        self.assertEqual((await self._exported("  keypad "))["device_type"], "keypad")
+
+    async def test_omits_device_type_when_missing_or_blank(self) -> None:
+        for value in (None, "", "  "):
+            with self.subTest(value=value):
+                self.assertNotIn("device_type", await self._exported(value))
+
     async def test_withholds_incomplete_upstream_device_until_next_poll(self) -> None:
         partial = DiscoveredDevice(
             object_path="/org/razer/device/partial",

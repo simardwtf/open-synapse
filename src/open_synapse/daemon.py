@@ -98,8 +98,9 @@ class OpenRazerDeviceProvider:
             "firmware": device.firmware,
             "capabilities": sorted(device.capabilities),
         }
-        if device.device_type:
-            snapshot["device_type"] = device.device_type
+        device_type = (device.device_type or "").strip()
+        if device_type:
+            snapshot["device_type"] = device_type
         if "battery" in device.capabilities and isinstance(
             self._transport, PowerStateReader
         ):

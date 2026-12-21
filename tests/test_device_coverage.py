@@ -88,6 +88,14 @@ class DeviceCoverageTests(unittest.TestCase):
                 self.assertEqual(_kind(entry), "mouse")
                 self.assertIn(TAB_CUSTOMIZE, _tabs(entry))
 
+    def test_keypads_are_keypads_with_customize(self) -> None:
+        keypads = self._of_type("keypad")
+        self.assertTrue(keypads)
+        for entry in keypads:
+            with self.subTest(device=entry["name"], pid=entry["pid"]):
+                self.assertEqual(_kind(entry), "keypad")
+                self.assertIn(TAB_CUSTOMIZE, _tabs(entry))
+
     def test_passive_devices_have_no_customize_tab(self) -> None:
         for entry in self._of_type("mousemat", "headset", "accessory"):
             if _is_outlier(entry):
