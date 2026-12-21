@@ -162,6 +162,35 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(device=key):
                 self.assertEqual(CAPABILITY_HARDWARE_LIGHTING in by_path[key].capabilities, lit)
 
+    async def test_zone_introspection_is_skipped_when_lighting_is_already_granted(self) -> None:
+        chroma = "razer.device.lighting.chroma"
+        logo = "razer.device.lighting.logo"
+
+        class Transport(_FakeTransport):
+            calls = 0
+            fail = False
+
+            async def get_interface_methods(self, object_path: str) -> dict[str, frozenset[str]]:
+                self.calls += 1
+                if self.fail:
+                    raise RuntimeError("introspection failed")
+                return {logo: frozenset({"setLogoStatic"})}
+
+        def build(interfaces: frozenset[str]) -> Transport:
+            return Transport([{f"{DEVICE_ROOT}/d": _device(name="D", interface_names=interfaces)}])
+
+        granted = build(frozenset({MISC_INTERFACE, chroma, logo}))
+        granted.fail = True
+        devices = await discover_devices(granted)
+        self.assertEqual(granted.calls, 0)
+        self.assertEqual(len(devices), 1)
+        self.assertIn(CAPABILITY_HARDWARE_LIGHTING, devices[0].capabilities)
+
+        zone_only = build(frozenset({MISC_INTERFACE, logo}))
+        devices = await discover_devices(zone_only)
+        self.assertEqual(zone_only.calls, 1)
+        self.assertIn(CAPABILITY_HARDWARE_LIGHTING, devices[0].capabilities)
+
     async def test_failed_zone_introspection_leaves_device_unresolved(self) -> None:
         backlight = "razer.device.lighting.backlight"
         path = f"{DEVICE_ROOT}/mamba"

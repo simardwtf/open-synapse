@@ -194,9 +194,10 @@ def derive_capabilities(
 ) -> LightingCapabilities:
     """Derive lighting capabilities strictly from advertised D-Bus methods.
 
-    The chroma matrix is the primary target when it advertises any effect;
-    otherwise the first named zone is. Only effects the primary target exposes
-    are offered; the other zones follow it where they expose the same effect.
+    Only effect-capable targets are considered. The primary is the first target
+    offering static, else the first with any effect. An effect-less chroma is
+    primary only when no zone offers effects (per-key matrix devices). Other
+    targets follow the primary where they expose the same effect.
     """
 
     chroma_target: LightingTarget | None = None

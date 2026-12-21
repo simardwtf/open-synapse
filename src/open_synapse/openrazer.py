@@ -213,7 +213,9 @@ async def _discover_device(
         return None
 
     capabilities = set(infer_capabilities(interface_names))
-    if any(name in interface_names for name, _ in LIGHTING_ZONE_INTERFACES):
+    if CAPABILITY_HARDWARE_LIGHTING not in capabilities and any(
+        name in interface_names for name, _ in LIGHTING_ZONE_INTERFACES
+    ):
         zone_static = await _has_zone_static(transport, object_path)
         if zone_static is None:
             return None
