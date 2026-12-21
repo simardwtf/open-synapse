@@ -152,6 +152,47 @@ class CustomizeTests(_WindowTest):
         self.wait_for(lambda: tab.findChild(QComboBox, "assignmentType") is not None)
         return tab
 
+    def keypad_client(self, triggers: list[str]) -> tuple[FakeClient, str]:
+        client = FakeClient()
+        path = "/org/razer/device/KEYPAD0001"
+        client._devices.append(
+            {
+                "path": path,
+                "name": "Razer Tartarus V2",
+                "vid": 0x1532,
+                "pid": 0x022B,
+                "serial": "KEYPAD0001",
+                "firmware": "v1.00",
+                "capabilities": ["brightness"],
+                "device_type": "keypad",
+            }
+        )
+        client._input_devices.append(
+            {"usb_id": "1532:022b", "name": "Razer Tartarus V2", "kind": "keypad", "device_path": path, "triggers": triggers, "grabbed": True}
+        )
+        return client, path
+
+    def test_keypad_key_click_opens_assignment_panel(self) -> None:
+        client, path = self.keypad_client(["KEY_1", "KEY_2", "KEY_LEFTSHIFT", "KEY_TAB"])
+        window = self.open(client)
+        self.wait_for(lambda: window.ctx.profile_state is not None and window.ctx.input_devices)
+        tab = self.device_tab(window, path, "CUSTOMIZE")
+        self.wait_for(lambda: tab.findChild(QComboBox, "assignmentType") is not None)
+        rect = tab.view.key_rect("KEY_2")
+        self.assertIsNotNone(rect)
+        self.assertIsNone(tab.view.key_rect("KEY_LEFTSHIFT"))
+        QTest.mouseClick(tab.view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, rect.center().toPoint())
+        self.assertTrue(tab.panel.isVisible())
+        self.assertEqual(tab.panel.trigger, "1532:022b/KEY_2")
+
+    def test_keypad_without_keys_shows_note(self) -> None:
+        client, path = self.keypad_client([])
+        window = self.open(client)
+        self.wait_for(lambda: window.ctx.profile_state is not None and window.ctx.input_devices)
+        tab = self.device_tab(window, path, "CUSTOMIZE")
+        self.wait_for(lambda: tab.findChild(QLabel, "noKeypadKeys") is not None)
+        self.assertIn("No remappable keys", tab.findChild(QLabel, "noKeypadKeys").text())
+
     def test_captured_chord_is_saved_as_key_binding(self) -> None:
         client = FakeClient()
         tab = self.customize(client)

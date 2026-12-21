@@ -278,6 +278,46 @@ def split_extras(extras: Sequence[str], *, buttons_only: bool = False) -> tuple[
     return common, tuple(code for code in extras if code not in common_set)
 
 
+_KEYPAD_COLUMNS = 5
+_KEYPAD_MAX_KEYS = 30
+_KEYPAD_ORDER: tuple[str, ...] = (
+    *(f"KEY_{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
+    *(f"KEY_{digit}" for digit in "1234567890"),
+    *(f"KEY_F{number}" for number in range(1, 25)),
+    "KEY_UP",
+    "KEY_DOWN",
+    "KEY_LEFT",
+    "KEY_RIGHT",
+    "KEY_TAB",
+    "KEY_CAPSLOCK",
+    "KEY_SPACE",
+    "KEY_ESC",
+    "KEY_BACKSPACE",
+    "KEY_ENTER",
+)
+
+
+def keypad_layout(triggers: Sequence[str]) -> tuple[tuple[KeySpec, ...], tuple[str, ...]]:
+    """Grid of the remappable keys of a keypad, plus the remaining extras.
+
+    A keypad's input node advertises its whole key bitmap, so only a curated
+    set (letters, digits, F-keys, arrows, a few editing keys and buttons) is
+    drawn, at most 30 keys in five columns.  Modifier keys and everything else
+    stay available as extras.
+    """
+
+    advertised = set(triggers)
+    shown = [code for code in _KEYPAD_ORDER if code in advertised]
+    shown += [code for code in dict.fromkeys(triggers) if code.startswith("BTN_")]
+    shown = shown[:_KEYPAD_MAX_KEYS]
+    keys = tuple(
+        KeySpec(code.split("_", 1)[1], code, float(index % _KEYPAD_COLUMNS), float(index // _KEYPAD_COLUMNS))
+        for index, code in enumerate(shown)
+    )
+    taken = set(shown)
+    return keys, tuple(code for code in triggers if code not in taken)
+
+
 # Naga-style mouse: top buttons and a 12-button thumb grid in layout units of a
 # 10 x 16 canvas (the view scales it).
 MOUSE_TOP_BUTTONS: tuple[KeySpec, ...] = (

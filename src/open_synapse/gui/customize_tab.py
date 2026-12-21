@@ -20,6 +20,7 @@ from ..client import BACKEND_INPUT, BACKEND_PROFILES, InputDevice, ProfileState,
 from . import theme
 from .context import AppContext
 from .layouts import (
+    KeySpec,
     LAYER_MODES,
     MACRO_MODES,
     MOUSE_BUTTONS,
@@ -27,13 +28,14 @@ from .layouts import (
     describe_action,
     key_name,
     keyboard_layout,
+    keypad_layout,
     make_trigger,
     mouse_layout,
     short_action,
     split_extras,
     split_trigger,
 )
-from .state import KIND_KEYBOARD, DevicePageState
+from .state import KIND_KEYBOARD, KIND_KEYPAD, DevicePageState
 from .views import MODE_CUSTOMIZE, KeyboardView, MouseView
 from .widgets import (
     Chip,
@@ -503,13 +505,23 @@ class CustomizeTab(QWidget):
         left = vbox(left_host, spacing=12)
         device_panel = panel(left_host)
         device_layout = vbox(device_panel, margins=(16, 16, 16, 16), spacing=12)
-        if self._state.kind == KIND_KEYBOARD:
+        self._keypad_keys: tuple[KeySpec, ...] = ()
+        if self._state.kind in (KIND_KEYBOARD, KIND_KEYPAD):
             self._view: KeyboardView | MouseView = KeyboardView(MODE_CUSTOMIZE, device_panel)
+            if self._state.kind == KIND_KEYPAD:
+                self._keypad_keys, _extras = keypad_layout(self._input.triggers)
+                self._view.setKeys(self._keypad_keys)
+                self._view.setMaximumWidth(520)
         else:
             self._view = MouseView(device_panel)
         self._view.setObjectName("customizeView")
         self._view.keyClicked.connect(self.select_code)
-        if self._state.kind == KIND_KEYBOARD:
+        if self._state.kind == KIND_KEYPAD and not self._keypad_keys:
+            self._view.hide()
+            note = theme.label("No remappable keys advertised", "muted", device_panel)
+            note.setObjectName("noKeypadKeys")
+            device_layout.addWidget(note)
+        elif self._state.kind in (KIND_KEYBOARD, KIND_KEYPAD):
             device_layout.addWidget(self._view)
         else:
             device_layout.addWidget(self._view, 1)
@@ -529,7 +541,7 @@ class CustomizeTab(QWidget):
         self._extras_flow = FlowLayout(self._extras_flow_host, spacing=6)
         extras_layout.addWidget(self._extras_flow_host)
         device_layout.addWidget(self._extras_host)
-        if self._state.kind == KIND_KEYBOARD:
+        if self._state.kind in (KIND_KEYBOARD, KIND_KEYPAD):
             device_layout.addStretch()
         left.addWidget(device_panel, 1)
         body.addWidget(left_host, 1)
@@ -549,9 +561,11 @@ class CustomizeTab(QWidget):
         assert self._input is not None
         if self._state.kind == KIND_KEYBOARD:
             _keys, extras = keyboard_layout(self._input.triggers)
+        elif self._state.kind == KIND_KEYPAD:
+            _keys, extras = keypad_layout(self._input.triggers)
         else:
             _top, _grid, extras = mouse_layout(self._input.triggers)
-        common, others = split_extras(extras, buttons_only=self._state.kind != KIND_KEYBOARD)
+        common, others = split_extras(extras, buttons_only=self._state.kind not in (KIND_KEYBOARD, KIND_KEYPAD))
         self._other_keys.clear()
         self._other_keys.addItem(f"OTHER KEY… ({len(others)})", "")
         for code in others:

@@ -13,6 +13,7 @@ from open_synapse.gui.layouts import (
     describe_action,
     extra_led_cells,
     keyboard_layout,
+    keypad_layout,
     lightable_cells,
     mouse_layout,
     split_extras,
@@ -90,6 +91,28 @@ class KeyboardLayoutTests(unittest.TestCase):
         self.assertEqual(extras, ("KEY_MACRO1", "KEY_VOLUMEUP"))
         _top, _grid, mouse_extras = mouse_layout(["BTN_LEFT", "KEY_1", "BTN_TASK"])
         self.assertEqual(mouse_extras, ("BTN_TASK",))
+
+    def test_keypad_layout_is_a_stable_non_overlapping_grid(self) -> None:
+        codes = [f"KEY_{n}" for n in "1234567890"] + [f"KEY_F{n}" for n in range(1, 11)]
+        keys, extras = keypad_layout(list(reversed(codes)))
+        self.assertEqual(len(keys), 20)
+        self.assertEqual(extras, ())
+        self.assertLessEqual(len({key.x for key in keys}), 5)
+        cells = {(key.x, key.y) for key in keys}
+        self.assertEqual(len(cells), 20)
+        self.assertEqual([key.code for key in keys], [key.code for key in keypad_layout(codes)[0]])
+        self.assertEqual(keys[0].label, "1")
+
+    def test_keypad_layout_small_modifiers_and_empty(self) -> None:
+        keys, _extras = keypad_layout(["KEY_A", "BTN_LEFT", "KEY_TAB"])
+        self.assertEqual([key.label for key in keys], ["A", "TAB", "LEFT"])
+        keys, extras = keypad_layout(["KEY_A", "KEY_LEFTSHIFT", "KEY_RIGHTMETA", "KEY_KATAKANA"])
+        self.assertEqual([key.code for key in keys], ["KEY_A"])
+        self.assertEqual(extras, ("KEY_LEFTSHIFT", "KEY_RIGHTMETA", "KEY_KATAKANA"))
+        self.assertEqual(keypad_layout([]), ((), ()))
+        wide, rest = keypad_layout([f"KEY_F{n}" for n in range(1, 25)] + list("KEY_" + c for c in "ABCDEFGH"))
+        self.assertEqual(len(wide), 30)
+        self.assertEqual(len(rest), 2)
 
     def test_extra_chips_are_curated_from_the_advertised_bitmap(self) -> None:
         extras = ("KEY_F13", "KEY_MACRO1", "BTN_SIDE", "KEY_KATAKANA", "KEY_VOLUMEUP")

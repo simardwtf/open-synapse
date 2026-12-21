@@ -73,6 +73,7 @@ class KeyboardView(QWidget):
         self._timer.timeout.connect(self._tick)
         self._hover: KeySpec | None = None
         self._extras: tuple[KeySpec, ...] = ()
+        self._keys: tuple[KeySpec, ...] = KEYBOARD_KEYS
         self._rects: list[tuple[KeySpec, QRectF]] = []
         self._layout_size = QSize()
 
@@ -120,8 +121,16 @@ class KeyboardView(QWidget):
             extras.append(KeySpec(label, None, left + col * width, y + line * 0.65, width, 0.5, cell, "led"))
         return tuple(extras)
 
+    def setKeys(self, keys: tuple[KeySpec, ...]) -> None:
+        """Draw a different set of keys (a keypad) instead of the full keyboard."""
+
+        self._keys = keys
+        self._rects = []
+        self.updateGeometry()
+        self.update()
+
     def _all_keys(self) -> tuple[KeySpec, ...]:
-        return KEYBOARD_KEYS + self._extras
+        return self._keys + self._extras
 
     def _bounds(self) -> tuple[float, float, float, float]:
         keys = self._all_keys()
