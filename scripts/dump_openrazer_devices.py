@@ -64,16 +64,19 @@ def device_interfaces(cls, methods) -> list[str]:
     return sorted(found)
 
 
-BACKLIGHT_INTERFACE = "razer.device.lighting.backlight"
+LIGHTING_PREFIX = "razer.device.lighting."
 
 
-def backlight_methods(cls, methods) -> list[str]:
-    found = set()
+def zone_methods(cls, methods) -> dict[str, list[str]]:
+    """Method names of every ``razer.device.lighting.*`` interface, keyed by short name."""
+
+    found: dict[str, set[str]] = collections.defaultdict(set)
     for name in cls.METHODS:
         fn = getattr(methods, name, None)
-        if fn is not None and getattr(fn, "interface", None) == BACKLIGHT_INTERFACE:
-            found.add(fn.name)
-    return sorted(found)
+        interface = getattr(fn, "interface", None)
+        if interface and interface.startswith(LIGHTING_PREFIX):
+            found[interface[len(LIGHTING_PREFIX):]].add(fn.name)
+    return {key: sorted(found[key]) for key in sorted(found)}
 
 
 def build() -> list[dict[str, object]]:
@@ -87,8 +90,7 @@ def build() -> list[dict[str, object]]:
             "pid": cls.USB_PID,
             "interfaces": device_interfaces(cls, methods),
         }
-        if BACKLIGHT_INTERFACE in entry["interfaces"]:
-            entry["backlight_methods"] = backlight_methods(cls, methods)
+        entry["zone_methods"] = zone_methods(cls, methods)
         entries.append(entry)
     entries.sort(key=lambda e: (e["name"], e["vid"], e["pid"]))
     return entries

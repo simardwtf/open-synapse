@@ -8,6 +8,7 @@ from pathlib import Path
 import unittest
 
 from open_synapse.gui.state import TAB_CUSTOMIZE, TAB_INFO, TAB_LIGHTING, device_kind, device_page_state
+from open_synapse.lighting import derive_capabilities
 from open_synapse.openrazer import discover_devices
 
 FIXTURE = Path(__file__).parent / "fixtures" / "openrazer_devices.json"
@@ -33,6 +34,19 @@ def _is_outlier(entry: dict) -> bool:
     return entry["name"] in NAME_HINT_OUTLIERS
 
 
+PREFIX = "razer.device.lighting."
+ZONES = (("logo", "Logo"), ("scroll", "Scroll"), ("left", "Left"), ("right", "Right"), ("backlight", "Backlight"))
+
+
+def _methods(entry: dict) -> dict[str, frozenset[str]]:
+    return {PREFIX + name: frozenset(found) for name, found in entry["zone_methods"].items()}
+
+
+def _matrix(entry: dict) -> tuple[int, int] | None:
+    chroma = entry["zone_methods"].get("chroma", ())
+    return (6, 22) if {"setKeyRow", "setCustom"} <= set(chroma) else None
+
+
 class _FixtureTransport:
     """Introspection-only transport replaying one fixture entry."""
 
@@ -49,7 +63,7 @@ class _FixtureTransport:
         raise RuntimeError("not replayed")
 
     async def get_interface_methods(self, object_path: str) -> dict[str, frozenset[str]]:
-        return {"razer.device.lighting.backlight": frozenset(self.entry.get("backlight_methods", ()))}
+        return _methods(self.entry)
 
 
 def _capabilities(entry: dict) -> list[str]:
@@ -88,7 +102,7 @@ class DeviceCoverageTests(unittest.TestCase):
             self.assertLessEqual(
                 {"name", "device_type", "vid", "pid", "interfaces"}, set(entry)
             )
-            self.assertLessEqual(set(entry), {"name", "device_type", "vid", "pid", "interfaces", "backlight_methods"})
+            self.assertLessEqual(set(entry), {"name", "device_type", "vid", "pid", "interfaces", "zone_methods"})
             self.assertNotIn("serial", entry)
 
     def test_every_device_has_info_tab(self) -> None:
@@ -96,20 +110,62 @@ class DeviceCoverageTests(unittest.TestCase):
             with self.subTest(device=entry["name"], pid=entry["pid"]):
                 self.assertIn(TAB_INFO, _tabs(entry))
 
-    def test_backlight_devices_get_lighting_only_with_static(self) -> None:
-        backlit = [e for e in DEVICES if "razer.device.lighting.backlight" in e["interfaces"]]
-        with_static = [e for e in backlit if "setBacklightStatic" in e["backlight_methods"]]
-        toggle_only = [e for e in backlit if "setBacklightStatic" not in e["backlight_methods"]]
-        self.assertEqual((len(backlit), len(with_static), len(toggle_only)), (12, 9, 3))
-        for entry in with_static:
+    def test_zone_devices_get_lighting_only_with_a_usable_zone(self) -> None:
+        for entry in DEVICES:
             with self.subTest(device=entry["name"], pid=entry["pid"]):
-                self.assertIn(TAB_LIGHTING, _tabs(entry))
-        for entry in toggle_only:
-            with self.subTest(device=entry["name"], pid=entry["pid"]):
-                self.assertEqual(
-                    entry["backlight_methods"], ["setBacklightNone", "setBacklightOn"]
+                derived = derive_capabilities(_methods(entry), _matrix(entry))
+                has_tab = TAB_LIGHTING in _tabs(entry)
+                zone_static = any(
+                    f"set{zone}Static" in entry["zone_methods"].get(short, ())
+                    for short, zone in ZONES
                 )
+                if zone_static:
+                    self.assertTrue(has_tab)
+                    self.assertTrue(derived.effects)
+                if has_tab and _matrix(entry) is None:
+                    self.assertTrue(derived.effects)
+                if derived.effects == ("none",):
+                    # Allowed only when no zone offers anything else (Orbweaver: chroma setNone).
+                    self.assertEqual(entry["zone_methods"].keys() & {n for n, _ in ZONES}, set())
+
+    def test_toggle_only_zones_do_not_get_a_tab(self) -> None:
+        for name in ("Razer Naga", "Razer Naga 2012", "Razer Naga 2014", "Razer DeathAdder 3.5G"):
+            entry = next(e for e in DEVICES if e["name"] == name)
+            with self.subTest(device=name):
                 self.assertNotIn(TAB_LIGHTING, _tabs(entry))
+
+    def test_pinned_offered_effects(self) -> None:
+        full = (
+            "static", "spectrum", "breathing_single", "breathing_dual", "breathing_random",
+            "reactive", "none",
+        )
+        pinned = {
+            "Razer Mamba Chroma (Wired)": (
+                ("static", "spectrum", "wave", "breathing_single", "breathing_dual",
+                 "breathing_random", "reactive", "none"), "Backlight", []),
+            "Razer Orochi (Wired)": (full, "Backlight", []),
+            "Razer Naga Epic Chroma (Wired)": (
+                ("static", "spectrum", "breathing_single", "none"), "Scroll", ["Backlight"]),
+            "Razer Naga Chroma": (full, "Logo", ["Scroll", "Backlight"]),
+            "Razer Abyssus V2": (
+                ("static", "spectrum", "breathing_single", "none"), "Logo", ["Scroll"]),
+            # Owned devices: identical to the pre-change derive_capabilities (24a2cbc).
+            "Razer BlackWidow V4 Pro": (
+                ("static", "spectrum", "wave", "breathing_single", "breathing_dual",
+                 "breathing_random", "reactive", "starlight_single", "starlight_dual",
+                 "starlight_random", "ripple", "ripple_random", "none"), "", []),
+            "Razer Naga V2 Pro (Wired)": (full, "", ["Logo"]),
+            "Razer Mouse Dock Pro": (
+                ("static", "spectrum", "wave", "breathing_single", "breathing_dual",
+                 "breathing_random", "none"), "", []),
+        }
+        for name, (effects, primary, zones) in pinned.items():
+            entry = next(e for e in DEVICES if e["name"] == name)
+            with self.subTest(device=name):
+                derived = derive_capabilities(_methods(entry), _matrix(entry))
+                self.assertEqual(derived.effects, effects)
+                self.assertEqual(derived.primary.zone if derived.primary else None, primary)
+                self.assertEqual([z.zone for z in derived.zones], zones)
 
     def test_blade_15_2018_is_keyboard(self) -> None:
         entry = next(e for e in DEVICES if e["name"] == "Razer Blade 15 (2018)")

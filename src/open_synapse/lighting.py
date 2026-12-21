@@ -15,14 +15,13 @@ from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 from .openrazer import (
-    BACKLIGHT_INTERFACE,
-    BACKLIGHT_STATIC_METHOD,
     LIGHTING_BRIGHTNESS_INTERFACE,
     LIGHTING_CHROMA_INTERFACE,
     LIGHTING_CUSTOM_INTERFACE,
     LIGHTING_ZONE_INTERFACES,
     MISC_INTERFACE,
     DiscoveredDevice,
+    zone_static_method,
 )
 from .schema import LED_MATRIX_MAX_COLUMNS, LED_MATRIX_MAX_ROWS, MAX_LED_CELLS
 
@@ -200,23 +199,29 @@ def derive_capabilities(
     are offered; the other zones follow it where they expose the same effect.
     """
 
-    targets: list[LightingTarget] = []
+    chroma_target: LightingTarget | None = None
     chroma = frozenset(methods.get(LIGHTING_CHROMA_INTERFACE, ()))
     if chroma:
-        targets.append(LightingTarget(LIGHTING_CHROMA_INTERFACE, "", chroma))
+        chroma_target = LightingTarget(LIGHTING_CHROMA_INTERFACE, "", chroma)
+    candidates: list[LightingTarget] = []
+    if chroma_target is not None:
+        candidates.append(chroma_target)
     for interface_name, zone in LIGHTING_ZONE_INTERFACES:
         zone_methods = frozenset(methods.get(interface_name, ()))
-        if interface_name == BACKLIGHT_INTERFACE and BACKLIGHT_STATIC_METHOD not in zone_methods:
-            continue
-        if zone_methods:
-            targets.append(LightingTarget(interface_name, zone, zone_methods))
+        if zone_static_method(zone) in zone_methods:
+            candidates.append(LightingTarget(interface_name, zone, zone_methods))
     targets = [
-        target
-        for target in targets
-        if any(target.effect_method(spec) for spec in EFFECTS)
-        or target.interface == LIGHTING_CHROMA_INTERFACE
+        target for target in candidates if any(target.effect_method(spec) for spec in EFFECTS)
     ]
-
+    if targets:
+        primary = next(
+            (t for t in targets if any(t.effect_method(s) and s.id == "static" for s in EFFECTS)),
+            targets[0],
+        )
+        targets.remove(primary)
+        targets.insert(0, primary)
+    elif chroma_target is not None:
+        targets = [chroma_target]  # per-key matrix device without daemon effects
     primary = targets[0] if targets else None
     ripple_methods = frozenset(methods.get(LIGHTING_CUSTOM_INTERFACE, ()))
     effects: list[str] = []

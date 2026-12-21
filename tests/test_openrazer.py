@@ -134,30 +134,46 @@ def _device(
 
 
 class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
-    async def test_backlight_lighting_requires_static_method(self) -> None:
-        backlight = "razer.device.lighting.backlight"
+    async def test_zone_lighting_requires_its_static_method(self) -> None:
         methods = {
-            f"{DEVICE_ROOT}/full": frozenset({"setBacklightStatic", "setBacklightNone"}),
-            f"{DEVICE_ROOT}/toggle": frozenset({"setBacklightNone", "setBacklightOn"}),
+            "full": ("razer.device.lighting.backlight", {"setBacklightStatic", "setBacklightNone"}),
+            "toggle": ("razer.device.lighting.backlight", {"setBacklightNone", "setBacklightOn"}),
+            "logo": ("razer.device.lighting.logo", {"setLogoStatic"}),
+            "scroll": ("razer.device.lighting.scroll", {"setScrollNone", "setScrollOn"}),
         }
 
         class Transport(_FakeTransport):
             async def get_interface_methods(self, object_path: str) -> dict[str, frozenset[str]]:
-                return {backlight: methods[object_path]}
+                interface, found = methods[object_path.rsplit("/", 1)[1]]
+                return {interface: frozenset(found)}
 
         transport = Transport(
             [
                 {
-                    path: _device(
-                        name=path, interface_names=frozenset({MISC_INTERFACE, backlight})
+                    f"{DEVICE_ROOT}/{key}": _device(
+                        name=key, interface_names=frozenset({MISC_INTERFACE, interface})
                     )
-                    for path in methods
+                    for key, (interface, _) in methods.items()
                 }
             ]
         )
-        by_path = {d.object_path: d for d in await discover_devices(transport)}
-        self.assertIn(CAPABILITY_HARDWARE_LIGHTING, by_path[f"{DEVICE_ROOT}/full"].capabilities)
-        self.assertNotIn(CAPABILITY_HARDWARE_LIGHTING, by_path[f"{DEVICE_ROOT}/toggle"].capabilities)
+        by_path = {d.object_path.rsplit("/", 1)[1]: d for d in await discover_devices(transport)}
+        for key, lit in {"full": True, "toggle": False, "logo": True, "scroll": False}.items():
+            with self.subTest(device=key):
+                self.assertEqual(CAPABILITY_HARDWARE_LIGHTING in by_path[key].capabilities, lit)
+
+    async def test_failed_zone_introspection_leaves_device_unresolved(self) -> None:
+        backlight = "razer.device.lighting.backlight"
+        path = f"{DEVICE_ROOT}/mamba"
+
+        class Transport(_FakeTransport):
+            async def get_interface_methods(self, object_path: str) -> dict[str, frozenset[str]]:
+                raise RuntimeError("introspection failed")
+
+        transport = Transport(
+            [{path: _device(name="Mamba", interface_names=frozenset({MISC_INTERFACE, backlight}))}]
+        )
+        self.assertEqual(await discover_devices(transport), ())
 
     async def test_discovers_metadata_and_interface_capabilities(self) -> None:
         path = f"{DEVICE_ROOT}/naga"

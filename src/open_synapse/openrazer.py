@@ -18,15 +18,21 @@ DEVICE_MANAGER_INTERFACE = "razer.devices"
 LIGHTING_CHROMA_INTERFACE = "razer.device.lighting.chroma"
 LIGHTING_BRIGHTNESS_INTERFACE = "razer.device.lighting.brightness"
 LIGHTING_CUSTOM_INTERFACE = "razer.device.lighting.custom"
-BACKLIGHT_INTERFACE = "razer.device.lighting.backlight"
-BACKLIGHT_STATIC_METHOD = "setBacklightStatic"
 LIGHTING_ZONE_INTERFACES = (
     ("razer.device.lighting.logo", "Logo"),
     ("razer.device.lighting.scroll", "Scroll"),
     ("razer.device.lighting.left", "Left"),
     ("razer.device.lighting.right", "Right"),
-    (BACKLIGHT_INTERFACE, "Backlight"),
+    ("razer.device.lighting.backlight", "Backlight"),
 )
+
+
+def zone_static_method(zone: str) -> str:
+    """The solid-colour setter a named lighting zone must expose to be usable."""
+
+    return f"set{zone}Static"
+
+
 _LIGHTING_INTERFACES = frozenset(
     {LIGHTING_CHROMA_INTERFACE, LIGHTING_BRIGHTNESS_INTERFACE, LIGHTING_CUSTOM_INTERFACE}
     | {name for name, _ in LIGHTING_ZONE_INTERFACES}
@@ -207,10 +213,12 @@ async def _discover_device(
         return None
 
     capabilities = set(infer_capabilities(interface_names))
-    if BACKLIGHT_INTERFACE in interface_names and await _has_backlight_static(
-        transport, object_path
-    ):
-        capabilities.add(CAPABILITY_HARDWARE_LIGHTING)
+    if any(name in interface_names for name, _ in LIGHTING_ZONE_INTERFACES):
+        zone_static = await _has_zone_static(transport, object_path)
+        if zone_static is None:
+            return None
+        if zone_static:
+            capabilities.add(CAPABILITY_HARDWARE_LIGHTING)
     if MISC_INTERFACE not in interface_names:
         return DiscoveredDevice(
             object_path=object_path,
@@ -262,8 +270,12 @@ async def _discover_device(
     )
 
 
-async def _has_backlight_static(transport: object, object_path: str) -> bool:
-    """Backlight lighting needs ``setBacklightStatic``; some models only toggle it."""
+async def _has_zone_static(transport: object, object_path: str) -> bool | None:
+    """Whether any named zone exposes its Static setter; ``None`` if introspection fails.
+
+    Zones that only toggle on/off or set brightness cannot show an effect, so
+    they must not grant a Lighting tab.
+    """
 
     get_methods = getattr(transport, "get_interface_methods", None)
     if get_methods is None:
@@ -271,8 +283,11 @@ async def _has_backlight_static(transport: object, object_path: str) -> bool:
     try:
         methods = await get_methods(object_path)
     except Exception:
-        return False
-    return BACKLIGHT_STATIC_METHOD in methods.get(BACKLIGHT_INTERFACE, ())
+        return None
+    return any(
+        zone_static_method(zone) in methods.get(interface, ())
+        for interface, zone in LIGHTING_ZONE_INTERFACES
+    )
 
 
 async def _read_interface_names(

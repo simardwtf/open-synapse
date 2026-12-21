@@ -341,6 +341,33 @@ class FrameAndCallTests(unittest.TestCase):
             self.assertIsNone(capabilities.primary)
             self.assertEqual(capabilities.effects, ())
 
+    def test_effectless_chroma_does_not_hide_zone_effects(self) -> None:
+        methods = {
+            CHROMA: frozenset({"setCustom", "setKeyRow"}),
+            LOGO: NAGA_METHODS[LOGO],
+        }
+        capabilities = derive_capabilities(methods, (1, 3))
+        self.assertEqual(capabilities.primary.zone if capabilities.primary else None, "Logo")
+        self.assertIn("static", capabilities.effects)
+        self.assertEqual(capabilities.zones, ())
+
+    def test_effectless_chroma_stays_primary_when_no_zone_has_effects(self) -> None:
+        methods = {CHROMA: frozenset({"setCustom", "setKeyRow"})}
+        capabilities = derive_capabilities(methods, (1, 3))
+        self.assertEqual(capabilities.primary.interface if capabilities.primary else None, CHROMA)
+        self.assertTrue(capabilities.per_key)
+
+    def test_primary_prefers_a_zone_offering_static(self) -> None:
+        methods = {CHROMA: frozenset({"setSpectrum", "setNone"}), LOGO: NAGA_METHODS[LOGO]}
+        capabilities = derive_capabilities(methods, None)
+        self.assertEqual(capabilities.primary.zone if capabilities.primary else None, "Logo")
+        self.assertIn("static", capabilities.effects)
+        self.assertEqual([t.interface for t in capabilities.zones], [CHROMA])
+
+    def test_zone_without_static_is_never_a_target(self) -> None:
+        zone = {"razer.device.lighting.scroll": frozenset({"setScrollSpectrum", "setScrollNone"})}
+        self.assertIsNone(derive_capabilities(zone, None).primary)
+
     def test_power_interface_is_not_a_lighting_zone(self) -> None:
         power = {"razer.device.lighting.power": frozenset({"setChargeEffect", "setChargeColour"})}
         self.assertEqual(derive_capabilities({**NAGA_METHODS, **power}, (1, 3)).zones[0].zone, "Logo")

@@ -7,7 +7,13 @@
   "interfaces": [
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ]
+  }
  },
  {
   "name": "Razer Abyssus 1800",
@@ -18,7 +24,13 @@
    "razer.device.dpi",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ]
+  }
  },
  {
   "name": "Razer Abyssus 2000",
@@ -29,7 +41,13 @@
    "razer.device.dpi",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ]
+  }
  },
  {
   "name": "Razer Abyssus Elite (D.Va Edition)",
@@ -40,7 +58,20 @@
    "razer.device.dpi",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer Abyssus Essential",
@@ -51,7 +82,20 @@
    "razer.device.dpi",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer Abyssus V2",
@@ -63,7 +107,27 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBlinking",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBlinking",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Anansi",
@@ -75,7 +139,14 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setNone",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Atheris (Receiver)",
@@ -86,7 +157,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Base Station Chroma (Headphone Stand)",
@@ -96,7 +168,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Base Station V2 Chroma",
@@ -106,7 +191,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Base class for mice accessed via the Razer Mouse Dock Pro",
@@ -115,7 +213,8 @@
   "pid": 164,
   "interfaces": [
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Basilisk",
@@ -128,7 +227,35 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk Essential",
@@ -140,7 +267,24 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk Mobile (Receiver)",
@@ -153,7 +297,17 @@
    "razer.device.lighting.chroma",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk Mobile (Wired)",
@@ -166,7 +320,17 @@
    "razer.device.lighting.chroma",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk Ultimate",
@@ -182,7 +346,59 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "left": [
+    "getLeftBrightness",
+    "setLeftBreathDual",
+    "setLeftBreathRandom",
+    "setLeftBreathSingle",
+    "setLeftBrightness",
+    "setLeftNone",
+    "setLeftReactive",
+    "setLeftSpectrum",
+    "setLeftStatic",
+    "setLeftWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "right": [
+    "getRightBrightness",
+    "setRightBreathDual",
+    "setRightBreathRandom",
+    "setRightBreathSingle",
+    "setRightBrightness",
+    "setRightNone",
+    "setRightReactive",
+    "setRightSpectrum",
+    "setRightStatic",
+    "setRightWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V2",
@@ -195,7 +411,35 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V3",
@@ -210,7 +454,34 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.scroll"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBrightness",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V3 35K",
@@ -225,7 +496,37 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.scroll"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V3 Pro (Wired)",
@@ -241,7 +542,49 @@
    "razer.device.misc",
    "razer.device.power",
    "razer.device.scroll"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V3 Pro (Wireless)",
@@ -257,7 +600,49 @@
    "razer.device.misc",
    "razer.device.power",
    "razer.device.scroll"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V3 Pro 35K (Wired)",
@@ -273,7 +658,37 @@
    "razer.device.misc",
    "razer.device.power",
    "razer.device.scroll"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V3 Pro 35K (Wireless)",
@@ -289,7 +704,37 @@
    "razer.device.misc",
    "razer.device.power",
    "razer.device.scroll"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V3 Pro 35K Phantom Green Edition (Wired)",
@@ -304,7 +749,29 @@
    "razer.device.misc",
    "razer.device.power",
    "razer.device.scroll"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V3 Pro 35K Phantom Green Edition (Wireless)",
@@ -319,7 +786,29 @@
    "razer.device.misc",
    "razer.device.power",
    "razer.device.scroll"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V3 Pro 35K accessed via the Mouse Dock Pro",
@@ -335,7 +824,37 @@
    "razer.device.misc",
    "razer.device.power",
    "razer.device.scroll"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V3 Pro accessed via the Mouse Dock Pro",
@@ -351,7 +870,49 @@
    "razer.device.misc",
    "razer.device.power",
    "razer.device.scroll"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk V3 X HyperSpeed",
@@ -363,7 +924,21 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Basilisk X HyperSpeed",
@@ -374,7 +949,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer BlackWidow (Classic)",
@@ -386,7 +962,13 @@
    "razer.device.led.macromode",
    "razer.device.lighting.bw2013",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "bw2013": [
+    "setPulsate",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow 2019",
@@ -399,7 +981,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Chroma",
@@ -412,7 +1015,25 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Chroma (Overwatch)",
@@ -425,7 +1046,25 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Chroma V2",
@@ -438,7 +1077,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Elite",
@@ -451,7 +1111,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Essential",
@@ -463,7 +1144,22 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Lite",
@@ -475,7 +1171,14 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathSingle",
+    "setNone",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Stealth Edition",
@@ -487,7 +1190,13 @@
    "razer.device.led.macromode",
    "razer.device.lighting.bw2013",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "bw2013": [
+    "setPulsate",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Tournament Edition 2014",
@@ -499,7 +1208,13 @@
    "razer.device.led.macromode",
    "razer.device.lighting.bw2013",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "bw2013": [
+    "setPulsate",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Tournament Edition Chroma",
@@ -512,7 +1227,25 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Ultimate 2012",
@@ -524,7 +1257,13 @@
    "razer.device.led.macromode",
    "razer.device.lighting.bw2013",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "bw2013": [
+    "setPulsate",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Ultimate 2013",
@@ -536,7 +1275,13 @@
    "razer.device.led.macromode",
    "razer.device.lighting.bw2013",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "bw2013": [
+    "setPulsate",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow Ultimate 2016",
@@ -549,7 +1294,24 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setStarlightRandom",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V3",
@@ -562,7 +1324,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V3 Mini HyperSpeed (Wired)",
@@ -576,7 +1359,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V3 Mini HyperSpeed (Wireless)",
@@ -590,7 +1394,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V3 Pro 2.4 Ghz Wireless",
@@ -604,7 +1429,28 @@
    "razer.device.lighting.power",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V3 Pro Wired",
@@ -619,7 +1465,32 @@
    "razer.device.lighting.power",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V3 TK",
@@ -632,7 +1503,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V4",
@@ -645,7 +1537,29 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave",
+    "setWheel"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V4 75%",
@@ -658,7 +1572,29 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave",
+    "setWheel"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V4 Low-profile Tenkeyless HyperSpeed (Wired)",
@@ -671,7 +1607,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V4 Low-profile Tenkeyless HyperSpeed (Wireless)",
@@ -684,7 +1641,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V4 Mini HyperSpeed (Wired)",
@@ -698,7 +1676,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V4 Mini HyperSpeed (Wireless)",
@@ -712,7 +1711,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V4 Pro",
@@ -725,7 +1745,29 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave",
+    "setWheel"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V4 Tenkeyless HyperSpeed (Wired)",
@@ -738,7 +1780,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V4 Tenkeyless HyperSpeed (Wireless)",
@@ -751,7 +1814,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow V4 X",
@@ -764,7 +1848,29 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave",
+    "setWheel"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow X Chroma",
@@ -777,7 +1883,25 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow X Tournament Edition Chroma",
@@ -790,7 +1914,25 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer BlackWidow X Ultimate",
@@ -803,7 +1945,24 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setStarlightRandom",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple"
+   ]
+  }
  },
  {
   "name": "Razer Blade (Late 2016)",
@@ -814,7 +1973,26 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightRandom",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Blade (QHD)",
@@ -826,7 +2004,30 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightRandom",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 14 (2021)",
@@ -838,7 +2039,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 14 (2022)",
@@ -850,7 +2076,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 14 (2023)",
@@ -862,7 +2113,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 14 (2024)",
@@ -874,7 +2150,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 14 (2025)",
@@ -886,7 +2187,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 (2018)",
@@ -898,7 +2224,30 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightRandom",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 (2018) Base Model",
@@ -908,7 +2257,17 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 (2018) Mercury",
@@ -919,7 +2278,26 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightRandom",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 (2019) Advanced",
@@ -930,7 +2308,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 (2023)",
@@ -942,7 +2341,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 (Mid 2019) Base Model",
@@ -952,7 +2376,17 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 (Mid 2019) Mercury",
@@ -964,7 +2398,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 Advanced (2020)",
@@ -976,7 +2435,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 Advanced (Early 2021)",
@@ -988,7 +2472,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 Advanced (Early 2022)",
@@ -1000,7 +2509,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 Advanced (Mid 2021)",
@@ -1012,7 +2546,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 15 Studio Edition (2019)",
@@ -1023,7 +2582,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Blade 16 (2023)",
@@ -1035,7 +2615,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 16 (2025)",
@@ -1047,7 +2652,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 16 (2026)",
@@ -1059,7 +2689,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 17 (2022)",
@@ -1071,7 +2726,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 17 Pro (Early 2021)",
@@ -1083,7 +2763,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 17 Pro (Mid 2021)",
@@ -1095,7 +2800,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 18 (2023)",
@@ -1107,7 +2837,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 18 (2024)",
@@ -1119,7 +2874,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 18 (2025)",
@@ -1131,7 +2911,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade 18 (2026)",
@@ -1143,7 +2948,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade Advanced (Late 2019)",
@@ -1155,7 +2985,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade Base (Early 2020)",
@@ -1165,7 +3020,18 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Blade Base (Early 2021)",
@@ -1175,7 +3041,18 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Blade Base (Early 2022)",
@@ -1185,7 +3062,18 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Blade Late 2020 Base",
@@ -1195,7 +3083,18 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Blade Pro (2017)",
@@ -1207,7 +3106,30 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightRandom",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade Pro (Early 2020)",
@@ -1219,7 +3141,26 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade Pro (Late 2016)",
@@ -1231,7 +3172,30 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightRandom",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade Pro (Late 2019)",
@@ -1243,7 +3207,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade Pro 17 (2019)",
@@ -1255,7 +3244,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade Pro FullHD (2017)",
@@ -1267,7 +3281,30 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightRandom",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade Stealth",
@@ -1279,7 +3316,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade Stealth (2019)",
@@ -1289,7 +3351,17 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Blade Stealth (Early 2020)",
@@ -1299,7 +3371,17 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Blade Stealth (Late 2016)",
@@ -1311,7 +3393,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade Stealth (Late 2017)",
@@ -1323,7 +3430,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Blade Stealth (Late 2019)",
@@ -1333,7 +3465,17 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Blade Stealth (Late 2020)",
@@ -1343,7 +3485,17 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Blade Stealth (Mid 2017)",
@@ -1355,7 +3507,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "logo": [
+    "getLogoActive",
+    "setLogoActive"
+   ]
+  }
  },
  {
   "name": "Razer Book (2020)",
@@ -1365,7 +3542,17 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Charging Pad Chroma",
@@ -1378,7 +3565,53 @@
    "razer.device.lighting.fast_charging",
    "razer.device.lighting.fully_charged",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "charging": [
+    "getChargingBrightness",
+    "setChargingBreathDual",
+    "setChargingBreathRandom",
+    "setChargingBreathSingle",
+    "setChargingBrightness",
+    "setChargingNone",
+    "setChargingSpectrum",
+    "setChargingStatic",
+    "setChargingWave"
+   ],
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "fast_charging": [
+    "getFastChargingBrightness",
+    "setFastChargingBreathDual",
+    "setFastChargingBreathRandom",
+    "setFastChargingBreathSingle",
+    "setFastChargingBrightness",
+    "setFastChargingNone",
+    "setFastChargingSpectrum",
+    "setFastChargingStatic",
+    "setFastChargingWave"
+   ],
+   "fully_charged": [
+    "getFullyChargedBrightness",
+    "setFullyChargedBreathDual",
+    "setFullyChargedBreathRandom",
+    "setFullyChargedBreathSingle",
+    "setFullyChargedBrightness",
+    "setFullyChargedNone",
+    "setFullyChargedSpectrum",
+    "setFullyChargedStatic",
+    "setFullyChargedWave"
+   ]
+  }
  },
  {
   "name": "Razer Chroma Addressable RGB Controller",
@@ -1389,7 +3622,27 @@
    "razer.device.lighting.channel",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "channel": [
+    "getChannelBrightness",
+    "getChannelSize",
+    "getNumChannels",
+    "setChannelBrightness",
+    "setChannelSize"
+   ],
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Chroma Hardware Development Kit (HDK)",
@@ -1399,7 +3652,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Chroma Mug Holder",
@@ -1410,7 +3676,21 @@
    "razer.device.lighting.chroma",
    "razer.device.misc",
    "razer.device.misc.mug"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBlinking",
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Class for Razer Tartarus Pro",
@@ -1422,7 +3702,32 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Class for Razer Tartarus V2",
@@ -1436,7 +3741,36 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.profile_led",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "profile_led": [
+    "getBlueLED",
+    "getGreenLED",
+    "getRedLED",
+    "setBlueLED",
+    "setGreenLED",
+    "setRedLED"
+   ]
+  }
  },
  {
   "name": "Razer Cobra",
@@ -1447,7 +3781,20 @@
    "razer.device.dpi",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer Cobra HyperSpeed",
@@ -1461,7 +3808,27 @@
    "razer.device.lighting.logo",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ]
+  }
  },
  {
   "name": "Razer Cobra HyperSpeed Receiver",
@@ -1475,7 +3842,27 @@
    "razer.device.lighting.logo",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ]
+  }
  },
  {
   "name": "Razer Cobra Pro (Wired)",
@@ -1490,7 +3877,35 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Cobra Pro (Wireless)",
@@ -1505,7 +3920,35 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Cobra Pro accessed via the Mouse Dock Pro",
@@ -1520,7 +3963,35 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Core",
@@ -1530,7 +4001,21 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Core X Chroma",
@@ -1540,7 +4025,24 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Cynosa Chroma",
@@ -1553,7 +4055,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Cynosa Chroma Pro",
@@ -1565,7 +4088,24 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Cynosa Lite",
@@ -1577,7 +4117,17 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Cynosa V2",
@@ -1590,7 +4140,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder 1800",
@@ -1601,7 +4172,13 @@
    "razer.device.dpi",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder 2000",
@@ -1613,7 +4190,23 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathMono",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoOn"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathMono",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder 2000",
@@ -1625,7 +4218,23 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathMono",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoOn"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathMono",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder 2013",
@@ -1637,7 +4246,21 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "setLogoBlinking",
+    "setLogoBreathSingle",
+    "setLogoNone",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "setScrollBlinking",
+    "setScrollBreathSingle",
+    "setScrollNone",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder 3.5G",
@@ -1649,7 +4272,17 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ],
+   "scroll": [
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder 3.5G Black",
@@ -1659,7 +4292,8 @@
   "interfaces": [
    "razer.device.dpi",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder 3500",
@@ -1671,7 +4305,25 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBlinking",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBlinking",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder Chroma",
@@ -1683,7 +4335,27 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBlinking",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBlinking",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder Elite",
@@ -1696,7 +4368,35 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder Essential",
@@ -1708,7 +4408,23 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder Essential (2021)",
@@ -1719,7 +4435,16 @@
    "razer.device.dpi",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder Essential (White Edition)",
@@ -1731,7 +4456,23 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder V2",
@@ -1744,7 +4485,35 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder V2 Lite",
@@ -1756,7 +4525,24 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder V2 Mini",
@@ -1768,7 +4554,24 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder V2 Pro (Wired)",
@@ -1781,7 +4584,24 @@
    "razer.device.lighting.logo",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder V2 Pro (Wireless)",
@@ -1795,7 +4615,28 @@
    "razer.device.lighting.power",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder V2 Pro accessed via the Mouse Dock Pro",
@@ -1809,7 +4650,28 @@
    "razer.device.lighting.power",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ]
+  }
  },
  {
   "name": "Razer DeathAdder V2 X HyperSpeed",
@@ -1820,7 +4682,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V3",
@@ -1830,7 +4693,8 @@
   "interfaces": [
    "razer.device.dpi",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V3 HyperSpeed (Wired)",
@@ -1841,7 +4705,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V3 HyperSpeed (Wireless)",
@@ -1852,7 +4717,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V3 HyperSpeed accessed via the Mouse Dock Pro",
@@ -1863,7 +4729,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V3 Pro (Wired)",
@@ -1874,7 +4741,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V3 Pro (Wired)",
@@ -1885,7 +4753,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V3 Pro (Wireless)",
@@ -1896,7 +4765,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V3 Pro (Wireless)",
@@ -1907,7 +4777,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V3 Pro accessed via the Mouse Dock Pro",
@@ -1918,7 +4789,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V4 Pro (Wired)",
@@ -1929,7 +4801,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V4 Pro (Wireless)",
@@ -1940,7 +4813,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathAdder V4 Pro accessed via the Mouse Dock Pro",
@@ -1951,7 +4825,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer DeathStalker Chroma",
@@ -1963,7 +4838,20 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer DeathStalker Expert",
@@ -1975,7 +4863,13 @@
    "razer.device.led.macromode",
    "razer.device.lighting.bw2013",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "bw2013": [
+    "setPulsate",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer DeathStalker V2",
@@ -1988,7 +4882,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer DeathStalker V2 Pro (Wired)",
@@ -2002,7 +4917,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer DeathStalker V2 Pro (Wireless)",
@@ -2016,7 +4952,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer DeathStalker V2 Pro TKL (Wired)",
@@ -2030,7 +4987,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer DeathStalker V2 Pro TKL (Wireless)",
@@ -2044,7 +5022,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer DeathStalker/DeathStalker Essential",
@@ -2056,7 +5055,13 @@
    "razer.device.led.macromode",
    "razer.device.lighting.bw2013",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "bw2013": [
+    "setPulsate",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Diamondback Chroma",
@@ -2069,18 +5074,24 @@
    "razer.device.lighting.chroma",
    "razer.device.misc"
   ],
-  "backlight_methods": [
-   "getBacklightBrightness",
-   "setBacklightBreathDual",
-   "setBacklightBreathRandom",
-   "setBacklightBreathSingle",
-   "setBacklightBrightness",
-   "setBacklightNone",
-   "setBacklightReactive",
-   "setBacklightSpectrum",
-   "setBacklightStatic",
-   "setBacklightWave"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "getBacklightBrightness",
+    "setBacklightBreathDual",
+    "setBacklightBreathRandom",
+    "setBacklightBreathSingle",
+    "setBacklightBrightness",
+    "setBacklightNone",
+    "setBacklightReactive",
+    "setBacklightSpectrum",
+    "setBacklightStatic",
+    "setBacklightWave"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ]
+  }
  },
  {
   "name": "Razer Firefly (2013)",
@@ -2090,7 +5101,21 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Firefly Hyperflux (2018)",
@@ -2100,7 +5125,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Firefly V2",
@@ -2110,7 +5148,21 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Firefly V2 Pro",
@@ -2120,7 +5172,21 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Goliathus (2018)",
@@ -2130,7 +5196,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Goliathus Chroma 3XL",
@@ -2140,7 +5219,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Goliathus Extended (2018)",
@@ -2150,7 +5242,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman",
@@ -2163,7 +5268,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman Elite",
@@ -2176,7 +5302,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman Mini",
@@ -2189,7 +5336,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman Mini Analog",
@@ -2201,7 +5369,21 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman Mini JP",
@@ -2214,7 +5396,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman Tournament Edition",
@@ -2227,7 +5430,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman V2",
@@ -2241,7 +5465,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.misc.keyswitchoptimization"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman V2 Analog",
@@ -2253,7 +5498,21 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman V2 Tenkeyless",
@@ -2267,7 +5526,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.misc.keyswitchoptimization"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman V3 HE Magnetic Tenkeyless 8KHz",
@@ -2279,7 +5559,24 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman V3 Pro",
@@ -2291,7 +5588,24 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman V3 Pro 8KHz",
@@ -2303,7 +5617,24 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman V3 Pro Mini",
@@ -2315,7 +5646,24 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Huntsman V3 Pro TKL",
@@ -2327,7 +5675,24 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer HyperPolling Wireless Dongle",
@@ -2338,7 +5703,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Imperator 2012",
@@ -2350,7 +5716,17 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ],
+   "scroll": [
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer Joro",
@@ -2364,7 +5740,28 @@
    "razer.device.lighting.custom",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Kraken 7.1",
@@ -2374,7 +5771,13 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setNone",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Kraken 7.1 (Alternate)",
@@ -2384,7 +5787,13 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setNone",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Kraken 7.1 Chroma",
@@ -2395,7 +5804,18 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.kraken",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathSingle",
+    "setNone",
+    "setSpectrum",
+    "setStatic"
+   ],
+   "kraken": [
+    "setCustom"
+   ]
+  }
  },
  {
   "name": "Razer Kraken 7.1 V2",
@@ -2406,7 +5826,20 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.kraken",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathSingle",
+    "setBreathTriple",
+    "setNone",
+    "setSpectrum",
+    "setStatic"
+   ],
+   "kraken": [
+    "setCustom"
+   ]
+  }
  },
  {
   "name": "Razer Kraken Kitty Edition",
@@ -2417,7 +5850,27 @@
    "razer.device.lighting.brightness",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Kraken Kitty V2",
@@ -2428,7 +5881,20 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.kraken",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathSingle",
+    "setBreathTriple",
+    "setNone",
+    "setSpectrum",
+    "setStatic"
+   ],
+   "kraken": [
+    "setCustom"
+   ]
+  }
  },
  {
   "name": "Razer Kraken Tournament Edition",
@@ -2439,7 +5905,20 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.kraken",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathSingle",
+    "setBreathTriple",
+    "setNone",
+    "setSpectrum",
+    "setStatic"
+   ],
+   "kraken": [
+    "setCustom"
+   ]
+  }
  },
  {
   "name": "Razer Kraken Ultimate",
@@ -2450,7 +5929,20 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.kraken",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathSingle",
+    "setBreathTriple",
+    "setNone",
+    "setSpectrum",
+    "setStatic"
+   ],
+   "kraken": [
+    "setCustom"
+   ]
+  }
  },
  {
   "name": "Razer Lancehead (Wired)",
@@ -2466,7 +5958,61 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "left": [
+    "getLeftBrightness",
+    "setLeftBreathDual",
+    "setLeftBreathRandom",
+    "setLeftBreathSingle",
+    "setLeftBrightness",
+    "setLeftNone",
+    "setLeftReactive",
+    "setLeftSpectrum",
+    "setLeftStatic",
+    "setLeftWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "right": [
+    "getRightBrightness",
+    "setRightBreathDual",
+    "setRightBreathRandom",
+    "setRightBreathSingle",
+    "setRightBrightness",
+    "setRightNone",
+    "setRightReactive",
+    "setRightSpectrum",
+    "setRightStatic",
+    "setRightWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Lancehead (Wireless)",
@@ -2483,7 +6029,65 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "left": [
+    "getLeftBrightness",
+    "setLeftBreathDual",
+    "setLeftBreathRandom",
+    "setLeftBreathSingle",
+    "setLeftBrightness",
+    "setLeftNone",
+    "setLeftReactive",
+    "setLeftSpectrum",
+    "setLeftStatic",
+    "setLeftWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ],
+   "right": [
+    "getRightBrightness",
+    "setRightBreathDual",
+    "setRightBreathRandom",
+    "setRightBreathSingle",
+    "setRightBrightness",
+    "setRightNone",
+    "setRightReactive",
+    "setRightSpectrum",
+    "setRightStatic",
+    "setRightWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Lancehead Tournament Edition",
@@ -2498,7 +6102,61 @@
    "razer.device.lighting.right",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "left": [
+    "getLeftBrightness",
+    "setLeftBreathDual",
+    "setLeftBreathRandom",
+    "setLeftBreathSingle",
+    "setLeftBrightness",
+    "setLeftNone",
+    "setLeftReactive",
+    "setLeftSpectrum",
+    "setLeftStatic",
+    "setLeftWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "right": [
+    "getRightBrightness",
+    "setRightBreathDual",
+    "setRightBreathRandom",
+    "setRightBreathSingle",
+    "setRightBrightness",
+    "setRightNone",
+    "setRightReactive",
+    "setRightSpectrum",
+    "setRightStatic",
+    "setRightWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Lancehead Wireless (Receiver)",
@@ -2515,7 +6173,65 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "left": [
+    "getLeftBrightness",
+    "setLeftBreathDual",
+    "setLeftBreathRandom",
+    "setLeftBreathSingle",
+    "setLeftBrightness",
+    "setLeftNone",
+    "setLeftReactive",
+    "setLeftSpectrum",
+    "setLeftStatic",
+    "setLeftWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ],
+   "right": [
+    "getRightBrightness",
+    "setRightBreathDual",
+    "setRightBreathRandom",
+    "setRightBreathSingle",
+    "setRightBrightness",
+    "setRightNone",
+    "setRightReactive",
+    "setRightSpectrum",
+    "setRightStatic",
+    "setRightWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Lancehead Wireless (Wired)",
@@ -2531,7 +6247,61 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "left": [
+    "getLeftBrightness",
+    "setLeftBreathDual",
+    "setLeftBreathRandom",
+    "setLeftBreathSingle",
+    "setLeftBrightness",
+    "setLeftNone",
+    "setLeftReactive",
+    "setLeftSpectrum",
+    "setLeftStatic",
+    "setLeftWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "right": [
+    "getRightBrightness",
+    "setRightBreathDual",
+    "setRightBreathRandom",
+    "setRightBreathSingle",
+    "setRightBrightness",
+    "setRightNone",
+    "setRightReactive",
+    "setRightSpectrum",
+    "setRightStatic",
+    "setRightWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Laptop Stand Chroma",
@@ -2541,7 +6311,21 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Laptop Stand Chroma V2",
@@ -2551,7 +6335,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Lian Li O11 Dynamic - Razer Edition",
@@ -2561,7 +6358,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Mamba 2012 (Wired)",
@@ -2573,7 +6383,16 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Mamba 2012 (Wireless)",
@@ -2585,7 +6404,16 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Mamba Chroma (Wired)",
@@ -2599,16 +6427,22 @@
    "razer.device.misc",
    "razer.device.power"
   ],
-  "backlight_methods": [
-   "setBacklightBreathDual",
-   "setBacklightBreathRandom",
-   "setBacklightBreathSingle",
-   "setBacklightNone",
-   "setBacklightReactive",
-   "setBacklightSpectrum",
-   "setBacklightStatic",
-   "setBacklightWave"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "setBacklightBreathDual",
+    "setBacklightBreathRandom",
+    "setBacklightBreathSingle",
+    "setBacklightNone",
+    "setBacklightReactive",
+    "setBacklightSpectrum",
+    "setBacklightStatic",
+    "setBacklightWave"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ]
+  }
  },
  {
   "name": "Razer Mamba Chroma (Wireless)",
@@ -2623,16 +6457,26 @@
    "razer.device.misc",
    "razer.device.power"
   ],
-  "backlight_methods": [
-   "setBacklightBreathDual",
-   "setBacklightBreathRandom",
-   "setBacklightBreathSingle",
-   "setBacklightNone",
-   "setBacklightReactive",
-   "setBacklightSpectrum",
-   "setBacklightStatic",
-   "setBacklightWave"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "setBacklightBreathDual",
+    "setBacklightBreathRandom",
+    "setBacklightBreathSingle",
+    "setBacklightNone",
+    "setBacklightReactive",
+    "setBacklightSpectrum",
+    "setBacklightStatic",
+    "setBacklightWave"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ]
+  }
  },
  {
   "name": "Razer Mamba Elite",
@@ -2647,7 +6491,61 @@
    "razer.device.lighting.right",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "left": [
+    "getLeftBrightness",
+    "setLeftBreathDual",
+    "setLeftBreathRandom",
+    "setLeftBreathSingle",
+    "setLeftBrightness",
+    "setLeftNone",
+    "setLeftReactive",
+    "setLeftSpectrum",
+    "setLeftStatic",
+    "setLeftWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "right": [
+    "getRightBrightness",
+    "setRightBreathDual",
+    "setRightBreathRandom",
+    "setRightBreathSingle",
+    "setRightBrightness",
+    "setRightNone",
+    "setRightReactive",
+    "setRightSpectrum",
+    "setRightStatic",
+    "setRightWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Mamba Tournament Edition",
@@ -2660,18 +6558,24 @@
    "razer.device.lighting.chroma",
    "razer.device.misc"
   ],
-  "backlight_methods": [
-   "getBacklightBrightness",
-   "setBacklightBreathDual",
-   "setBacklightBreathRandom",
-   "setBacklightBreathSingle",
-   "setBacklightBrightness",
-   "setBacklightNone",
-   "setBacklightReactive",
-   "setBacklightSpectrum",
-   "setBacklightStatic",
-   "setBacklightWave"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "getBacklightBrightness",
+    "setBacklightBreathDual",
+    "setBacklightBreathRandom",
+    "setBacklightBreathSingle",
+    "setBacklightBrightness",
+    "setBacklightNone",
+    "setBacklightReactive",
+    "setBacklightSpectrum",
+    "setBacklightStatic",
+    "setBacklightWave"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ]
+  }
  },
  {
   "name": "Razer Mamba Wireless (Receiver)",
@@ -2686,7 +6590,39 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Mamba Wireless (Wired)",
@@ -2700,7 +6636,35 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Mouse Bungee V3 Chroma",
@@ -2710,7 +6674,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Mouse Dock",
@@ -2721,7 +6698,23 @@
    "razer.device.lighting.brightness",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Mouse Dock Pro",
@@ -2732,7 +6725,24 @@
    "razer.device.lighting.brightness",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Mouse Dock V2 Pro",
@@ -2743,7 +6753,24 @@
    "razer.device.lighting.brightness",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Naga",
@@ -2757,10 +6784,20 @@
    "razer.device.lighting.scroll",
    "razer.device.misc"
   ],
-  "backlight_methods": [
-   "setBacklightNone",
-   "setBacklightOn"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "setBacklightNone",
+    "setBacklightOn"
+   ],
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ],
+   "scroll": [
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer Naga 2012",
@@ -2774,10 +6811,20 @@
    "razer.device.lighting.scroll",
    "razer.device.misc"
   ],
-  "backlight_methods": [
-   "setBacklightNone",
-   "setBacklightOn"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "setBacklightNone",
+    "setBacklightOn"
+   ],
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ],
+   "scroll": [
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer Naga 2014",
@@ -2791,10 +6838,20 @@
    "razer.device.lighting.scroll",
    "razer.device.misc"
   ],
-  "backlight_methods": [
-   "setBacklightNone",
-   "setBacklightOn"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "setBacklightNone",
+    "setBacklightOn"
+   ],
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ],
+   "scroll": [
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer Naga Chroma",
@@ -2809,17 +6866,45 @@
    "razer.device.lighting.scroll",
    "razer.device.misc"
   ],
-  "backlight_methods": [
-   "getBacklightBrightness",
-   "setBacklightBreathDual",
-   "setBacklightBreathRandom",
-   "setBacklightBreathSingle",
-   "setBacklightBrightness",
-   "setBacklightNone",
-   "setBacklightReactive",
-   "setBacklightSpectrum",
-   "setBacklightStatic"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "getBacklightBrightness",
+    "setBacklightBreathDual",
+    "setBacklightBreathRandom",
+    "setBacklightBreathSingle",
+    "setBacklightBrightness",
+    "setBacklightNone",
+    "setBacklightReactive",
+    "setBacklightSpectrum",
+    "setBacklightStatic"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Naga Epic",
@@ -2831,7 +6916,16 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Naga Epic Chroma (Wired)",
@@ -2845,14 +6939,24 @@
    "razer.device.misc",
    "razer.device.power"
   ],
-  "backlight_methods": [
-   "getBacklightBrightness",
-   "setBacklightBreathSingle",
-   "setBacklightBrightness",
-   "setBacklightNone",
-   "setBacklightSpectrum",
-   "setBacklightStatic"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "getBacklightBrightness",
+    "setBacklightBreathSingle",
+    "setBacklightBrightness",
+    "setBacklightNone",
+    "setBacklightSpectrum",
+    "setBacklightStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Naga Epic Chroma (Wireless)",
@@ -2866,14 +6970,24 @@
    "razer.device.misc",
    "razer.device.power"
   ],
-  "backlight_methods": [
-   "getBacklightBrightness",
-   "setBacklightBreathSingle",
-   "setBacklightBrightness",
-   "setBacklightNone",
-   "setBacklightSpectrum",
-   "setBacklightStatic"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "getBacklightBrightness",
+    "setBacklightBreathSingle",
+    "setBacklightBrightness",
+    "setBacklightNone",
+    "setBacklightSpectrum",
+    "setBacklightStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Naga Hex",
@@ -2885,7 +6999,17 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ],
+   "scroll": [
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer Naga Hex (Red)",
@@ -2897,7 +7021,17 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ],
+   "scroll": [
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer Naga Hex V2",
@@ -2912,17 +7046,45 @@
    "razer.device.lighting.scroll",
    "razer.device.misc"
   ],
-  "backlight_methods": [
-   "getBacklightBrightness",
-   "setBacklightBreathDual",
-   "setBacklightBreathRandom",
-   "setBacklightBreathSingle",
-   "setBacklightBrightness",
-   "setBacklightNone",
-   "setBacklightReactive",
-   "setBacklightSpectrum",
-   "setBacklightStatic"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "getBacklightBrightness",
+    "setBacklightBreathDual",
+    "setBacklightBreathRandom",
+    "setBacklightBreathSingle",
+    "setBacklightBrightness",
+    "setBacklightNone",
+    "setBacklightReactive",
+    "setBacklightSpectrum",
+    "setBacklightStatic"
+   ],
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  },
  {
   "name": "Razer Naga Left Handed Edition 2020",
@@ -2936,7 +7098,49 @@
    "razer.device.lighting.right",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "right": [
+    "getRightBrightness",
+    "setRightBreathDual",
+    "setRightBreathRandom",
+    "setRightBreathSingle",
+    "setRightBrightness",
+    "setRightNone",
+    "setRightReactive",
+    "setRightSpectrum",
+    "setRightStatic",
+    "setRightWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Naga Pro (Wired)",
@@ -2950,7 +7154,44 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Naga Pro (Wireless)",
@@ -2965,7 +7206,48 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Naga Trinity",
@@ -2977,7 +7259,16 @@
    "razer.device.lighting.brightness",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Naga V2 HyperSpeed (Receiver)",
@@ -2988,7 +7279,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Naga V2 Pro (Wired)",
@@ -3001,7 +7293,32 @@
    "razer.device.lighting.logo",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ]
+  }
  },
  {
   "name": "Razer Naga V2 Pro (Wireless)",
@@ -3015,7 +7332,36 @@
    "razer.device.lighting.power",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ]
+  }
  },
  {
   "name": "Razer Naga V2 Pro accessed via the Mouse Dock Pro",
@@ -3029,7 +7375,35 @@
    "razer.device.lighting.power",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setReactive",
+    "setSpectrum",
+    "setStatic"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic",
+    "setLogoWave"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ]
+  }
  },
  {
   "name": "Razer Naga X",
@@ -3042,7 +7416,37 @@
    "razer.device.lighting.left",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "left": [
+    "getLeftBrightness",
+    "setLeftBreathDual",
+    "setLeftBreathRandom",
+    "setLeftBreathSingle",
+    "setLeftBrightness",
+    "setLeftNone",
+    "setLeftReactive",
+    "setLeftSpectrum",
+    "setLeftStatic",
+    "setLeftWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic",
+    "setScrollWave"
+   ]
+  }
  },
  {
   "name": "Razer Nommo Chroma (Speakers)",
@@ -3052,7 +7456,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Nommo Pro (Speakers)",
@@ -3062,7 +7479,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Nostromo",
@@ -3072,7 +7502,17 @@
   "interfaces": [
    "razer.device.lighting.profile_led",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "profile_led": [
+    "getBlueLED",
+    "getGreenLED",
+    "getRedLED",
+    "setBlueLED",
+    "setGreenLED",
+    "setRedLED"
+   ]
+  }
  },
  {
   "name": "Razer Orbweaver",
@@ -3084,7 +7524,24 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.profile_led",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "bw2013": [
+    "setPulsate",
+    "setStatic"
+   ],
+   "chroma": [
+    "setNone"
+   ],
+   "profile_led": [
+    "getBlueLED",
+    "getGreenLED",
+    "getRedLED",
+    "setBlueLED",
+    "setGreenLED",
+    "setRedLED"
+   ]
+  }
  },
  {
   "name": "Razer Orbweaver Chroma",
@@ -3096,7 +7553,32 @@
    "razer.device.lighting.custom",
    "razer.device.lighting.profile_led",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ],
+   "profile_led": [
+    "getBlueLED",
+    "getGreenLED",
+    "getRedLED",
+    "setBlueLED",
+    "setGreenLED",
+    "setRedLED"
+   ]
+  }
  },
  {
   "name": "Razer Ornata",
@@ -3109,7 +7591,24 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Ornata Chroma",
@@ -3122,7 +7621,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Ornata V2",
@@ -3135,7 +7655,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Ornata V3",
@@ -3147,7 +7688,20 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Ornata V3 (Alternate)",
@@ -3159,7 +7713,20 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Ornata V3 Tenkeyless",
@@ -3172,7 +7739,25 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Ornata V3 X",
@@ -3184,7 +7769,18 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Ornata V3 X (Alternate)",
@@ -3196,7 +7792,18 @@
    "razer.device.led.macromode",
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic"
+   ]
+  }
  },
  {
   "name": "Razer Orochi (Wired)",
@@ -3210,15 +7817,23 @@
    "razer.device.misc",
    "razer.device.power"
   ],
-  "backlight_methods": [
-   "setBacklightBreathDual",
-   "setBacklightBreathRandom",
-   "setBacklightBreathSingle",
-   "setBacklightNone",
-   "setBacklightReactive",
-   "setBacklightSpectrum",
-   "setBacklightStatic"
-  ]
+  "zone_methods": {
+   "backlight": [
+    "setBacklightBreathDual",
+    "setBacklightBreathRandom",
+    "setBacklightBreathSingle",
+    "setBacklightNone",
+    "setBacklightReactive",
+    "setBacklightSpectrum",
+    "setBacklightStatic"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer Orochi 2011",
@@ -3230,7 +7845,17 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ],
+   "scroll": [
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer Orochi 2013",
@@ -3241,7 +7866,13 @@
    "razer.device.dpi",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "scroll": [
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer Orochi V2 (2026) (Receiver)",
@@ -3252,7 +7883,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Orochi V2 (Bluetooth)",
@@ -3263,7 +7895,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Orochi V2 (Receiver)",
@@ -3274,7 +7907,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Ouroboros",
@@ -3286,7 +7920,15 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer Pro Click (Receiver)",
@@ -3297,7 +7939,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Pro Click (Wired)",
@@ -3308,7 +7951,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Pro Click Mini (Receiver)",
@@ -3319,7 +7963,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Pro Click V2 (Wired)",
@@ -3332,7 +7977,19 @@
    "razer.device.lighting.chroma",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Pro Click V2 (Wireless)",
@@ -3345,7 +8002,19 @@
    "razer.device.lighting.chroma",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Pro Click V2 Vertical Edition (Wired)",
@@ -3358,7 +8027,19 @@
    "razer.device.lighting.chroma",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Pro Click V2 Vertical Edition (Wireless)",
@@ -3371,7 +8052,19 @@
    "razer.device.lighting.chroma",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Pro Click V2 accessed via the Mouse Dock Pro",
@@ -3384,7 +8077,19 @@
    "razer.device.lighting.chroma",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Raptor 27",
@@ -3394,7 +8099,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Raptor 27 (165Hz)",
@@ -3404,7 +8122,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Reclusa X Mini 65%",
@@ -3416,7 +8147,28 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.custom",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
  },
  {
   "name": "Razer Strider Chroma",
@@ -3426,7 +8178,21 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Taipan",
@@ -3438,7 +8204,17 @@
    "razer.device.lighting.logo",
    "razer.device.lighting.scroll",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "setLogoNone",
+    "setLogoOn"
+   ],
+   "scroll": [
+    "setScrollNone",
+    "setScrollOn"
+   ]
+  }
  },
  {
   "name": "Razer Tartarus",
@@ -3450,7 +8226,23 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.profile_led",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "bw2013": [
+    "setPulsate"
+   ],
+   "chroma": [
+    "setStatic"
+   ],
+   "profile_led": [
+    "getBlueLED",
+    "getGreenLED",
+    "getRedLED",
+    "setBlueLED",
+    "setGreenLED",
+    "setRedLED"
+   ]
+  }
  },
  {
   "name": "Razer Tartarus Chroma",
@@ -3461,7 +8253,25 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.profile_led",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setNone",
+    "setSpectrum",
+    "setStatic"
+   ],
+   "profile_led": [
+    "getBlueLED",
+    "getGreenLED",
+    "getRedLED",
+    "setBlueLED",
+    "setGreenLED",
+    "setRedLED"
+   ]
+  }
  },
  {
   "name": "Razer Thunderbolt 4 Dock Chroma",
@@ -3471,7 +8281,23 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Tomahawk ATX",
@@ -3481,7 +8307,20 @@
   "interfaces": [
    "razer.device.lighting.chroma",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setSpectrum",
+    "setStatic",
+    "setWave"
+   ]
+  }
  },
  {
   "name": "Razer Viper",
@@ -3493,7 +8332,24 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer Viper 8KHz",
@@ -3504,7 +8360,20 @@
    "razer.device.dpi",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer Viper Mini",
@@ -3516,7 +8385,24 @@
    "razer.device.lighting.chroma",
    "razer.device.lighting.logo",
    "razer.device.misc"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer Viper Mini SE (Wired)",
@@ -3527,7 +8413,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper Mini SE (Wireless)",
@@ -3538,7 +8425,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper Mini SE accessed via the Mouse Dock Pro",
@@ -3549,7 +8437,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper Ultimate (Wired)",
@@ -3562,7 +8451,24 @@
    "razer.device.lighting.logo",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ]
+  }
  },
  {
   "name": "Razer Viper Ultimate (Wireless)",
@@ -3576,7 +8482,28 @@
    "razer.device.lighting.power",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ]
+  }
  },
  {
   "name": "Razer Viper Ultimate accessed via the Mouse Dock Pro",
@@ -3590,7 +8517,28 @@
    "razer.device.lighting.power",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ]
+  }
  },
  {
   "name": "Razer Viper V2 Pro (Wired)",
@@ -3601,7 +8549,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper V2 Pro (Wireless)",
@@ -3612,7 +8561,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper V2 Pro accessed via the Mouse Dock Pro",
@@ -3623,7 +8573,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper V3 HyperSpeed",
@@ -3634,7 +8585,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper V3 Pro (Wired)",
@@ -3645,7 +8597,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper V3 Pro (Wireless)",
@@ -3656,7 +8609,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper V3 Pro SE (Wired)",
@@ -3667,7 +8621,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper V3 Pro SE (Wireless)",
@@ -3678,7 +8633,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper V3 Pro accessed via the Mouse Dock Pro",
@@ -3689,7 +8645,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper V4 Pro (Wired)",
@@ -3700,7 +8657,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "Razer Viper V4 Pro (Wireless)",
@@ -3711,7 +8669,8 @@
    "razer.device.dpi",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {}
  },
  {
   "name": "RazerBasiliskUltimateReceiver",
@@ -3728,6 +8687,62 @@
    "razer.device.lighting.scroll",
    "razer.device.misc",
    "razer.device.power"
-  ]
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setCustom",
+    "setKeyRow"
+   ],
+   "left": [
+    "getLeftBrightness",
+    "setLeftBreathDual",
+    "setLeftBreathRandom",
+    "setLeftBreathSingle",
+    "setLeftBrightness",
+    "setLeftNone",
+    "setLeftReactive",
+    "setLeftSpectrum",
+    "setLeftStatic",
+    "setLeftWave"
+   ],
+   "logo": [
+    "getLogoBrightness",
+    "setLogoBreathDual",
+    "setLogoBreathRandom",
+    "setLogoBreathSingle",
+    "setLogoBrightness",
+    "setLogoNone",
+    "setLogoReactive",
+    "setLogoSpectrum",
+    "setLogoStatic"
+   ],
+   "power": [
+    "setChargeColour",
+    "setChargeEffect"
+   ],
+   "right": [
+    "getRightBrightness",
+    "setRightBreathDual",
+    "setRightBreathRandom",
+    "setRightBreathSingle",
+    "setRightBrightness",
+    "setRightNone",
+    "setRightReactive",
+    "setRightSpectrum",
+    "setRightStatic",
+    "setRightWave"
+   ],
+   "scroll": [
+    "getScrollBrightness",
+    "setScrollBreathDual",
+    "setScrollBreathRandom",
+    "setScrollBreathSingle",
+    "setScrollBrightness",
+    "setScrollNone",
+    "setScrollReactive",
+    "setScrollSpectrum",
+    "setScrollStatic"
+   ]
+  }
  }
 ]
