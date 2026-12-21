@@ -47,43 +47,46 @@ tried on real hardware.
 
 ### Coverage by device family
 
-Counts are OpenRazer 3.12.1 device definitions (298 in total). Tabs are the
+Counts are device definitions of OpenRazer 3.12.1 plus the unmerged Mouse Dock Pro
+support (openrazer#2817), as installed on the author's machine (297 in total). Tabs are the
 per-device tabs the app offers; **Info** is always present.
 
 | Family | OpenRazer devices | App kind | Tabs offered | Per-key lighting | Hardware-tested |
 |---|---|---|---|---|---|
-| Keyboards | 70 | keyboard | Customize, Info on all; Lighting on 63; Power on 15 | BlackWidow V4 Pro layout only; the rest get zone and effect lighting | BlackWidow V4 Pro; the rest simulation only |
-| Laptops (Razer Blade, Razer Book) | 49 | keyboard | Customize, Lighting, Info | No; zone and effect lighting | Simulation only |
+| Keyboards | 70 | keyboard | Customize, Info on all; Lighting on 63; Power on 15 | Desktop keyboards: per-key editor drawn as the BlackWidow V4 Pro board (the exact key map is only verified for the V4 Pro) | BlackWidow V4 Pro; the rest simulation only |
+| Laptops (Razer Blade, Razer Book) | 49 | keyboard | Customize, Lighting, Info | No; laptops get zone and effect lighting only | Simulation only |
 | Mice | 134 | mouse | Customize and Info on all; Performance on 133; Lighting on 79; Power on 85 | No | Naga V2 Pro; the rest simulation only |
 | Keypads | 7 | keypad | Customize, Info on all; Lighting on 6 | No; zone and effect lighting | Simulation only |
 | Headsets | 8 | headset | Lighting, Info | No | Simulation only |
 | Mouse mats | 8 | mousemat | Lighting, Info | No | Simulation only |
 | Accessories | 19 | accessory (12) or dock (7) | Lighting, Info | No | Mouse Dock Pro; the rest simulation only |
-| Core/other | 3 | dock (1) or generic (2) | Info; Lighting on 2 | No | Simulation only |
+| Core/other | 2 | generic | Info; Lighting on 2 | No | Simulation only |
 
 The Leviathan V2 X and Kiyo Pro are not OpenRazer devices; they have their own
 pages (see below) and are not counted here.
 
 ### How coverage was checked
 
-All 298 device definitions in OpenRazer 3.12.1 were run through the app's device
+All 297 device definitions in OpenRazer 3.12.1 plus the unmerged Mouse Dock Pro
+support (openrazer#2817) were run through the app's device
 classification and tab logic in a regression test
 (`tests/test_device_coverage.py`; the fixture is regenerated with
 `scripts/dump_openrazer_devices.py`). This proves that the right tabs appear for
 each model's advertised interfaces. Lighting zone support is verified against the
-real D-Bus method sets of all 298 devices (argument shapes match OpenRazer's
-definitions), still not against hardware. None of this proves that each device works.
+real D-Bus method names of all 297 devices, still not against hardware. None of this proves that each device works.
 
 ### Not supported
 
 - Lighting interfaces that are still ignored: Kraken (5 devices), charging pad
   (`charging`, `fast_charging`, `fully_charged`: 1 device each, the same device),
   `profile_led` (6), `bw2013` (9), the separate lighting `power` interface (14),
-  `channel` (1) and the mug holder (`mug`, 1).
+  `channel` (1).
 - Devices whose lighting zones only switch on or off (17 older
   Abyssus, DeathAdder, Imperator, Naga, Orochi, Ouroboros and Taipan models). They
-  get no Lighting tab, because the app only offers lighting that can set a colour
-  or effect.
+  get no Lighting tab unless they have another lighting interface that can set a
+  colour or effect.
+- The Razer Orbweaver gets a Lighting tab whose only effect is Off: its lighting
+  interface exposes nothing else.
 - Razer devices OpenRazer does not support.
 - Remapping needs input nodes your user can read; see Security and permissions
   below.
