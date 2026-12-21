@@ -53,7 +53,7 @@ per-device tabs the app offers; **Info** is always present.
 
 | Family | OpenRazer devices | App kind | Tabs offered | Per-key lighting | Hardware-tested |
 |---|---|---|---|---|---|
-| Keyboards | 70 | keyboard | Customize, Info on all; Lighting on 63; Power on 15 | Desktop keyboards: per-key editor drawn as the BlackWidow V4 Pro board (the exact key map is only verified for the V4 Pro) | BlackWidow V4 Pro; the rest simulation only |
+| Keyboards | 70 | keyboard | Customize, Info on all; Lighting on 63; Power on 15 | Desktop keyboards that advertise an LED matrix (60 of 70): per-key editor drawn as the BlackWidow V4 Pro board (the exact key map is only verified for the V4 Pro); the others get zone and effect lighting | BlackWidow V4 Pro; the rest simulation only |
 | Laptops (Razer Blade, Razer Book) | 49 | keyboard | Customize, Lighting, Info | No; laptops get zone and effect lighting only | Simulation only |
 | Mice | 134 | mouse | Customize and Info on all; Performance on 133; Lighting on 79; Power on 85 | No | Naga V2 Pro; the rest simulation only |
 | Keypads | 7 | keypad | Customize, Info on all; Lighting on 6 | No; zone and effect lighting | Simulation only |
@@ -81,12 +81,11 @@ real D-Bus method names of all 297 devices, still not against hardware. None of 
   (`charging`, `fast_charging`, `fully_charged`: 1 device each, the same device),
   `profile_led` (6), `bw2013` (9), the separate lighting `power` interface (14),
   `channel` (1).
-- Devices whose lighting zones only switch on or off (17 older
-  Abyssus, DeathAdder, Imperator, Naga, Orochi, Ouroboros and Taipan models). They
-  get no Lighting tab unless they have another lighting interface that can set a
-  colour or effect.
-- The Razer Orbweaver gets a Lighting tab whose only effect is Off: its lighting
-  interface exposes nothing else.
+- Devices whose lighting can only be switched on or off, or has no colour or effect
+  method the app can use (17 older Abyssus, DeathAdder, Imperator, Naga, Orochi,
+  Ouroboros and Taipan models). They get no Lighting tab.
+- The Razer Orbweaver gets a Lighting tab whose only effect is Off: the only lighting
+  interface the app uses on it exposes nothing else.
 - Razer devices OpenRazer does not support.
 - Remapping needs input nodes your user can read; see Security and permissions
   below.
