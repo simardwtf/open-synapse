@@ -418,12 +418,6 @@ class KeyboardView(QWidget):
             and top <= key.y + key.h / 2 <= bottom
         ]
 
-    def key_for_cell(self, cell: Cell) -> KeySpec | None:
-        for key in self._all_keys():
-            if key.matrix == cell:
-                return key
-        return None
-
     def paint_keys(self, keys: list[KeySpec], *, replace_selection: bool = False) -> None:
         cells = [key.matrix for key in keys if key.matrix is not None and self.lightable(key)]
         if not cells:

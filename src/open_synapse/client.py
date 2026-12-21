@@ -120,13 +120,6 @@ class Macro:
     name: str
     events: tuple[Mapping[str, object], ...]
 
-    def to_json(self) -> dict[str, object]:
-        return {
-            "id": self.id,
-            "name": self.name,
-            "events": [dict(event) for event in self.events],
-        }
-
 
 @dataclass(frozen=True, slots=True)
 class ProfileState:

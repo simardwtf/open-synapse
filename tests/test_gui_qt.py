@@ -735,7 +735,7 @@ def _scroll_area_of(widget: object) -> QScrollArea:
     return widget
 
 
-class ReviewFixTests(_WindowTest):
+class PeripheralTabBehaviourTests(_WindowTest):
     def many_controls(self, client: FakeClient, count: int = 18) -> None:
         template = next(c for c in client._camera_controls if c["id"] == "brightness")
         for index in range(count):

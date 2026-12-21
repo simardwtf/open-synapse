@@ -1,4 +1,4 @@
-"""Command-line entry point for the OpenRazer desktop application."""
+"""Command-line entry point for open-synapse."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ import asyncio
 import json
 import sys
 from collections.abc import Mapping, Sequence
-from typing import Any
 
 from .ipc import APPLICATION_BUS_NAME, DEVICE_MANAGER_INTERFACE, DEVICE_MANAGER_OBJECT_PATH
 
@@ -28,7 +27,7 @@ class ApplicationDBusDeviceProvider:
         except ModuleNotFoundError as error:
             if error.name == "dbus_next" or error.name.startswith("dbus_next."):
                 raise ApplicationDaemonError(
-                    "OpenRazer requires dbus-next. Install the application dependencies."
+                    "open-synapse requires dbus-next. Install the application dependencies."
                 ) from error
             raise
 
@@ -94,14 +93,14 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="open-synapse", description="open-synapse configuration application")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("daemon", help="run the background service in the foreground")
-    commands.add_parser("gui", help="launch the device overview")
+    commands.add_parser("gui", help="launch the graphical interface")
     commands.add_parser("devices", help="print the daemon's device snapshot as JSON")
     commands.add_parser("speaker-keepalive", help="keep the Leviathan speaker awake with an inaudible tone")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run a Phase 1 command."""
+    """Run an open-synapse command."""
 
     arguments = _parser().parse_args(argv)
     if arguments.command == "daemon":
