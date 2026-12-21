@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import unittest
 
-from open_synapse.gui.state import TAB_CUSTOMIZE, TAB_INFO, device_kind, device_page_state
+from open_synapse.gui.state import TAB_CUSTOMIZE, TAB_INFO, TAB_LIGHTING, device_kind, device_page_state
 from open_synapse.openrazer import infer_capabilities
 
 FIXTURE = Path(__file__).parent / "fixtures" / "openrazer_devices.json"
@@ -67,6 +67,13 @@ class DeviceCoverageTests(unittest.TestCase):
         for entry in DEVICES:
             with self.subTest(device=entry["name"], pid=entry["pid"]):
                 self.assertIn(TAB_INFO, _tabs(entry))
+
+    def test_every_backlight_device_has_lighting_tab(self) -> None:
+        backlit = [e for e in DEVICES if "razer.device.lighting.backlight" in e["interfaces"]]
+        self.assertEqual(len(backlit), 12)
+        for entry in backlit:
+            with self.subTest(device=entry["name"], pid=entry["pid"]):
+                self.assertIn(TAB_LIGHTING, _tabs(entry))
 
     def test_blade_15_2018_is_keyboard(self) -> None:
         entry = next(e for e in DEVICES if e["name"] == "Razer Blade 15 (2018)")

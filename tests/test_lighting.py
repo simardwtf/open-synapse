@@ -27,6 +27,7 @@ CHROMA = "razer.device.lighting.chroma"
 BRIGHTNESS = "razer.device.lighting.brightness"
 CUSTOM = "razer.device.lighting.custom"
 LOGO = "razer.device.lighting.logo"
+BACKLIGHT = "razer.device.lighting.backlight"
 MISC = "razer.device.misc"
 
 KEYBOARD_METHODS: dict[str, frozenset[str]] = {
@@ -316,6 +317,28 @@ class FrameAndCallTests(unittest.TestCase):
             (LOGO, "setLogoReactive", (255, 0, 0, 4)),
         )
         self.assertIsNone(effect_call(hardware("starlight_random", speed=1), logo))
+
+    def test_backlight_zone_follows_chroma_with_backlight_method_names(self) -> None:
+        methods = {
+            **KEYBOARD_METHODS,
+            BACKLIGHT: frozenset(
+                {"setBacklightStatic", "setBacklightSpectrum", "setBacklightNone", "setBacklightBrightness"}
+            ),
+        }
+        capabilities = derive_capabilities(methods, (8, 23))
+        self.assertEqual([zone.zone for zone in capabilities.zones], ["Backlight"])
+        backlight = capabilities.zones[0]
+        self.assertEqual(
+            effect_call(hardware("static", color=RED), backlight),
+            (BACKLIGHT, "setBacklightStatic", (255, 0, 0)),
+        )
+        self.assertEqual(effect_call(hardware("none"), backlight), (BACKLIGHT, "setBacklightNone", ()))
+        self.assertIsNone(effect_call(hardware("wave", direction="right"), backlight))
+
+    def test_power_interface_is_not_a_lighting_zone(self) -> None:
+        power = {"razer.device.lighting.power": frozenset({"setChargeEffect", "setChargeColour"})}
+        self.assertEqual(derive_capabilities({**NAGA_METHODS, **power}, (1, 3)).zones[0].zone, "Logo")
+        self.assertEqual(len(derive_capabilities({**NAGA_METHODS, **power}, (1, 3)).zones), 1)
 
     def test_decodes_daemon_read_back(self) -> None:
         self.assertEqual(

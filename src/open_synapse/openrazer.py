@@ -23,6 +23,7 @@ LIGHTING_ZONE_INTERFACES = (
     ("razer.device.lighting.scroll", "Scroll"),
     ("razer.device.lighting.left", "Left"),
     ("razer.device.lighting.right", "Right"),
+    ("razer.device.lighting.backlight", "Backlight"),
 )
 _LIGHTING_INTERFACES = frozenset(
     {LIGHTING_CHROMA_INTERFACE, LIGHTING_BRIGHTNESS_INTERFACE, LIGHTING_CUSTOM_INTERFACE}
@@ -55,6 +56,7 @@ _CAPABILITIES_BY_INTERFACE = {
     "razer.device.lighting.brightness": frozenset(
         {CAPABILITY_HARDWARE_LIGHTING, CAPABILITY_BRIGHTNESS}
     ),
+    "razer.device.lighting.backlight": frozenset({CAPABILITY_HARDWARE_LIGHTING}),
     "razer.device.lighting.channel": frozenset(
         {CAPABILITY_HARDWARE_LIGHTING, CAPABILITY_BRIGHTNESS}
     ),
