@@ -1,7 +1,5 @@
 # open-synapse
 
-I wanted Razer Synapse on Linux that doesn't feel like an afterthought, so I'm building it.
-
 Lighting, key and button remapping, macros, profiles, DPI, polling rate, battery. It
 also does volume and lighting for the Leviathan V2 X speaker and image controls for
 the Kiyo Pro webcam. It sits on top of [OpenRazer](https://openrazer.github.io/): they
