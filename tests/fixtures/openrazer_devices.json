@@ -1,0 +1,3630 @@
+[
+ {
+  "name": "Razer Abyssus",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 66,
+  "interfaces": [
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Abyssus 1800",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 32,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Abyssus 2000",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 94,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Abyssus Elite (D.Va Edition)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 106,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Abyssus Essential",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 107,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Abyssus V2",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 91,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Anansi",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 271,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Atheris (Receiver)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 98,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Base Station Chroma (Headphone Stand)",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3848,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Base Station V2 Chroma",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3872,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Base class for mice accessed via the Razer Mouse Dock Pro",
+  "device_type": null,
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Basilisk",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 100,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Basilisk Essential",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 101,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Basilisk Mobile (Receiver)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 212,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Basilisk Mobile (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 211,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Basilisk Ultimate",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 134,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.left",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.right",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V2",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 133,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V3",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 153,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.scroll"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V3 35K",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 203,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.scroll"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V3 Pro (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 170,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power",
+   "razer.device.scroll"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V3 Pro (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 171,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power",
+   "razer.device.scroll"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V3 Pro 35K (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 204,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power",
+   "razer.device.scroll"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V3 Pro 35K (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 205,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power",
+   "razer.device.scroll"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V3 Pro 35K Phantom Green Edition (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 214,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power",
+   "razer.device.scroll"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V3 Pro 35K Phantom Green Edition (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 215,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power",
+   "razer.device.scroll"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V3 Pro 35K accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power",
+   "razer.device.scroll"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V3 Pro accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power",
+   "razer.device.scroll"
+  ]
+ },
+ {
+  "name": "Razer Basilisk V3 X HyperSpeed",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 185,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Basilisk X HyperSpeed",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 131,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow (Classic)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 283,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.bw2013",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow 2019",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 577,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Chroma",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 515,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Chroma (Overwatch)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 529,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Chroma V2",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 545,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Elite",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 552,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Essential",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 567,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Lite",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 565,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Stealth Edition",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 270,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.bw2013",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Tournament Edition 2014",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 284,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.bw2013",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Tournament Edition Chroma",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 521,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Ultimate 2012",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 269,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.bw2013",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Ultimate 2013",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 282,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.bw2013",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow Ultimate 2016",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 532,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V3",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 590,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V3 Mini HyperSpeed (Wired)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 600,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V3 Mini HyperSpeed (Wireless)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 625,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V3 Pro 2.4 Ghz Wireless",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 604,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.power",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V3 Pro Wired",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 602,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.power",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V3 TK",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 2596,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V4",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 647,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V4 75%",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 677,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V4 Low-profile Tenkeyless HyperSpeed (Wired)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 724,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V4 Low-profile Tenkeyless HyperSpeed (Wireless)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 722,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V4 Mini HyperSpeed (Wired)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 697,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V4 Mini HyperSpeed (Wireless)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 698,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V4 Pro",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 653,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V4 Tenkeyless HyperSpeed (Wired)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 727,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V4 Tenkeyless HyperSpeed (Wireless)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 725,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow V4 X",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 659,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow X Chroma",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 534,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow X Tournament Edition Chroma",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 538,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer BlackWidow X Ultimate",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 535,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade (Late 2016)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 548,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade (QHD)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 527,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 14 (2021)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 624,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 14 (2022)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 652,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 14 (2023)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 669,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 14 (2024)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 694,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 14 (2025)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 709,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 (2018)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 563,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 (2018) Base Model",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 571,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 (2018) Mercury",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 576,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 (2019) Advanced",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 570,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 (2023)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 670,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 (Mid 2019) Base Model",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 582,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 (Mid 2019) Mercury",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 581,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 Advanced (2020)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 595,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 Advanced (Early 2021)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 621,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 Advanced (Early 2022)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 650,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 Advanced (Mid 2021)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 630,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 15 Studio Edition (2019)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 589,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 16 (2023)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 671,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 16 (2025)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 710,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 16 (2026)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 736,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 17 (2022)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 651,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 17 Pro (Early 2021)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 622,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 17 Pro (Mid 2021)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 633,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 18 (2023)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 672,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 18 (2024)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 696,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 18 (2025)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 711,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade 18 (2026)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 737,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Advanced (Late 2019)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 587,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Base (Early 2020)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 597,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Base (Early 2021)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 623,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Base (Early 2022)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 634,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Late 2020 Base",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 616,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Pro (2017)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 549,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Pro (Early 2020)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 598,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Pro (Late 2016)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 528,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Pro (Late 2019)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 588,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Pro 17 (2019)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 564,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Pro FullHD (2017)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 559,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Stealth",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 517,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Stealth (2019)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 569,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Stealth (Early 2020)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 594,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Stealth (Late 2016)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 544,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Stealth (Late 2017)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 562,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Stealth (Late 2019)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 586,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Stealth (Late 2020)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 601,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Blade Stealth (Mid 2017)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 557,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Book (2020)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 618,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Charging Pad Chroma",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3878,
+  "interfaces": [
+   "razer.device.lighting.charging",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.fast_charging",
+   "razer.device.lighting.fully_charged",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Chroma Addressable RGB Controller",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3871,
+  "interfaces": [
+   "razer.device.lighting.channel",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Chroma Hardware Development Kit (HDK)",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3849,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Chroma Mug Holder",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3847,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc",
+   "razer.device.misc.mug"
+  ]
+ },
+ {
+  "name": "Razer Class for Razer Tartarus Pro",
+  "device_type": "keypad",
+  "vid": 5426,
+  "pid": 580,
+  "interfaces": [
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Class for Razer Tartarus V2",
+  "device_type": "keypad",
+  "vid": 5426,
+  "pid": 555,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.profile_led",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Cobra",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 163,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Cobra HyperSpeed",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 218,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Cobra HyperSpeed Receiver",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 219,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Cobra Pro (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 175,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Cobra Pro (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 176,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Cobra Pro accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Core",
+  "device_type": "core",
+  "vid": 5426,
+  "pid": 533,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Core X Chroma",
+  "device_type": "core",
+  "vid": 5426,
+  "pid": 3866,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Cynosa Chroma",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 554,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Cynosa Chroma Pro",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 556,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Cynosa Lite",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 575,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Cynosa V2",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 606,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder 1800",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 56,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder 2000",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 79,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder 2000",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 95,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder 2013",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 55,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder 3.5G",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 22,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder 3.5G Black",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 41,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder 3500",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 84,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder Chroma",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 67,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder Elite",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 92,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder Essential",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 110,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder Essential (2021)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 152,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder Essential (White Edition)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 113,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V2",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 132,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V2 Lite",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 161,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V2 Mini",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 140,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V2 Pro (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 124,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V2 Pro (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 125,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.power",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V2 Pro accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.power",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V2 X HyperSpeed",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 156,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V3",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 178,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V3 HyperSpeed (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 196,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V3 HyperSpeed (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 197,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V3 HyperSpeed accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V3 Pro (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 182,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V3 Pro (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 194,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V3 Pro (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 183,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V3 Pro (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 195,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V3 Pro accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V4 Pro (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 190,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V4 Pro (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 191,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathAdder V4 Pro accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathStalker Chroma",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 516,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathStalker Expert",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 514,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.bw2013",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathStalker V2",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 661,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer DeathStalker V2 Pro (Wired)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 658,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathStalker V2 Pro (Wireless)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 656,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathStalker V2 Pro TKL (Wired)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 664,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathStalker V2 Pro TKL (Wireless)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 662,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer DeathStalker/DeathStalker Essential",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 280,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.bw2013",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Diamondback Chroma",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 76,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Firefly (2013)",
+  "device_type": "mousemat",
+  "vid": 5426,
+  "pid": 3072,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Firefly Hyperflux (2018)",
+  "device_type": "mousemat",
+  "vid": 5426,
+  "pid": 104,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Firefly V2",
+  "device_type": "mousemat",
+  "vid": 5426,
+  "pid": 3076,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Firefly V2 Pro",
+  "device_type": "mousemat",
+  "vid": 5426,
+  "pid": 3080,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Goliathus (2018)",
+  "device_type": "mousemat",
+  "vid": 5426,
+  "pid": 3073,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Goliathus Chroma 3XL",
+  "device_type": "mousemat",
+  "vid": 5426,
+  "pid": 3078,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Goliathus Extended (2018)",
+  "device_type": "mousemat",
+  "vid": 5426,
+  "pid": 3074,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 551,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman Elite",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 550,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman Mini",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 599,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman Mini Analog",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 642,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman Mini JP",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 617,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman Tournament Edition",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 579,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman V2",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 620,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.misc.keyswitchoptimization"
+  ]
+ },
+ {
+  "name": "Razer Huntsman V2 Analog",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 614,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman V2 Tenkeyless",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 619,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.misc.keyswitchoptimization"
+  ]
+ },
+ {
+  "name": "Razer Huntsman V3 HE Magnetic Tenkeyless 8KHz",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 746,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman V3 Pro",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 678,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman V3 Pro 8KHz",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 719,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman V3 Pro Mini",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 688,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Huntsman V3 Pro TKL",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 679,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer HyperPolling Wireless Dongle",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 179,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Imperator 2012",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 47,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Joro",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 717,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Kraken 7.1",
+  "device_type": "headset",
+  "vid": 5426,
+  "pid": 1281,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Kraken 7.1 (Alternate)",
+  "device_type": "headset",
+  "vid": 5426,
+  "pid": 1286,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Kraken 7.1 Chroma",
+  "device_type": "headset",
+  "vid": 5426,
+  "pid": 1284,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.kraken",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Kraken 7.1 V2",
+  "device_type": "headset",
+  "vid": 5426,
+  "pid": 1296,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.kraken",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Kraken Kitty Edition",
+  "device_type": "headset",
+  "vid": 5426,
+  "pid": 3865,
+  "interfaces": [
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Kraken Kitty V2",
+  "device_type": "headset",
+  "vid": 5426,
+  "pid": 1376,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.kraken",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Kraken Tournament Edition",
+  "device_type": "headset",
+  "vid": 5426,
+  "pid": 1312,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.kraken",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Kraken Ultimate",
+  "device_type": "headset",
+  "vid": 5426,
+  "pid": 1319,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.kraken",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Lancehead (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 89,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.left",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.right",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Lancehead (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 90,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.left",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.power",
+   "razer.device.lighting.right",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Lancehead Tournament Edition",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 96,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.left",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.right",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Lancehead Wireless (Receiver)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 111,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.left",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.power",
+   "razer.device.lighting.right",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Lancehead Wireless (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 112,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.left",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.right",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Laptop Stand Chroma",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3853,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Laptop Stand Chroma V2",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3883,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Lian Li O11 Dynamic - Razer Edition",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3859,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Mamba 2012 (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 36,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Mamba 2012 (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 37,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Mamba Chroma (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 68,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.chroma",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Mamba Chroma (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 69,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.power",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Mamba Elite",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 108,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.left",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.right",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Mamba Tournament Edition",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 70,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Mamba Wireless (Receiver)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 114,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.power",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Mamba Wireless (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 115,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Mouse Bungee V3 Chroma",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3869,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Mouse Dock",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 126,
+  "interfaces": [
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Mouse Dock Pro",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Mouse Dock V2 Pro",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 241,
+  "interfaces": [
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Naga",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 21,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Naga 2012",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 46,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Naga 2014",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 64,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Naga Chroma",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 83,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Naga Epic",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 31,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Naga Epic Chroma (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 62,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Naga Epic Chroma (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 63,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Naga Hex",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 65,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Naga Hex (Red)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 54,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Naga Hex V2",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 80,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Naga Left Handed Edition 2020",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 141,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.right",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Naga Pro (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 143,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Naga Pro (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 144,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.power",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Naga Trinity",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 103,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Naga V2 HyperSpeed (Receiver)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 180,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Naga V2 Pro (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 167,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Naga V2 Pro (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 168,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.power",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Naga V2 Pro accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.power",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Naga X",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 150,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.left",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Nommo Chroma (Speakers)",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 1303,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Nommo Pro (Speakers)",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 1304,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Nostromo",
+  "device_type": "keypad",
+  "vid": 5426,
+  "pid": 273,
+  "interfaces": [
+   "razer.device.lighting.profile_led",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Orbweaver",
+  "device_type": "keypad",
+  "vid": 5426,
+  "pid": 275,
+  "interfaces": [
+   "razer.device.lighting.bw2013",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.profile_led",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Orbweaver Chroma",
+  "device_type": "keypad",
+  "vid": 5426,
+  "pid": 519,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.profile_led",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Ornata",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 543,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Ornata Chroma",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 542,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Ornata V2",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 605,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Ornata V3",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 673,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Ornata V3 (Alternate)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 655,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Ornata V3 Tenkeyless",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 675,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Ornata V3 X",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 660,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Ornata V3 X (Alternate)",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 674,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Orochi (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 72,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.backlight",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Orochi 2011",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 19,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Orochi 2013",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 57,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Orochi V2 (2026) (Receiver)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 224,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Orochi V2 (Bluetooth)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 149,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Orochi V2 (Receiver)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 148,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Ouroboros",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 50,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Pro Click (Receiver)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 119,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Pro Click (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 128,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Pro Click Mini (Receiver)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 154,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Pro Click V2 (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 208,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Pro Click V2 (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 209,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Pro Click V2 Vertical Edition (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 199,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Pro Click V2 Vertical Edition (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 200,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Pro Click V2 accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Raptor 27",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3858,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Raptor 27 (165Hz)",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3880,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Reclusa X Mini 65%",
+  "device_type": "keyboard",
+  "vid": 5426,
+  "pid": 739,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Strider Chroma",
+  "device_type": "mousemat",
+  "vid": 5426,
+  "pid": 3077,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Taipan",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 52,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.scroll",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Tartarus",
+  "device_type": "keypad",
+  "vid": 5426,
+  "pid": 513,
+  "interfaces": [
+   "razer.device.lighting.bw2013",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.profile_led",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Tartarus Chroma",
+  "device_type": "keypad",
+  "vid": 5426,
+  "pid": 520,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.profile_led",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Thunderbolt 4 Dock Chroma",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3873,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Tomahawk ATX",
+  "device_type": "accessory",
+  "vid": 5426,
+  "pid": 3863,
+  "interfaces": [
+   "razer.device.lighting.chroma",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Viper",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 120,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Viper 8KHz",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 145,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Viper Mini",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 138,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.misc"
+  ]
+ },
+ {
+  "name": "Razer Viper Mini SE (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 158,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper Mini SE (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 159,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper Mini SE accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper Ultimate (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 122,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper Ultimate (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 123,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.power",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper Ultimate accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.power",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper V2 Pro (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 165,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper V2 Pro (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 166,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper V2 Pro accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper V3 HyperSpeed",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 184,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper V3 Pro (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 192,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper V3 Pro (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 193,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper V3 Pro SE (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 222,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper V3 Pro SE (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 223,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper V3 Pro accessed via the Mouse Dock Pro",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 164,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper V4 Pro (Wired)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 229,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "Razer Viper V4 Pro (Wireless)",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 230,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ },
+ {
+  "name": "RazerBasiliskUltimateReceiver",
+  "device_type": "mouse",
+  "vid": 5426,
+  "pid": 136,
+  "interfaces": [
+   "razer.device.dpi",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.left",
+   "razer.device.lighting.logo",
+   "razer.device.lighting.power",
+   "razer.device.lighting.right",
+   "razer.device.lighting.scroll",
+   "razer.device.misc",
+   "razer.device.power"
+  ]
+ }
+]
