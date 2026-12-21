@@ -40,12 +40,49 @@ encryption, or modify source import files.
 | Leviathan V2 X (speaker) | `1532:054a` | PipeWire/PulseAudio, OpenRGB | Volume, mute, lighting (static, breathing, spectrum, wave, off, brightness), keep-awake tone | Yes |
 | Kiyo Pro (webcam) | `1532:0e05` | V4L2 through CameraCtrls | Standard image controls, HDR, field of view, autofocus mode | Standard controls yes; HDR, field of view and autofocus mode cannot be read back, so they are unconfirmed |
 
-Any other Razer device that your OpenRazer daemon lists appears automatically, with
-whichever lighting, brightness, DPI, polling-rate and battery controls the daemon
-advertises for it. That path is covered by tests with simulated devices (including
-a mouse mat), but only the devices in the table have been tried on real hardware.
-Razer devices that OpenRazer does not support, and are not in the table, are not
-shown.
+Every other device your OpenRazer daemon lists appears too, with the app kind and
+tabs shown below and only the controls the daemon advertises for it. That is
+checked in simulation only; apart from the five devices above, nothing has been
+tried on real hardware.
+
+### Coverage by device family
+
+Counts are OpenRazer 3.12.1 device definitions (298 in total). Tabs are the
+per-device tabs the app offers; **Info** is always present.
+
+| Family | OpenRazer devices | App kind | Tabs offered | Per-key lighting | Hardware-tested |
+|---|---|---|---|---|---|
+| Keyboards | 70 | keyboard | Customize, Info on all; Lighting on 63; Power on 15 | BlackWidow V4 Pro layout only; the rest get zone and effect lighting | BlackWidow V4 Pro; the rest simulation only |
+| Laptops (Razer Blade, Razer Book) | 49 | keyboard | Customize, Lighting, Info | No; zone and effect lighting | Simulation only |
+| Mice | 134 | mouse | Customize and Info on all; Performance on 133; Lighting on 64; Power on 85 | No | Naga V2 Pro; the rest simulation only |
+| Keypads | 7 | keypad | Customize, Info on all; Lighting on 6 | No; zone and effect lighting | Simulation only |
+| Headsets | 8 | headset | Lighting, Info | No | Simulation only |
+| Mouse mats | 8 | mousemat | Lighting, Info | No | Simulation only |
+| Accessories | 19 | accessory (12) or dock (7) | Lighting, Info | No | Mouse Dock Pro; the rest simulation only |
+| Core/other | 3 | dock (1) or generic (2) | Info; Lighting on 2 | No | Simulation only |
+
+The Leviathan V2 X and Kiyo Pro are not OpenRazer devices; they have their own
+pages (see below) and are not counted here.
+
+### How coverage was checked
+
+All 298 device definitions in OpenRazer 3.12.1 were run through the app's device
+classification and tab logic in a regression test
+(`tests/test_device_coverage.py`; the fixture is regenerated with
+`scripts/dump_openrazer_devices.py`). This proves that the right tabs appear for
+each model's advertised interfaces. It does not prove that each device works.
+
+### Not supported
+
+- Lighting interfaces that are still ignored: Kraken (5 devices), charging pad
+  (`charging`, `fast_charging`, `fully_charged`: 1 device), `profile_led` (6),
+  `bw2013` (9) and the separate lighting `power` interface (14), plus the
+  `channel` lighting interface (1), `scroll` and `mug`. Naga models whose
+  backlight can only be switched on or off (3 devices) get no Lighting tab.
+- Razer devices OpenRazer does not support.
+- Remapping needs input nodes your user can read; see Security and permissions
+  below.
+- Kiyo Pro controls are limited to those the CameraCtrls helper exposes.
 
 The Mouse Dock Pro, and the Naga docked on it, need an OpenRazer build with dock
 support. When this was written that was the open upstream pull request
