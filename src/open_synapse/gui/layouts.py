@@ -280,29 +280,46 @@ def split_extras(extras: Sequence[str], *, buttons_only: bool = False) -> tuple[
 
 _KEYPAD_COLUMNS = 5
 _KEYPAD_MAX_KEYS = 30
-_KEYPAD_ORDER: tuple[str, ...] = (
-    *(f"KEY_{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
-    *(f"KEY_{digit}" for digit in "1234567890"),
-    *(f"KEY_F{number}" for number in range(1, 25)),
-    "KEY_UP",
-    "KEY_DOWN",
-    "KEY_LEFT",
-    "KEY_RIGHT",
-    "KEY_TAB",
-    "KEY_CAPSLOCK",
-    "KEY_SPACE",
-    "KEY_ESC",
-    "KEY_BACKSPACE",
-    "KEY_ENTER",
+_KEYPAD_CORE: tuple[str, ...] = (
+    # What Tartarus/Orbweaver-style keypads physically carry, row by row.
+    *(f"KEY_{digit}" for digit in "12345"),
+    "KEY_TAB", "KEY_Q", "KEY_W", "KEY_E", "KEY_R",
+    "KEY_CAPSLOCK", "KEY_A", "KEY_S", "KEY_D", "KEY_F",
+    "KEY_LEFTSHIFT", "KEY_Z", "KEY_X", "KEY_C",
+    "KEY_SPACE", "KEY_LEFTALT",
+    "KEY_UP", "KEY_LEFT", "KEY_DOWN", "KEY_RIGHT",
 )
+_KEYPAD_ORDER: tuple[str, ...] = tuple(
+    dict.fromkeys(
+        (
+            *_KEYPAD_CORE,
+            *(f"KEY_{letter}" for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
+            *(f"KEY_{digit}" for digit in "67890"),
+            *(f"KEY_F{number}" for number in range(1, 25)),
+            "KEY_ESC",
+            "KEY_BACKSPACE",
+            "KEY_ENTER",
+        )
+    )
+)
+_KEYPAD_LABELS: dict[str, str] = {
+    "KEY_LEFTSHIFT": "SHIFT",
+    "KEY_LEFTALT": "ALT",
+    "KEY_UP": "ARROW UP",
+    "KEY_DOWN": "ARROW DOWN",
+    "KEY_LEFT": "ARROW LEFT",
+    "KEY_RIGHT": "ARROW RIGHT",
+}
 
 
 def keypad_layout(triggers: Sequence[str]) -> tuple[tuple[KeySpec, ...], tuple[str, ...]]:
     """Grid of the remappable keys of a keypad, plus the remaining extras.
 
     A keypad's input node advertises its whole key bitmap, so only a curated
-    set (letters, digits, F-keys, arrows, a few editing keys and buttons) is
-    drawn, at most 30 keys in five columns.  Modifier keys and everything else
+    set is drawn, at most 30 keys in five columns: the keys keypads carry first
+    (1-5, Tab, QWER, Caps, ASDF, Shift, ZXC, Space, Alt, arrows), then the rest
+    of the letters, digits and F-keys, then buttons.  Left Shift and Left Alt
+    are drawn because keypads have them; other modifiers and everything else
     stay available as extras.
     """
 
@@ -311,7 +328,7 @@ def keypad_layout(triggers: Sequence[str]) -> tuple[tuple[KeySpec, ...], tuple[s
     shown += [code for code in dict.fromkeys(triggers) if code.startswith("BTN_")]
     shown = shown[:_KEYPAD_MAX_KEYS]
     keys = tuple(
-        KeySpec(code.split("_", 1)[1], code, float(index % _KEYPAD_COLUMNS), float(index // _KEYPAD_COLUMNS))
+        KeySpec(_KEYPAD_LABELS.get(code) or code.split("_", 1)[1], code, float(index % _KEYPAD_COLUMNS), float(index // _KEYPAD_COLUMNS))
         for index, code in enumerate(shown)
     )
     taken = set(shown)

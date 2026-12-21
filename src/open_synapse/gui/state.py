@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 import os
@@ -289,6 +290,15 @@ _OPENRAZER_TYPE_KINDS = {
 # OpenRazer files docks, speakers and webcams under "accessory"; their names
 # say what they really are, so those hints still win for that type.
 _ACCESSORY_HINT_KINDS = frozenset({KIND_SPEAKER, KIND_WEBCAM, KIND_DOCK})
+
+
+_LAPTOP_NAME = re.compile(r"razer (blade|book)\b", re.IGNORECASE)
+
+
+def is_laptop(device_name: str) -> bool:
+    """Whether a model name is a Razer laptop; OpenRazer reports no laptop flag."""
+
+    return _LAPTOP_NAME.match(device_name.strip()) is not None
 
 
 def device_kind(device: Mapping[str, object], capabilities: Sequence[str] = ()) -> str:

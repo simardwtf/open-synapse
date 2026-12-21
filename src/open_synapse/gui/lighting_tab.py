@@ -28,7 +28,7 @@ from .lighting_model import (
     speed_maximum,
     speed_to_slider,
 )
-from .state import KIND_KEYBOARD, DevicePageState
+from .state import KIND_KEYBOARD, DevicePageState, is_laptop
 from .views import MODE_LIGHTING, MODE_PREVIEW, KeyboardView
 from .widgets import (
     ColorSwatch,
@@ -225,7 +225,12 @@ class LightingTab(QWidget):
             if item.widget() is not None and item.widget() is not self._loading:
                 item.widget().deleteLater()
         top = hbox(spacing=16)
-        has_advanced = info.per_key and info.matrix is not None and self._state.kind == KIND_KEYBOARD
+        has_advanced = (
+            info.per_key
+            and info.matrix is not None
+            and self._state.kind == KIND_KEYBOARD
+            and not is_laptop(self._state.name)
+        )
         if has_advanced:
             self._mode_switch = Segmented((("quick", "Quick effects"), ("advanced", "Advanced")), self)
             self._mode_switch.setObjectName("lightingMode")

@@ -37,6 +37,23 @@ class DeviceTypeKindTests(unittest.TestCase):
             device["device_type"] = device_type
         return device_kind(device, ())
 
+    def test_is_laptop_matches_blade_and_book_names_only(self) -> None:
+        from open_synapse.gui.state import is_laptop
+
+        for name, expected in (
+            ("Razer Blade 15 (2018)", True),
+            ("Razer Book (2020)", True),
+            ("Razer Blade Stealth (Late 2016)", True),
+            ("razer blade pro", True),
+            ("Razer BlackWidow V4 Pro", False),
+            ("Razer Bladeless Mouse", False),
+            ("Razer Bookworm", False),
+            ("Razer Huntsman Blade Edition", False),
+            ("", False),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(is_laptop(name), expected)
+
     def test_device_type_is_normalised_and_wins_over_unhinted_name(self) -> None:
         self.assertEqual(self._kind("Razer Blade 15", " Keyboard "), "keyboard")
         self.assertEqual(self._kind("Razer Tartarus", "keypad"), "keypad")
@@ -103,12 +120,46 @@ class KeyboardLayoutTests(unittest.TestCase):
         self.assertEqual([key.code for key in keys], [key.code for key in keypad_layout(codes)[0]])
         self.assertEqual(keys[0].label, "1")
 
+    def test_keypad_arrows_do_not_share_labels_with_mouse_buttons(self) -> None:
+        keys, _extras = keypad_layout(["KEY_LEFT", "BTN_LEFT", "KEY_RIGHT", "BTN_RIGHT", "KEY_UP"])
+        labels = [key.label for key in keys]
+        self.assertEqual(len(labels), len(set(labels)))
+        self.assertIn("ARROW LEFT", labels)
+
+    def test_keypad_with_a_full_key_bitmap_draws_the_keys_keypads_carry(self) -> None:
+        try:
+            from evdev import ecodes
+
+            names = sorted(
+                {name for name, code in ecodes.ecodes.items() if name.startswith("KEY_") and 1 <= code <= 248}
+            )
+        except ImportError:
+            names = (
+                [f"KEY_{c}" for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"]
+                + [f"KEY_F{n}" for n in range(1, 25)]
+                + ["KEY_ESC", "KEY_TAB", "KEY_CAPSLOCK", "KEY_SPACE", "KEY_ENTER", "KEY_BACKSPACE",
+                   "KEY_LEFTSHIFT", "KEY_RIGHTSHIFT", "KEY_LEFTALT", "KEY_RIGHTALT", "KEY_LEFTCTRL",
+                   "KEY_UP", "KEY_DOWN", "KEY_LEFT", "KEY_RIGHT", "KEY_HOME", "KEY_END", "KEY_INSERT"]
+                + [f"KEY_KP{n}" for n in range(10)]
+            )
+        self.assertGreater(len(names), 100)
+        keys, extras = keypad_layout(names + ["BTN_LEFT", "BTN_RIGHT"])
+        self.assertEqual(
+            [key.code for key in keys],
+            ["KEY_1", "KEY_2", "KEY_3", "KEY_4", "KEY_5", "KEY_TAB", "KEY_Q", "KEY_W", "KEY_E", "KEY_R",
+             "KEY_CAPSLOCK", "KEY_A", "KEY_S", "KEY_D", "KEY_F", "KEY_LEFTSHIFT", "KEY_Z", "KEY_X", "KEY_C",
+             "KEY_SPACE", "KEY_LEFTALT", "KEY_UP", "KEY_LEFT", "KEY_DOWN", "KEY_RIGHT",
+             "KEY_B", "KEY_G", "KEY_H", "KEY_I", "KEY_J"],
+        )
+        self.assertIn("KEY_RIGHTSHIFT", extras)
+        self.assertNotIn("KEY_TAB", extras)
+
     def test_keypad_layout_small_modifiers_and_empty(self) -> None:
         keys, _extras = keypad_layout(["KEY_A", "BTN_LEFT", "KEY_TAB"])
-        self.assertEqual([key.label for key in keys], ["A", "TAB", "LEFT"])
+        self.assertEqual([key.label for key in keys], ["TAB", "A", "LEFT"])
         keys, extras = keypad_layout(["KEY_A", "KEY_LEFTSHIFT", "KEY_RIGHTMETA", "KEY_KATAKANA"])
-        self.assertEqual([key.code for key in keys], ["KEY_A"])
-        self.assertEqual(extras, ("KEY_LEFTSHIFT", "KEY_RIGHTMETA", "KEY_KATAKANA"))
+        self.assertEqual([key.code for key in keys], ["KEY_A", "KEY_LEFTSHIFT"])
+        self.assertEqual(extras, ("KEY_RIGHTMETA", "KEY_KATAKANA"))
         self.assertEqual(keypad_layout([]), ((), ()))
         wide, rest = keypad_layout([f"KEY_F{n}" for n in range(1, 25)] + list("KEY_" + c for c in "ABCDEFGH"))
         self.assertEqual(len(wide), 30)

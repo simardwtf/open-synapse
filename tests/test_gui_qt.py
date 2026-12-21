@@ -173,14 +173,15 @@ class CustomizeTests(_WindowTest):
         return client, path
 
     def test_keypad_key_click_opens_assignment_panel(self) -> None:
-        client, path = self.keypad_client(["KEY_1", "KEY_2", "KEY_LEFTSHIFT", "KEY_TAB"])
+        client, path = self.keypad_client(["KEY_1", "KEY_2", "KEY_LEFTSHIFT", "KEY_RIGHTSHIFT", "KEY_TAB"])
         window = self.open(client)
         self.wait_for(lambda: window.ctx.profile_state is not None and window.ctx.input_devices)
         tab = self.device_tab(window, path, "CUSTOMIZE")
         self.wait_for(lambda: tab.findChild(QComboBox, "assignmentType") is not None)
         rect = tab.view.key_rect("KEY_2")
         self.assertIsNotNone(rect)
-        self.assertIsNone(tab.view.key_rect("KEY_LEFTSHIFT"))
+        self.assertIsNotNone(tab.view.key_rect("KEY_LEFTSHIFT"))  # keypads have a Shift key
+        self.assertIsNone(tab.view.key_rect("KEY_RIGHTSHIFT"))
         QTest.mouseClick(tab.view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, rect.center().toPoint())
         self.assertTrue(tab.panel.isVisible())
         self.assertEqual(tab.panel.trigger, "1532:022b/KEY_2")
@@ -338,6 +339,17 @@ class LightingTests(_WindowTest):
                 ],
             },
         )
+
+    def test_laptop_keyboard_has_no_per_key_editor(self) -> None:
+        client = FakeClient()
+        client._devices[0].update({"name": "Razer Blade 15 (2018)", "device_type": "keyboard"})
+        tab = self.lighting(client)
+        self.assertFalse(hasattr(tab, "_mode_switch"))
+        self.assertIsNone(tab._editor if hasattr(tab, "_editor") else None)
+
+    def test_desktop_keyboard_keeps_per_key_editor(self) -> None:
+        tab = self.lighting(FakeClient())
+        self.assertTrue(hasattr(tab, "_mode_switch"))
 
     def test_mouse_has_no_per_key_editor(self) -> None:
         tab = self.lighting(FakeClient(), MOUSE_PATH)
