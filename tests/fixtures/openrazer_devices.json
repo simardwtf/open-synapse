@@ -207,16 +207,6 @@
   }
  },
  {
-  "name": "Razer Base class for mice accessed via the Razer Mouse Dock Pro",
-  "device_type": null,
-  "vid": 5426,
-  "pid": 164,
-  "interfaces": [
-   "razer.device.misc"
-  ],
-  "zone_methods": {}
- },
- {
   "name": "Razer Basilisk",
   "device_type": "mouse",
   "vid": 5426,
@@ -3689,86 +3679,6 @@
     "setSpectrum",
     "setStatic",
     "setWave"
-   ]
-  }
- },
- {
-  "name": "Razer Class for Razer Tartarus Pro",
-  "device_type": "keypad",
-  "vid": 5426,
-  "pid": 580,
-  "interfaces": [
-   "razer.device.lighting.brightness",
-   "razer.device.lighting.chroma",
-   "razer.device.lighting.custom",
-   "razer.device.misc"
-  ],
-  "zone_methods": {
-   "brightness": [
-    "getBrightness",
-    "setBrightness"
-   ],
-   "chroma": [
-    "setBreathDual",
-    "setBreathRandom",
-    "setBreathSingle",
-    "setCustom",
-    "setKeyRow",
-    "setNone",
-    "setReactive",
-    "setSpectrum",
-    "setStarlightDual",
-    "setStarlightRandom",
-    "setStarlightSingle",
-    "setStatic",
-    "setWave"
-   ],
-   "custom": [
-    "setRipple",
-    "setRippleRandomColour"
-   ]
-  }
- },
- {
-  "name": "Razer Class for Razer Tartarus V2",
-  "device_type": "keypad",
-  "vid": 5426,
-  "pid": 555,
-  "interfaces": [
-   "razer.device.led.gamemode",
-   "razer.device.led.macromode",
-   "razer.device.lighting.chroma",
-   "razer.device.lighting.custom",
-   "razer.device.lighting.profile_led",
-   "razer.device.misc"
-  ],
-  "zone_methods": {
-   "chroma": [
-    "setBreathDual",
-    "setBreathRandom",
-    "setBreathSingle",
-    "setCustom",
-    "setKeyRow",
-    "setNone",
-    "setReactive",
-    "setSpectrum",
-    "setStarlightDual",
-    "setStarlightRandom",
-    "setStarlightSingle",
-    "setStatic",
-    "setWave"
-   ],
-   "custom": [
-    "setRipple",
-    "setRippleRandomColour"
-   ],
-   "profile_led": [
-    "getBlueLED",
-    "getGreenLED",
-    "getRedLED",
-    "setBlueLED",
-    "setGreenLED",
-    "setRedLED"
    ]
   }
  },
@@ -8262,6 +8172,86 @@
     "setNone",
     "setSpectrum",
     "setStatic"
+   ],
+   "profile_led": [
+    "getBlueLED",
+    "getGreenLED",
+    "getRedLED",
+    "setBlueLED",
+    "setGreenLED",
+    "setRedLED"
+   ]
+  }
+ },
+ {
+  "name": "Razer Tartarus Pro",
+  "device_type": "keypad",
+  "vid": 5426,
+  "pid": 580,
+  "interfaces": [
+   "razer.device.lighting.brightness",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.misc"
+  ],
+  "zone_methods": {
+   "brightness": [
+    "getBrightness",
+    "setBrightness"
+   ],
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
+   ]
+  }
+ },
+ {
+  "name": "Razer Tartarus V2",
+  "device_type": "keypad",
+  "vid": 5426,
+  "pid": 555,
+  "interfaces": [
+   "razer.device.led.gamemode",
+   "razer.device.led.macromode",
+   "razer.device.lighting.chroma",
+   "razer.device.lighting.custom",
+   "razer.device.lighting.profile_led",
+   "razer.device.misc"
+  ],
+  "zone_methods": {
+   "chroma": [
+    "setBreathDual",
+    "setBreathRandom",
+    "setBreathSingle",
+    "setCustom",
+    "setKeyRow",
+    "setNone",
+    "setReactive",
+    "setSpectrum",
+    "setStarlightDual",
+    "setStarlightRandom",
+    "setStarlightSingle",
+    "setStatic",
+    "setWave"
+   ],
+   "custom": [
+    "setRipple",
+    "setRippleRandomColour"
    ],
    "profile_led": [
     "getBlueLED",

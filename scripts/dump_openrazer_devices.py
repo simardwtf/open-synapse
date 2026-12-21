@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Dump every device class of the installed OpenRazer daemon as a JSON snapshot.
 
+The snapshot reflects OpenRazer 3.12.1 plus the unmerged Mouse Dock Pro support
+(openrazer#2817), as installed on the author's machine. Abstract base classes
+(no device type) are skipped.
+
 Run with the Python that can import ``openrazer_daemon`` (the distro package
 path is added if present). Output holds model names, device type, USB ids and
 the ``razer.device.*`` interfaces; it never contains serial numbers.
@@ -42,7 +46,7 @@ def device_classes(hardware):
 def device_name(cls) -> str:
     lines = (cls.__doc__ or "").strip().splitlines()
     doc = lines[0] if lines else cls.__name__
-    doc = re.sub(r"^Class for the ", "", doc)
+    doc = re.sub(r"^Class for (the )?", "", doc)
     doc = re.sub(r"\.$", "", doc)
     return doc if doc.lower().startswith("razer") else "Razer " + doc
 
@@ -83,6 +87,8 @@ def build() -> list[dict[str, object]]:
     hardware, methods = _load()
     entries = []
     for cls in device_classes(hardware):
+        if device_type(cls) is None:
+            continue
         entry = {
             "name": device_name(cls),
             "device_type": device_type(cls),

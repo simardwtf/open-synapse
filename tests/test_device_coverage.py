@@ -16,13 +16,22 @@ DEVICES = json.loads(FIXTURE.read_text(encoding="utf-8"))
 
 
 
+def _entry(name: str, pid: int | None = None) -> dict:
+    """The one fixture entry with this name (and pid, for names shared by several models)."""
+
+    found = [e for e in DEVICES if e["name"] == name and pid in (None, e["pid"])]
+    if len(found) != 1:
+        raise LookupError(f"{name!r} pid={pid}: {len(found)} fixture entries")
+    return found[0]
+
+
 def _is_laptop(entry: dict) -> bool:
     name = entry["name"].lower()
     return entry["device_type"] == "keyboard" and ("blade" in name or "book" in name)
 
 
 # Models whose name carries no usable hint; only the OpenRazer device type
-# classifies them (Task 2 passes it through the snapshot).
+# classifies them (the snapshot carries it through).
 NAME_HINT_OUTLIERS = {
     "Razer Abyssus",
     "Razer Pro Click V2 accessed via the Mouse Dock Pro",
@@ -97,13 +106,17 @@ class DeviceCoverageTests(unittest.TestCase):
         return [e for e in DEVICES if e["device_type"] in types]
 
     def test_fixture_is_complete_and_serial_free(self) -> None:
-        self.assertEqual(len(DEVICES), 298)
+        self.assertEqual(len(DEVICES), 297)
+        keys = [(e["name"], e["pid"]) for e in DEVICES]
+        self.assertEqual(len(keys), len(set(keys)))
+        for entry in DEVICES:
+            self.assertNotRegex(entry["name"], r"Class for|Base class")
+            self.assertIsNotNone(entry["device_type"])
         for entry in DEVICES:
             self.assertLessEqual(
                 {"name", "device_type", "vid", "pid", "interfaces"}, set(entry)
             )
             self.assertLessEqual(set(entry), {"name", "device_type", "vid", "pid", "interfaces", "zone_methods"})
-            self.assertNotIn("serial", entry)
 
     def test_every_device_has_info_tab(self) -> None:
         for entry in DEVICES:
@@ -130,7 +143,7 @@ class DeviceCoverageTests(unittest.TestCase):
 
     def test_toggle_only_zones_do_not_get_a_tab(self) -> None:
         for name in ("Razer Naga", "Razer Naga 2012", "Razer Naga 2014", "Razer DeathAdder 3.5G"):
-            entry = next(e for e in DEVICES if e["name"] == name)
+            entry = _entry(name)
             with self.subTest(device=name):
                 self.assertNotIn(TAB_LIGHTING, _tabs(entry))
 
@@ -149,7 +162,7 @@ class DeviceCoverageTests(unittest.TestCase):
             "Razer Naga Chroma": (full, "Logo", ["Scroll", "Backlight"]),
             "Razer Abyssus V2": (
                 ("static", "spectrum", "breathing_single", "none"), "Logo", ["Scroll"]),
-            # Owned devices: identical to the pre-change derive_capabilities (24a2cbc).
+            # Hardware-tested devices: their effects and zones must not drift.
             "Razer BlackWidow V4 Pro": (
                 ("static", "spectrum", "wave", "breathing_single", "breathing_dual",
                  "breathing_random", "reactive", "starlight_single", "starlight_dual",
@@ -160,7 +173,7 @@ class DeviceCoverageTests(unittest.TestCase):
                  "breathing_random", "none"), "", []),
         }
         for name, (effects, primary, zones) in pinned.items():
-            entry = next(e for e in DEVICES if e["name"] == name)
+            entry = _entry(name)
             with self.subTest(device=name):
                 derived = derive_capabilities(_methods(entry), _matrix(entry))
                 self.assertEqual(derived.effects, effects)
@@ -168,7 +181,7 @@ class DeviceCoverageTests(unittest.TestCase):
                 self.assertEqual([z.zone for z in derived.zones], zones)
 
     def test_blade_15_2018_is_keyboard(self) -> None:
-        entry = next(e for e in DEVICES if e["name"] == "Razer Blade 15 (2018)")
+        entry = _entry("Razer Blade 15 (2018)")
         self.assertEqual(_kind(entry), "keyboard")
 
     def test_desktop_keyboards_are_keyboards(self) -> None:
