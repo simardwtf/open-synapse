@@ -54,7 +54,7 @@ per-device tabs the app offers; **Info** is always present.
 |---|---|---|---|---|---|
 | Keyboards | 70 | keyboard | Customize, Info on all; Lighting on 63; Power on 15 | BlackWidow V4 Pro layout only; the rest get zone and effect lighting | BlackWidow V4 Pro; the rest simulation only |
 | Laptops (Razer Blade, Razer Book) | 49 | keyboard | Customize, Lighting, Info | No; zone and effect lighting | Simulation only |
-| Mice | 134 | mouse | Customize and Info on all; Performance on 133; Lighting on 64; Power on 85 | No | Naga V2 Pro; the rest simulation only |
+| Mice | 134 | mouse | Customize and Info on all; Performance on 133; Lighting on 79; Power on 85 | No | Naga V2 Pro; the rest simulation only |
 | Keypads | 7 | keypad | Customize, Info on all; Lighting on 6 | No; zone and effect lighting | Simulation only |
 | Headsets | 8 | headset | Lighting, Info | No | Simulation only |
 | Mouse mats | 8 | mousemat | Lighting, Info | No | Simulation only |
@@ -70,15 +70,20 @@ All 298 device definitions in OpenRazer 3.12.1 were run through the app's device
 classification and tab logic in a regression test
 (`tests/test_device_coverage.py`; the fixture is regenerated with
 `scripts/dump_openrazer_devices.py`). This proves that the right tabs appear for
-each model's advertised interfaces. It does not prove that each device works.
+each model's advertised interfaces. Lighting zone support is verified against the
+real D-Bus method sets of all 298 devices (argument shapes match OpenRazer's
+definitions), still not against hardware. None of this proves that each device works.
 
 ### Not supported
 
 - Lighting interfaces that are still ignored: Kraken (5 devices), charging pad
-  (`charging`, `fast_charging`, `fully_charged`: 1 device), `profile_led` (6),
-  `bw2013` (9) and the separate lighting `power` interface (14), plus the
-  `channel` lighting interface (1), `scroll` and `mug`. Naga models whose
-  backlight can only be switched on or off (3 devices) get no Lighting tab.
+  (`charging`, `fast_charging`, `fully_charged`: 1 device each, the same device),
+  `profile_led` (6), `bw2013` (9), the separate lighting `power` interface (14),
+  `channel` (1) and the mug holder (`mug`, 1).
+- Devices whose lighting zones only switch on or off (17 older
+  Abyssus, DeathAdder, Imperator, Naga, Orochi, Ouroboros and Taipan models). They
+  get no Lighting tab, because the app only offers lighting that can set a colour
+  or effect.
 - Razer devices OpenRazer does not support.
 - Remapping needs input nodes your user can read; see Security and permissions
   below.
