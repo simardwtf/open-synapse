@@ -21,7 +21,7 @@ and report unsupported data rather than guessing.
 
 ## Format conclusion
 
-The useful source on this Windows installation is the RazerAppEngine IndexedDB
+The useful source in a Windows installation is the RazerAppEngine IndexedDB
 LevelDB. It is a known browser storage container, not an encrypted Synapse
 export. Its records contain recoverable macro structure, but the complete
 profile model has not yet been mapped. The importer must expose every

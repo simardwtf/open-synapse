@@ -2,7 +2,7 @@
 """Dump every device class of the installed OpenRazer daemon as a JSON snapshot.
 
 The snapshot reflects OpenRazer 3.12.1 plus the unmerged Mouse Dock Pro support
-(openrazer#2817), as installed on the author's machine. Abstract base classes
+(openrazer#2817). Abstract base classes
 (no device type) are skipped.
 
 Run with the Python that can import ``openrazer_daemon`` (the distro package

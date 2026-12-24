@@ -65,7 +65,7 @@ class DeviceTypeKindTests(unittest.TestCase):
         self.assertEqual(self._kind("Razer Naga V2 Pro", "gizmo"), "mouse")
         self.assertEqual(self._kind("Razer Naga V2 Pro", "  "), "mouse")
 
-    def test_owned_devices_keep_their_kind_with_openrazer_types(self) -> None:
+    def test_hardware_tested_devices_keep_their_kind_with_openrazer_types(self) -> None:
         cases = {
             "Razer BlackWidow V4 Pro": ("keyboard", "keyboard"),
             "Razer Naga V2 Pro (Docked)": ("mouse", "mouse"),

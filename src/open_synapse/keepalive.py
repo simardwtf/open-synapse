@@ -1,6 +1,6 @@
 """Keep the Razer Leviathan V2 X awake with an inaudible tone.
 
-The speaker powers itself off when idle: on the author's PC it dropped off USB
+The speaker powers itself off when idle: in testing it dropped off USB
 46 minutes after each reappearance, whatever its lighting did. A continuous 20 Hz
 sine at about -54 dBFS gives it a live stream instead of digital silence and
 keeps it on much longer, but not indefinitely: in one run it stayed on for 2 h

@@ -26,7 +26,7 @@ BY_ID0 = "/dev/v4l/by-id/usb-Razer_Inc_Razer_Kiyo_Pro-video-index0"
 BY_ID1 = "/dev/v4l/by-id/usb-Razer_Inc_Razer_Kiyo_Pro-video-index1"
 
 UDEV_CAPTURE = """\
-DEVPATH=/devices/pci0000:00/0000:00:01.2/0000:22:00.0/usb1/1-4/1-4:1.0/video4linux/video0
+DEVPATH=/devices/pci0000:00/0000:00:00.0/usb1/1-1/1-1:1.0/video4linux/video0
 DEVNAME=/dev/video0
 ID_V4L_VERSION=2
 ID_V4L_PRODUCT=Razer Kiyo Pro
@@ -34,7 +34,7 @@ ID_V4L_CAPABILITIES=:capture:
 ID_MODEL_ID=0e05
 ID_VENDOR_ID=1532
 USEC_INITIALIZED=1000
-DEVLINKS=/dev/v4l/by-id/usb-Razer_Inc_Razer_Kiyo_Pro-video-index0 /dev/v4l/by-path/pci-0000:22:00.0-usb-0:4:1.0-video-index0
+DEVLINKS=/dev/v4l/by-id/usb-Razer_Inc_Razer_Kiyo_Pro-video-index0 /dev/v4l/by-path/pci-0000:00:00.0-usb-0:1:1.0-video-index0
 """
 UDEV_META = (
     UDEV_CAPTURE.replace("/dev/video0", "/dev/video1")

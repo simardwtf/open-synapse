@@ -8,7 +8,7 @@ import unittest
 from open_synapse.audio import AudioAmbiguousError, AudioError, AudioState, LeviathanAudio
 
 LEV = "alsa_output.usb-Razer_Razer_Leviathan_V2_X_000000000000000-01.analog-stereo"
-DEFAULT = "alsa_output.usb-SteelSeries_Arctis_Nova_Pro_Wireless-00.analog-stereo"
+DEFAULT = "alsa_output.usb-Example_Headset-00.analog-stereo"
 
 
 def _sink(index, name, vid, pid, percent=40, mute=False):
@@ -30,8 +30,8 @@ def _sink(index, name, vid, pid, percent=40, mute=False):
 
 def _world():
     return [
-        _sink(62, "alsa_output.pci-0000_2b_00.1.hdmi-stereo", "0x10de", "0x22bc"),
-        _sink(65, DEFAULT, "0x1038", "0x12e5", 35),
+        _sink(62, "alsa_output.pci-0000_00_00.1.hdmi-stereo", "0x1111", "0x0001"),
+        _sink(65, DEFAULT, "0x2222", "0x0002", 35),
         _sink(1992, LEV, "0x1532", "0x054a", 45),
     ]
 

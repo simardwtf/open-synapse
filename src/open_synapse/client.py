@@ -8,7 +8,7 @@ the running daemon does not export are reported through :attr:`available` so
 the GUI can show a "backend not available" state instead of failing.
 
 ``FakeClient`` implements the same API in memory with realistic data for the
-user's three devices.  Tests and the ``OPEN_SYNAPSE_DEMO=1`` preview use it.
+three demo devices.  Tests and the ``OPEN_SYNAPSE_DEMO=1`` preview use it.
 """
 
 from __future__ import annotations

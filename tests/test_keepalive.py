@@ -21,14 +21,14 @@ def _listing(*sinks: dict[str, object]) -> str:
 class FindSinkTests(unittest.TestCase):
     def test_picks_the_leviathan_by_usb_identity(self) -> None:
         text = _listing(
-            _sink("alsa_output.pci-hdmi", "0x10de", "0x22bc"),
+            _sink("alsa_output.pci-hdmi", "0x1111", "0x0001"),
             _sink(LEV),
-            _sink("alsa_output.usb-SteelSeries", "0x1038", "0x12e5"),
+            _sink("alsa_output.usb-Example_Headset", "0x2222", "0x0002"),
         )
         self.assertEqual(keepalive.find_sink_name(text), LEV)
 
     def test_no_speaker_gives_none(self) -> None:
-        self.assertIsNone(keepalive.find_sink_name(_listing(_sink("hdmi", "0x10de", "0x22bc"))))
+        self.assertIsNone(keepalive.find_sink_name(_listing(_sink("hdmi", "0x1111", "0x0001"))))
 
     def test_two_speakers_is_ambiguous_so_none(self) -> None:
         self.assertIsNone(keepalive.find_sink_name(_listing(_sink(LEV), _sink(LEV + "2"))))

@@ -9,8 +9,8 @@ do the hardware, this is the app. Not a fork of theirs.
 > "Chroma" and product names belong to Razer Inc. and are only here to say what
 > hardware it works with.
 
-Version 0.1.0. It works for me. I built and tested it on one machine (Pop!_OS 26.04,
-COSMIC on Wayland, Python 3.14) with five devices, so expect rough edges anywhere else.
+Version 0.1.0. Tested on one Linux machine so far,
+with Python 3.14 and five devices, so expect rough edges anywhere else.
 
 ## What works
 
@@ -61,7 +61,7 @@ at the time of writing is the open PR
 You need Linux with systemd and a graphical session, Python 3.14+, the OpenRazer
 driver and daemon on your user D-Bus, and your user in the `plugdev` group.
 Optional: `pactl` for the speaker tab, `pw-cat` for the keep-awake tone, OpenRGB for
-speaker lighting, `git` once for the camera helper. I only tried it on Pop!_OS.
+speaker lighting, `git` once for the camera helper. Only tested on one Ubuntu-based distribution.
 
 ```bash
 python3 -m venv .venv
@@ -116,7 +116,7 @@ for that speaker's sink only. It never touches your default output. There's no
 hardware EQ, so there are no EQ controls.
 
 **Keep-awake:** the installer sets up `open-synapse-speaker-keepalive.service`, which
-plays a 20 Hz tone around -54 dBFS to that sink while it exists. In my tests it
+plays a 20 Hz tone around -54 dBFS to that sink while it exists. In tests it
 stretched the 46 minutes to about 2.5 hours, but it still dropped off eventually. At
 high volume it can be a faint hum. To turn it off, disable the service and install
 with `OPEN_SYNAPSE_NO_KEEPALIVE=1`.
